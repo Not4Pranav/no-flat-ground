@@ -4,7 +4,7 @@ Offline-capable edition of **No Flat Ground**, the 427-metre first-person urban 
 
 ## Play
 
-Open the live site on iPhone: **<https://not4pranav.github.io/no-flat-ground/>** (or the FreeMilk preview while it is available). Wait for the loader (about 79 MB first time in Lite, 104 MB in Full). Pick **Manual** or **Assisted**; drag left to steer, hold **Pedal** / **Brake** right (hold Pedal to launch). Keys: WASD/arrows, Space brake, R retry, Esc pause, C steady cam, G graphics, F fullscreen, 1/2 modes. **Share → Add to Home Screen** gives a cached offline app (service worker; not in in-app web views).
+Open the live site on iPhone: **<https://no-flat-ground.vercel.app/>** (or the FreeMilk preview while it is available). Wait for the loader (about 79 MB first time in Lite, 104 MB in Full). Pick **Manual** or **Assisted**; drag left to steer, hold **Pedal** / **Brake** right (hold Pedal to launch). Keys: WASD/arrows, Space brake, R retry, Esc pause, C steady cam, G graphics, F fullscreen, 1/2 modes. **Share → Add to Home Screen** gives a cached offline app (service worker; not in in-app web views).
 
 ## Profiles
 
