@@ -34,7 +34,7 @@
   }
 
   var LITE_KEYS = ['rectilinear', 'cleanLens', 'highlights', 'localLighting'];
-  var LITE_DEFAULTS = { rectilinear: '1', cleanLens: '1', highlights: '0', localLighting: '0' };
+  var LITE_DEFAULTS = { rectilinear: '1', cleanLens: '1', highlights: '0' };
   var MARK = 'nfg';
   var OFFLINE_NOTE = 'Offline edition — best times are saved on this device.';
   var SCORE_HOST = 'no-flat-ground-scores';
@@ -91,9 +91,9 @@
   window.NFG = { profile: profile, lite: lite, safe: safe, lean: lean, coarse: coarse };
 
   try {
-    if (localStorage.getItem('nfg.gfxDefaults') !== '17') {
+    if (localStorage.getItem('nfg.gfxDefaults') !== '19') {
       localStorage.removeItem('salita.graphics');
-      localStorage.setItem('nfg.gfxDefaults', '17');
+      localStorage.setItem('nfg.gfxDefaults', '19');
     }
   } catch (e) {}
 
@@ -150,7 +150,7 @@
       '<legend>Performance profile</legend><div>' +
       '<label><input type="radio" name="profile" value="lite"' + (lite ? ' checked' : '') + '><span>Lite</span></label>' +
       '<label><input type="radio" name="profile" value="full"' + (!lite ? ' checked' : '') + '><span>Full</span></label>' +
-      '</div><small class="profile-note">Lite uses the lean world for phones: real station lighting, screen-space AO and reflections, fewer decorations, no spectators in Safe, 30 FPS. Full restores the detailed world, full-quality effects and 60 FPS. Changing this reloads the game.</small>';
+      '</div><small class="profile-note">Lite uses the full-detail lean world for phones: real station lighting, local street reflections, screen-space AO and GI, edge antialiasing, 30 FPS. Safe drops decorations, reflections and heavy effects. Full restores full-quality effects and 60 FPS. Changing this reloads the game.</small>';
     var footer = form.querySelector('footer');
     if (footer) footer.before(field); else form.append(field);
     form.addEventListener('submit', function () {
@@ -340,8 +340,8 @@
     addProfileField();
     fixBoard();
     try {
-      if (sessionStorage.getItem('nfg.build') !== '18') {
-        sessionStorage.setItem('nfg.build', '18');
+      if (sessionStorage.getItem('nfg.build') !== '19') {
+        sessionStorage.setItem('nfg.build', '19');
         sessionStorage.removeItem(LOSS_KEY);
         sessionStorage.removeItem(FALLBACK_KEY);
         memLoss = 0;
