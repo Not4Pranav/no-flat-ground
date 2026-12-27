@@ -340,8 +340,8 @@
     addProfileField();
     fixBoard();
     try {
-      if (sessionStorage.getItem('nfg.build') !== '19') {
-        sessionStorage.setItem('nfg.build', '19');
+      if (sessionStorage.getItem('nfg.build') !== '20') {
+        sessionStorage.setItem('nfg.build', '20');
         sessionStorage.removeItem(LOSS_KEY);
         sessionStorage.removeItem(FALLBACK_KEY);
         memLoss = 0;

@@ -1,14 +1,14 @@
 /* No Flat Ground — offline cache */
 'use strict';
 
-const VERSION = 'nfg-v19';
+const VERSION = 'nfg-v20';
 const APP = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/style.css?v=19',
-  './assets/mobile.js?v=19',
-  './assets/game.js?v=19',
+  './assets/style.css?v=20',
+  './assets/mobile.js?v=20',
+  './assets/game.js?v=20',
   './assets/no-flat-ground.svg',
   './assets/brush.svg',
   './assets/icon.svg',
@@ -90,6 +90,61 @@ function networkFirst(request, fallbackKey) {
   });
 }
 
+function parseRange(header, size) {
+  const match = /^bytes=(\d*)-(\d*)/.exec((header || '').trim());
+  if (!match || (match[1] === '' && match[2] === '')) return null;
+  let start, end;
+  if (match[1] === '') {
+    const suffix = parseInt(match[2], 10);
+    if (!isFinite(suffix) || suffix <= 0) return null;
+    start = Math.max(0, size - suffix);
+    end = size - 1;
+  } else {
+    start = parseInt(match[1], 10);
+    end = match[2] === '' ? size - 1 : parseInt(match[2], 10);
+    if (!isFinite(start) || !isFinite(end)) return null;
+    if (end >= size) end = size - 1;
+  }
+  if (start < 0 || start >= size || end < start) return null;
+  return { start: start, end: end };
+}
+
+function rangedFromFull(response, rangeHeader) {
+  return response.arrayBuffer().then(function (body) {
+    const size = body.byteLength;
+    const range = parseRange(rangeHeader, size);
+    const headers = new Headers();
+    response.headers.forEach(function (value, key) {
+      const k = key.toLowerCase();
+      if (k !== 'content-length' && k !== 'content-encoding' && k !== 'content-range') headers.set(key, value);
+    });
+    headers.set('accept-ranges', 'bytes');
+    if (!range) return new Response(body, { status: 200, headers: headers });
+    const chunk = body.slice(range.start, range.end + 1);
+    headers.set('content-range', 'bytes ' + range.start + '-' + range.end + '/' + size);
+    headers.set('content-length', String(chunk.byteLength));
+    return new Response(chunk, { status: 206, statusText: 'Partial Content', headers: headers });
+  });
+}
+
+function rangeResponse(request) {
+  const range = request.headers.get('range');
+  return caches.open(VERSION).then(function (cache) {
+    return cache.match(request.url).then(function (hit) {
+      if (hit && hit.status === 200) return rangedFromFull(hit, range);
+      if (hit) return hit;
+      return fetch(request).then(function (response) {
+        if (response.status === 200 && isCacheable(response)) {
+          const full = response.clone();
+          putQuietly(cache, request.url, response);
+          return rangedFromFull(full, range);
+        }
+        return response;
+      }).catch(function () { return Response.error(); });
+    });
+  });
+}
+
 self.addEventListener('fetch', function (event) {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -111,23 +166,10 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // Audio elements send Range requests; serve the complete cached file when we
-  // have it, otherwise let the browser fetch normally.
+  // Audio elements send Range requests; iOS Safari needs a real 206 partial
+  // response, so serve one from the complete cached file.
   if (request.headers.has('range')) {
-    event.respondWith(
-      caches.open(VERSION).then(function (cache) {
-        return cache.match(request.url).then(function (hit) {
-          if (hit) return hit;
-          return fetch(request).then(function (response) {
-            if (isCacheable(response)) {
-              const copy = response.clone();
-              putQuietly(cache, request.url, copy);
-            }
-            return response;
-          });
-        });
-      })
-    );
+    event.respondWith(rangeResponse(request));
     return;
   }
 
