@@ -130,7 +130,7 @@ function rangedFromFull(response, rangeHeader) {
 function rangeResponse(request) {
   const range = request.headers.get('range');
   return caches.open(VERSION).then(function (cache) {
-    return cache.match(request.url).then(function (hit) {
+    return cache.match(request.url, { ignoreVary: true }).then(function (hit) {
       if (hit && hit.status === 200) return rangedFromFull(hit, range);
       if (hit) return hit;
       return fetch(request).then(function (response) {
