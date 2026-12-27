@@ -538,8 +538,8 @@
     restoreTilt();
     fixBoard();
     try {
-      if (sessionStorage.getItem('nfg.build') !== '21') {
-        sessionStorage.setItem('nfg.build', '21');
+      if (sessionStorage.getItem('nfg.build') !== '22') {
+        sessionStorage.setItem('nfg.build', '22');
         sessionStorage.removeItem(LOSS_KEY);
         sessionStorage.removeItem(FALLBACK_KEY);
         memLoss = 0;
