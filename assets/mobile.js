@@ -88,7 +88,7 @@
   }
   writeUrl(profile);
 
-  window.NFG = { profile: profile, lite: lite, safe: safe, lean: lean, coarse: coarse };
+  window.NFG = { profile: profile, lite: lite, safe: safe, lean: lean, coarse: coarse, tilt: false, tiltSteer: 0, touchSteer: false };
 
   try {
     if (localStorage.getItem('nfg.gfxDefaults') !== '19') {
@@ -167,6 +167,202 @@
       }, 80);
     });
   }
+
+  var TILT_KEY = 'nfg.tilt';
+  var TILT_HINT_KEY = 'nfg.tiltHint';
+  var TILT_DEAD = 2;
+  var TILT_FULL = 18;
+  var TILT_NOTE = 'Off by default. Tilt the phone left or right to steer; drag the pad any time to take over.';
+  var tiltOn = false;
+  var tiltBase = null;
+  var tiltListening = false;
+  var tiltField = null;
+
+  try { tiltOn = localStorage.getItem(TILT_KEY) === '1'; } catch (e) {}
+  window.NFG.tilt = tiltOn;
+
+  function hasOrientation() {
+    return typeof window.DeviceOrientationEvent !== 'undefined';
+  }
+
+  function needsMotionPermission() {
+    return hasOrientation() && typeof window.DeviceOrientationEvent.requestPermission === 'function';
+  }
+
+  function tiltLateral(beta, gamma) {
+    var angle = 0;
+    try {
+      angle = window.screen && screen.orientation && typeof screen.orientation.angle === 'number'
+        ? screen.orientation.angle : (window.orientation || 0);
+    } catch (e) {}
+    angle = ((angle % 360) + 360) % 360;
+    if (angle === 90) return beta;
+    if (angle === 270) return -beta;
+    if (angle === 180) return -gamma;
+    return gamma;
+  }
+
+  function onTilt(ev) {
+    if (!tiltOn || (ev.beta == null && ev.gamma == null)) return;
+    var lateral = tiltLateral(ev.beta || 0, ev.gamma || 0);
+    if (tiltBase === null) {
+      // The first reading after enabling sets the neutral hold angle.
+      tiltBase = lateral;
+      window.NFG.tiltSteer = 0;
+      return;
+    }
+    var delta = lateral - tiltBase;
+    var mag = Math.max(0, Math.abs(delta) - TILT_DEAD) / TILT_FULL;
+    if (mag > 1) mag = 1;
+    var curve = mag * (0.56 + 0.44 * mag);
+    window.NFG.tiltSteer = delta < 0 ? -curve : curve;
+  }
+
+  function showTiltHint() {
+    try {
+      if (localStorage.getItem(TILT_HINT_KEY) === '1') return;
+      localStorage.setItem(TILT_HINT_KEY, '1');
+    } catch (e) {}
+    var old = document.getElementById('nfg-tilt-hint');
+    if (old) old.remove();
+    var el = document.createElement('div');
+    el.id = 'nfg-tilt-hint';
+    el.setAttribute('role', 'status');
+    el.textContent = 'Tilt steering on — hold the phone comfortably to set center, then tilt left or right. Drag the pad any time to take over.';
+    document.body.appendChild(el);
+    window.setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 7000);
+  }
+
+  function startTilt() {
+    if (!hasOrientation() || tiltListening) return;
+    tiltListening = true;
+    window.addEventListener('deviceorientation', onTilt);
+    showTiltHint();
+  }
+
+  function stopTilt() {
+    if (tiltListening) window.removeEventListener('deviceorientation', onTilt);
+    tiltListening = false;
+    tiltBase = null;
+    window.NFG.tiltSteer = 0;
+  }
+
+  function paintTilt(note) {
+    if (!tiltField) return;
+    tiltField.input.checked = tiltOn;
+    tiltField.input.defaultChecked = tiltOn;
+    tiltField.label.textContent = tiltOn ? 'On' : 'Off';
+    if (note) tiltField.note = note;
+    tiltField.small.textContent = tiltField.note;
+  }
+
+  function saveTilt(on) {
+    tiltOn = on;
+    window.NFG.tilt = on;
+    try { localStorage.setItem(TILT_KEY, on ? '1' : '0'); } catch (e) {}
+    if (!on) stopTilt();
+  }
+
+  function tiltEnabled() {
+    startTilt();
+    saveTilt(true);
+    paintTilt();
+    if (tiltBase === null) {
+      window.setTimeout(function () {
+        if (tiltOn && tiltBase === null) {
+          paintTilt('Waiting for tilt data. Keep the phone in hand; drag the pad still steers.');
+        }
+      }, 2500);
+    }
+  }
+
+  function setTilt(on, note) {
+    saveTilt(on);
+    paintTilt(note);
+  }
+
+  function askTilt() {
+    if (!hasOrientation()) {
+      setTilt(false, 'This device does not report tilt. Touch drag still steers.');
+      return;
+    }
+    if (needsMotionPermission()) {
+      window.DeviceOrientationEvent.requestPermission().then(function (result) {
+        if (result === 'granted') {
+          tiltBase = null;
+          tiltEnabled();
+        } else {
+          setTilt(false, 'Motion access was not allowed. Allow it in Settings, or keep using touch drag.');
+        }
+      }).catch(function () {
+        setTilt(false, 'Motion access is unavailable. Touch drag still steers.');
+      });
+    } else {
+      tiltEnabled();
+    }
+  }
+
+  function restoreTilt() {
+    if (!tiltOn) return;
+    if (!hasOrientation()) {
+      setTilt(false, 'This device does not report tilt. Touch drag still steers.');
+      return;
+    }
+    startTilt();
+    if (needsMotionPermission()) {
+      var askOnce = function () {
+        window.removeEventListener('pointerdown', askOnce, true);
+        window.removeEventListener('keydown', askOnce, true);
+        if (!tiltOn) return;
+        window.DeviceOrientationEvent.requestPermission().then(function (result) {
+          if (result === 'granted') {
+            tiltBase = null;
+            startTilt();
+          } else {
+            setTilt(false, 'Motion access was not allowed. Allow it in Settings, or keep using touch drag.');
+          }
+        }).catch(function () {});
+      };
+      window.addEventListener('pointerdown', askOnce, true);
+      window.addEventListener('keydown', askOnce, true);
+    }
+  }
+
+  function addTiltField() {
+    var form = document.querySelector('#graphics form');
+    if (!form || form.querySelector('input[name="tilt"]')) return;
+    var field = document.createElement('fieldset');
+    field.className = 'profile-field tilt-field';
+    field.innerHTML =
+      '<legend>Tilt steering</legend><div>' +
+      '<label><input type="checkbox" name="tilt" value="1" aria-label="Tilt steering"><span>Off</span></label>' +
+      '</div><small class="tilt-note">' + TILT_NOTE + '</small>';
+    var footer = form.querySelector('footer');
+    if (footer) footer.before(field); else form.append(field);
+    tiltField = {
+      input: field.querySelector('input'),
+      label: field.querySelector('span'),
+      small: field.querySelector('.tilt-note'),
+      note: TILT_NOTE
+    };
+    paintTilt();
+    tiltField.input.addEventListener('click', function () {
+      if (tiltField.input.checked) askTilt();
+      else { saveTilt(false); paintTilt(); }
+    });
+    form.addEventListener('reset', function () {
+      window.setTimeout(function () { paintTilt(); }, 0);
+    });
+    var settings = document.getElementById('settings');
+    if (settings) settings.addEventListener('click', function () { paintTilt(); });
+  }
+
+  window.addEventListener('orientationchange', function () { tiltBase = null; });
+  try {
+    if (screen.orientation && screen.orientation.addEventListener) {
+      screen.orientation.addEventListener('change', function () { tiltBase = null; });
+    }
+  } catch (e) {}
 
   var FALLBACK_KEY = 'nfg.crowdFallback';
   var LOSS_KEY = 'nfg.glLoss';
@@ -338,10 +534,12 @@
     } catch (e) {}
 
     addProfileField();
+    addTiltField();
+    restoreTilt();
     fixBoard();
     try {
-      if (sessionStorage.getItem('nfg.build') !== '20') {
-        sessionStorage.setItem('nfg.build', '20');
+      if (sessionStorage.getItem('nfg.build') !== '21') {
+        sessionStorage.setItem('nfg.build', '21');
         sessionStorage.removeItem(LOSS_KEY);
         sessionStorage.removeItem(FALLBACK_KEY);
         memLoss = 0;

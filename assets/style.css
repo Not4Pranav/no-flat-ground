@@ -11,3 +11,4 @@ body{background:#121416}
 #graphics .profile-field small{display:block;clear:both;padding-top:.7em;color:#d4d7db;letter-spacing:.035em;font:600 .81em/1.35 Arial,sans-serif;text-transform:none}
 #graphics .profile-field div{transform:none}
 html.nfg-standalone #expand{display:none}
+#nfg-tilt-hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:translateX(-50%);z-index:9999;max-width:min(88vw,360px);padding:10px 14px;border-radius:10px;background:#0b0d12e6;border:1px solid #ffffff30;color:#f4f5f6;font-size:13px;line-height:1.35;text-align:center;pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
