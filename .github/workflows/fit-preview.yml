@@ -1,0 +1,40 @@
+name: Fit preview size
+
+on:
+  push:
+    paths:
+      - '.github/workflows/fit-preview.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  shrink:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq webp lame
+      - name: Shrink cockpit and sky textures and music
+        run: |
+          set -e
+          for n in alloy grip knit rubber; do
+            dwebp -quiet "assets/textures/bike-$n.webp" -o "/tmp/bike-$n.png"
+            cwebp -quiet -q 76 -m 6 -resize 640 640 "/tmp/bike-$n.png" -o "assets/textures/bike-$n.webp"
+          done
+          dwebp -quiet "assets/phone/liguria.webp" -o /tmp/liguria.png
+          cwebp -quiet -q 80 -m 6 -resize 768 384 /tmp/liguria.png -o "assets/phone/liguria.webp"
+          lame --quiet -b 128 -m j -q 2 "assets/music/downhill-dash.mp3" /tmp/downhill-dash.mp3
+          cp /tmp/downhill-dash.mp3 "assets/music/downhill-dash.mp3"
+          lame --quiet -b 128 -m j -q 2 "assets/music/turbo-boost.mp3" /tmp/turbo-boost.mp3
+          cp /tmp/turbo-boost.mp3 "assets/music/turbo-boost.mp3"
+          ls -l assets/textures/bike-*.webp assets/phone/liguria.webp assets/music/*.mp3
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/textures assets/phone/liguria.webp assets/music
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Shrink cockpit, sky and music files for preview size"
+          git push
