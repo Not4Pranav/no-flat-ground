@@ -10,6 +10,24 @@ export const CASTELLETTO = {
   splits: ['Mura Nuove', 'Spianata Castelletto', "Vico dell'Incarnazione"]
 };
 
+// Castelletto-only CC0 skin (Poly Haven sources prepared by
+// tools/build-castelletto-assets.sh). Centro keeps its original assets.
+export const CASTELLETTO_SKIN = {
+  pano: 'gen/sky-castelletto.webp',
+  tex: {
+    1: ['gen/tex/stone.webp', 'gen/tex/stone-n.webp', 'gen/tex/stone-orm.webp', 'gen/tex/stone-h.webp'],
+    2: ['gen/tex/plaster.webp', 'gen/tex/plaster-n.webp', 'gen/tex/plaster-ormh.webp'],
+    5: ['gen/tex/wood.webp', 'gen/tex/wood-n.webp', 'gen/tex/wood-orm.webp', 'gen/tex/wood-h.webp'],
+    14: ['gen/tex/road.webp', 'gen/tex/road-n.webp', 'gen/tex/road-ormh.webp'],
+    15: ['gen/tex/roof.webp', 'gen/tex/roof-n.webp', 'gen/tex/roof-ormh.webp'],
+    16: ['gen/tex/cobble.webp', 'gen/tex/cobble-n.webp', 'gen/tex/cobble-orm.webp', 'gen/tex/cobble-h.webp']
+  },
+  worn: {
+    14: ['gen/tex/road-aged.webp', 'gen/tex/road-aged-n.webp', 'gen/tex/road-aged-ormh.webp'],
+    15: ['gen/tex/roof-aged.webp', 'gen/tex/roof-aged-n.webp', 'gen/tex/roof-aged-ormh.webp']
+  }
+};
+
 const ROWS_PER_M = 4;
 const STEP = 0.25;
 const BLOCK_MAX = 20;
@@ -424,18 +442,18 @@ export function buildCourse(baseRoute, baseCorridor) {
 }
 
 const M = {
-  road: { id: 14, scale: 0.1875, tint: [116, 120, 128] },
-  wood: { id: 5, scale: 0.35, tint: [112, 86, 60] },
-  deck: { id: 5, scale: 0.28, tint: [118, 112, 102] },
-  cobble: { id: 16, scale: 0.28, tint: [128, 122, 114] },
-  stone: { id: 1, scale: 0.4, tint: [150, 144, 134] },
-  darkStone: { id: 1, scale: 0.4, tint: [96, 91, 84] },
-  kerb: { id: 4, scale: 0.5, tint: [112, 108, 100] },
-  blocks: { id: 4, scale: 0.48, tint: [142, 134, 120] },
-  plaster: { id: 2, scale: 0.26, tint: [190, 176, 150] },
+  road: { id: 14, scale: 0.25, tint: [216, 210, 200] },
+  wood: { id: 5, scale: 0.35, tint: [168, 138, 106] },
+  deck: { id: 5, scale: 0.28, tint: [172, 160, 142] },
+  cobble: { id: 16, scale: 0.3, tint: [212, 204, 190] },
+  stone: { id: 1, scale: 0.4, tint: [176, 166, 148] },
+  darkStone: { id: 1, scale: 0.4, tint: [118, 112, 102] },
+  kerb: { id: 4, scale: 0.5, tint: [124, 120, 112] },
+  blocks: { id: 4, scale: 0.48, tint: [148, 140, 126] },
+  plaster: { id: 2, scale: 0.26, tint: [204, 190, 168] },
   concrete: { id: 6, scale: 0.3, tint: [148, 144, 134] },
   glass: { id: 13, scale: 0.35, tint: [36, 46, 58] },
-  roof: { id: 15, scale: 0.35, tint: [136, 82, 62] },
+  roof: { id: 15, scale: 0.32, tint: [128, 140, 154] },
   banner: { id: 2, scale: 0.3, tint: [214, 208, 194] },
   iron: { id: 6, scale: 0.5, tint: [54, 56, 60] },
   water: { id: 13, scale: 0.25, tint: [62, 102, 112] }
@@ -1107,7 +1125,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
     for (const dl of [-1.12, 1.12]) {
       const eA = pAbs(sA, latC + dl, y + 2.92), eB = pAbs(sB, latC + dl, y + 2.92);
       const rA = pAbs(sA, latC + (dl < 0 ? 0.04 : -0.04), y + 3.55), rB = pAbs(sB, latC + (dl < 0 ? 0.04 : -0.04), y + 3.55);
-      addQuad(M.roof.id, s, [eA, eB, rB, rA], [[0, 0], [1.6, 0], [1.6, 0.5], [0, 0.5]], dl < 0 ? [150, 86, 64] : [132, 76, 56], [0, 1, 0], 1, 1);
+      addQuad(M.roof.id, s, [eA, eB, rB, rA], [[0, 0], [1.6, 0], [1.6, 0.5], [0, 0.5]], dl < 0 ? [124, 136, 150] : [102, 114, 128], [0, 1, 0], 1, 1);
     }
     addQuad(M.banner.id, sA,
       [pAbs(sA, latC - 0.9, y + 2.15), pAbs(sA, latC + 0.9, y + 2.15), pAbs(sA, latC + 0.9, y + 2.85), pAbs(sA, latC - 0.9, y + 2.85)],
@@ -1145,7 +1163,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
         [[0, 0], [1.2, 0], [1.2, 0.16], [0, 0.16]], [206, 196, 176], n, 0.94, 1);
       const apex = [c[0], y + h + 1.62, c[2]];
       const e0 = [cx - tx * 1.05, y + h + 0.2, cz - tz * 1.05], e1 = [cx + tx * 1.05, y + h + 0.2, cz + tz * 1.05];
-      addTri(M.roof.id, s, [e0, e1, apex], [[0, 0], [1, 0], [0.5, 0.7]], [132, 96, 78], [n[0] * 0.5, 1, n[2] * 0.5], 1, 1);
+      addTri(M.roof.id, s, [e0, e1, apex], [[0, 0], [1, 0], [0.5, 0.7]], [110, 122, 136], [n[0] * 0.5, 1, n[2] * 0.5], 1, 1);
     }
     addQuad(M.stone.id, s,
       [pAbs(s - r, latC - r, y + 0.42), pAbs(s - r, latC + r, y + 0.42), pAbs(s + r, latC + r, y + 0.42), pAbs(s + r, latC - r, y + 0.42)],
@@ -1447,7 +1465,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
     const rfA = pAbs(s0, latL0 - 0.15, topY + 0.04), rfB = pAbs(s0, latR0 + 0.15, topY + 0.04);
     const rbA = pAbs(s1, latL1 - 0.15, topY + 1.15), rbB = pAbs(s1, latR1 + 0.15, topY + 1.15);
     addQuad(M.roof.id, (s0 + s1) * 0.5, [rfA, rfB, rbB, rbA],
-      [[0, 0], [4, 0], [4, 3.5], [0, 3.5]], [146, 86, 64], [0, 1, 0], 1.02);
+      [[0, 0], [4, 0], [4, 3.5], [0, 3.5]], [116, 128, 142], [0, 1, 0], 1.02);
     addQuad(M.plaster.id, s0,
       [pAbs(s0 - 0.05, latL0, topY - 0.3), pAbs(s0 - 0.05, latR0, topY - 0.3), pAbs(s0 - 0.05, latR0, topY + 0.02), pAbs(s0 - 0.05, latL0, topY + 0.02)],
       [[0, 0], [2.2, 0], [2.2, 0.08], [0, 0.08]], [154, 134, 106], nBack(f0), 0.9);
@@ -1496,7 +1514,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
       addQuad(M.roof.id, sm,
         [pAbs(s, l0 - side * 0.18, top + 0.02), pAbs(s1b, l1 - side * 0.18, top + 0.02),
          pAbs(s1b, edgeLat(s1b, side, off + 3.2), top + 1.1), pAbs(s, edgeLat(s, side, off + 3.2), top + 1.1)],
-        [[0, 0], [1.2, 0], [1.2, 0.9], [0, 0.9]], [146, 84, 62], [0, 1, 0], 1.03);
+        [[0, 0], [1.2, 0], [1.2, 0.9], [0, 0.9]], [118, 130, 144], [0, 1, 0], 1.03);
       for (let w = 0; w < 2; w++) {
         const bs = s + 1 + w * 1.8;
         if (bs > s1b - 0.5) break;
@@ -1781,7 +1799,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
       if (wA < 0.04 && wB < 0.04) continue;
       const fa = frame(s), fb = frame(s + 1);
       const mat = (s >= 184 && s <= 256) ? M.cobble : (s >= 436 || s <= 30) ? M.stone : M.concrete;
-      const tint = mat === M.cobble ? [142, 136, 128] : mat === M.stone ? [154, 150, 140] : [138, 136, 130];
+      const tint = mat === M.cobble ? [210, 202, 188] : mat === M.stone ? [164, 158, 146] : [138, 136, 130];
       const la0 = edgeLat(s, side, 0.06), la1 = edgeLat(s, side, Math.max(0.1, wA));
       const lb0 = edgeLat(s + 1, side, 0.06), lb1 = edgeLat(s + 1, side, Math.max(0.1, wB));
       addQuad(mat.id, s + 0.5,
@@ -2222,7 +2240,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
       const groundTint = STONE_GROUND[Math.floor(rng() * STONE_GROUND.length)];
       const shutterTint = SHUTTERS[Math.floor(rng() * SHUTTERS.length)];
       const glassTint = [26 + Math.round(rng() * 18), 36 + Math.round(rng() * 18), 46 + Math.round(rng() * 20)];
-      const roofTint = [132 + Math.round(rng() * 26), 76 + Math.round(rng() * 16), 56 + Math.round(rng() * 12)];
+      const roofTint = [92 + Math.round(rng() * 26), 104 + Math.round(rng() * 24), 118 + Math.round(rng() * 26)];
       const nrm = nRoad(fm, side);
       const segs = Math.max(1, Math.ceil((s1 - s0) / 2.2));
 
@@ -2278,7 +2296,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
         addQuad(M.roof.id, cs,
           [pAbs(cs - 0.3, cLat - 0.3, topY + 2.12), pAbs(cs + 0.3, cLat - 0.3, topY + 2.12),
            pAbs(cs + 0.3, cLat + 0.3, topY + 2.12), pAbs(cs - 0.3, cLat + 0.3, topY + 2.12)],
-          [[0, 0], [0.6, 0], [0.6, 0.6], [0, 0.6]], [108, 70, 52], [0, 1, 0], 0.95);
+          [[0, 0], [0.6, 0], [0.6, 0.6], [0, 0.6]], [96, 106, 118], [0, 1, 0], 0.95);
       }
       // stone corner strips
       if (rng() < 0.5) {
@@ -2545,7 +2563,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
           const q3 = pAbs(s0 - 0.8, facLat(s0, side, farOff + 2.4), bTop + 1.1);
           addQuad(M.roof.id, sm, [q0, q1, q2, q3],
             [[0, 0], [(s1 - s0) * 0.25, 0], [(s1 - s0) * 0.25, 0.8], [0, 0.8]],
-            [128 + Math.round(rng() * 20), 74 + Math.round(rng() * 12), 56], [0, 1, 0], 1.03);
+            [102 + Math.round(rng() * 20), 114 + Math.round(rng() * 18), 128 + Math.round(rng() * 20)], [0, 1, 0], 1.03);
           // two recessed window bands
           for (let bi = 0; bi < 2; bi++) {
             const bandY = maxY + 11.5 + bi * 3.6 + rng() * 0.8;

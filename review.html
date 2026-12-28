@@ -53,7 +53,7 @@
   <table id="audit"></table>
 </section>
 <script type="module">
-import { buildCourse, buildGeometry, genFixCrowd } from './assets/genmap.js';
+import { buildCourse, buildGeometry, genFixCrowd, CASTELLETTO_SKIN } from './assets/genmap.js';
 
 const meta = document.getElementById('meta');
 try {
@@ -296,6 +296,28 @@ try {
   }
   add('crowd ground offset', +maxDy.toFixed(4), maxDy < 0.001, '< 0.001');
   add('crowd ground flags', flagsLeft, flagsLeft === 0, '0');
+  const skinUrls = [CASTELLETTO_SKIN.pano]
+    .concat(Object.values(CASTELLETTO_SKIN.tex).flat(), Object.values(CASTELLETTO_SKIN.worn).flat());
+  let skinOk = 0, skinBytes = 0, skinManifest = 0, manifest = {};
+  try {
+    const html = await (await fetch('./index.html')).text();
+    const mm = html.match(/<script type="application\/json" id="asset-sizes">([\s\S]*?)<\/script>/);
+    if (mm) manifest = JSON.parse(mm[1]);
+  } catch (e) {}
+  for (const url of skinUrls) {
+    try {
+      const res = await fetch('./assets/phone/' + url);
+      if (res.ok) {
+        const buf = await res.arrayBuffer();
+        skinOk++;
+        skinBytes += buf.byteLength;
+        if (manifest['phone/' + url] === buf.byteLength) skinManifest++;
+      }
+    } catch (e) {}
+  }
+  add('skin assets', skinOk + ' / ' + skinUrls.length, skinOk === skinUrls.length, skinUrls.length + ' loaded');
+  add('skin bytes', skinBytes, skinBytes > 0 && skinBytes <= 2621440, '<= 2.5 MB');
+  add('skin manifest', skinManifest + ' / ' + skinUrls.length, skinManifest === skinUrls.length, 'sizes match');
   add('generation time', ms + ' ms', ms < 500, '< 500 ms');
   let bad = 0;
   const table = document.getElementById('audit');
