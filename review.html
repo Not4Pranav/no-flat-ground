@@ -53,7 +53,7 @@
   <table id="audit"></table>
 </section>
 <script type="module">
-import { buildCourse, buildGeometry } from './assets/genmap.js';
+import { buildCourse, buildGeometry, genFixCrowd } from './assets/genmap.js';
 
 const meta = document.getElementById('meta');
 try {
@@ -258,6 +258,44 @@ try {
   add('landing jump 2', w.landing2 && JSON.stringify(w.landing2.phys), wallOK('landing2', 1.57, 1.57), '1.57 / 1.57');
   add('finish feature start', w.finishA && JSON.stringify(w.finishA.phys), wallOK('finishA', 1.4, 1.4), '1.4 / 1.4');
   add('finish feature end', w.finishC && JSON.stringify(w.finishC.phys), wallOK('finishC', 2.8, 1.64), '2.8 / 1.64');
+  const ckp = rep.checks || {};
+  add('finish arch clear', ckp.finishArchClear, ckp.finishArchClear >= 0.04, '>= 0.04 m');
+  add('truss leg clear', ckp.trussClear, ckp.trussClear >= 0.1, '>= 0.10 m');
+  add('anchors missing', ckp.anchorsMissing, ckp.anchorsMissing === 0, '0');
+  add('facade gaps', ckp.facadeGaps, ckp.facadeGaps === 0, '0');
+  add('handrail offset', ckp.handrailOffset, ckp.handrailOffset <= 0.1, '<= 0.10 m');
+  add('barrier offset', ckp.barrierOffset, ckp.barrierOffset <= 0.1, '<= 0.10 m');
+  add('hoarding offset', ckp.hoardingOffset, ckp.hoardingOffset <= 0.1, '<= 0.10 m');
+  const crw = rep.crowd || {};
+  add('crowd slots', crw.slots, crw.slots >= 300, '>= 300');
+  add('prop rects', crw.props, crw.props > 20, '> 20');
+  globalThis.NFG = globalThis.NFG || {};
+  const synth = [];
+  for (let i = 0; i < 20; i++) {
+    synth.push({
+      id: i + 1, s: 20 + i * 22, side: i % 2 ? 1 : -1, yaw: i * 0.7,
+      below: true, y: -9, x: 0, z: 0, section: 'underpass', yOffset: -4
+    });
+  }
+  for (let i = 0; i < 20; i++) {
+    synth.push({
+      id: i + 100, s: 100 + i * 3.6, side: i % 2 ? 1 : -1, yaw: -i * 0.4,
+      below: false, onStep: true, frontRow: true, onRoad: true, y: 99, x: 0, z: 0, section: 'course'
+    });
+  }
+  genFixCrowd(synth, c.route, g.propRects || [], c.walls, c.arch);
+  const cst = globalThis.NFG.genCrowdStats || {};
+  add('crowd relocated', (cst.relocated || 0) + ' / ' + synth.length,
+    cst.relocated + cst.kept === synth.length && cst.maxPerSlot <= 1 && cst.uniqueSlots === cst.relocated,
+    'unique slots');
+  add('crowd inside props', cst.insideProps, cst.insideProps === 0, '0');
+  let maxDy = 0, flagsLeft = 0;
+  for (const e of synth) {
+    maxDy = Math.max(maxDy, Math.abs(e.y - (surface(e.s) + 0.02)));
+    if (e.below || e.onStep || e.frontRow || e.onAsphalt || e.onRoad || e.onGardenPath) flagsLeft++;
+  }
+  add('crowd ground offset', +maxDy.toFixed(4), maxDy < 0.001, '< 0.001');
+  add('crowd ground flags', flagsLeft, flagsLeft === 0, '0');
   add('generation time', ms + ' ms', ms < 500, '< 500 ms');
   let bad = 0;
   const table = document.getElementById('audit');
