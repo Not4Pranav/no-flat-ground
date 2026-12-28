@@ -549,38 +549,42 @@ export function buildGeometry(route, walls, surface) {
 
   function bandstandAt(s, latC) {
     const f = frame(s), y = f.y;
-    const r = 1.7;
+    const r = 1.7, h = 2.75;
     const sides = [[-1, 0], [1, 0], [0, -1], [0, 1]];
     for (const sd of sides) {
       const n = localNormal(s, sd[0], sd[1]);
-      const dsA = sd[0], dlA = sd[1];
-      const along = dsA !== 0 ? [0, 1] : [1, 0];
       const c = pAbs(s, latC, y);
-      const pA = pAbs(s + dsA * r - along[0] * r * 0 + (along[0] ? 0 : 0), latC + dlA * r, y);
-      // build each face from its two corners
       const cx = c[0] + n[0] * r, cz = c[2] + n[2] * r;
+      const along = sd[0] !== 0 ? [0, 1] : [1, 0];
       const tx = along[0] * Math.cos(f.h) * r + along[1] * Math.sin(f.h) * r;
       const tz = along[0] * Math.sin(f.h) * r - along[1] * Math.cos(f.h) * r;
-      const c0 = [cx - tx, y + 0.04, cz - tz], c1 = [cx + tx, y + 0.04, cz + tz];
-      addQuad(M.stone.id, s, [c0, c1, [c1[0], y + 0.42, c1[2]], [c0[0], y + 0.42, c0[2]]],
+      const a = [cx - tx, y + 0.04, cz - tz], b = [cx + tx, y + 0.04, cz + tz];
+      addQuad(M.stone.id, s,
+        [a, b, [b[0], y + 0.42, b[2]], [a[0], y + 0.42, a[2]]],
         [[0, 0], [0.8, 0], [0.8, 0.25], [0, 0.25]], [158, 152, 140], n, 0.92, 1);
-      const top = [cx, y + 2.78, cz];
-      const e0 = [cx - tx, y + 2.78, cz - tz], e1 = [cx + tx, y + 2.78, cz + tz];
-      const rIn = 0.82;
-      const d0 = pAbs(s + along[0] * rIn, latC + along[1] * rIn, y + 2.72);
-      const d1 = pAbs(s - along[0] * rIn, latC - along[1] * rIn, y + 2.72);
-      addQuad(M.banner.id, s, [e0, e1, [e1[0], y + 3.02, e1[2]], [e0[0], y + 3.02, e0[2]]],
-        [[0, 0], [1.2, 0], [1.2, 0.2], [0, 0.2]], [206, 196, 176], n, 0.92, 1);
-      const apex = pAbs(s, latC, y + 4.25);
-      addTri(M.roof.id, s, [e0, e1, apex], [[0, 0], [1, 0], [0.5, 0.7]], [132, 96, 78], [n[0] * 0.5 + 0, 1, n[2] * 0.5], 1, 1);
-      // corner pillars at the two ends
-      for (const cp of [c0, c1]) {
-        const w = 0.09;
-        const pa = pAbs(s - along[1] * w, latC - along[0] * w, y);
-        // simplified pillar quad at face end
-        addQuad(M.stone.id, s, [[cp[0] - w * n[0], y, cp[2] - w * n[2]], [cp[0] + w * n[0], y, cp[2] + w * n[2]],
-          [cp[0] + w * n[0], y + 2.8, cp[2] + w * n[2]], [cp[0] - w * n[0], y + 2.8, cp[2] - w * n[2]]],
-          [[0, 0], [0.18, 0], [0.18, 1.4], [0, 1.4]], [176, 170, 156], n, 0.93, 1);
+      const ra = [cx - tx * 0.86, y + 0.42, cz - tz * 0.86], rb = [cx + tx * 0.86, y + 0.42, cz + tz * 0.86];
+      addQuad(M.wood.id, s,
+        [ra, rb, [rb[0], y + 1.18, rb[2]], [ra[0], y + 1.18, ra[2]]],
+        [[0, 0], [1.0, 0], [1.0, 0.3], [0, 0.3]], [122, 86, 54], n, 0.9, 1);
+      addQuad(M.banner.id, s,
+        [[cx - tx, y + h, cz - tz], [cx + tx, y + h, cz + tz], [cx + tx * 1.05, y + h + 0.22, cz + tz * 1.05], [cx - tx * 1.05, y + h + 0.22, cz - tz * 1.05]],
+        [[0, 0], [1.2, 0], [1.2, 0.16], [0, 0.16]], [206, 196, 176], n, 0.94, 1);
+      const apex = [c[0], y + h + 1.62, c[2]];
+      const e0 = [cx - tx * 1.05, y + h + 0.2, cz - tz * 1.05], e1 = [cx + tx * 1.05, y + h + 0.2, cz + tz * 1.05];
+      addTri(M.roof.id, s, [e0, e1, apex], [[0, 0], [1, 0], [0.5, 0.7]], [132, 96, 78], [n[0] * 0.5, 1, n[2] * 0.5], 1, 1);
+    }
+    addQuad(M.stone.id, s,
+      [pAbs(s - r, latC - r, y + 0.42), pAbs(s - r, latC + r, y + 0.42), pAbs(s + r, latC + r, y + 0.42), pAbs(s + r, latC - r, y + 0.42)],
+      [[0, 0], [1, 0], [1, 1], [0, 1]], [170, 164, 150], [0, 1, 0], 0.92, 1);
+    for (const ds of [-1, 1]) {
+      for (const dl of [-1, 1]) {
+        const ps = s + ds * (r - 0.12), pl = latC + dl * (r - 0.12);
+        addQuad(M.stone.id, ps,
+          [pAbs(ps - 0.1, pl, y + 0.42), pAbs(ps + 0.1, pl, y + 0.42), pAbs(ps + 0.1, pl, y + h), pAbs(ps - 0.1, pl, y + h)],
+          [[0, 0], [0.12, 0], [0.12, 1.4], [0, 1.4]], [184, 178, 164], nRoad(f, dl > 0 ? 1 : -1), 0.92, 1);
+        addQuad(M.stone.id, ps,
+          [pAbs(ps, pl - 0.1, y + 0.42), pAbs(ps, pl + 0.1, y + 0.42), pAbs(ps, pl + 0.1, y + h), pAbs(ps, pl - 0.1, y + h)],
+          [[0, 0], [0.12, 0], [0.12, 1.4], [0, 1.4]], [176, 170, 156], nBack(f), 0.9, 1);
       }
     }
   }
@@ -1175,12 +1179,6 @@ export function buildGeometry(route, walls, surface) {
         [pAbs(s, la0, fa.y + 0.01), pAbs(s, la1, fa.y + 0.01), pAbs(s + 1, lb1, fb.y + 0.01), pAbs(s + 1, lb0, fb.y + 0.01)],
         [[s * mat.scale, 0], [s * mat.scale, Math.abs(la1 - la0) * mat.scale], [(s + 1) * mat.scale, Math.abs(lb1 - lb0) * mat.scale], [(s + 1) * mat.scale, 0]],
         tint, [0, 1, 0], 0.95, 1);
-      if (wA > 0.3) {
-        const laO = edgeLat(s, side, wA + 0.06), lbO = edgeLat(s + 1, side, wB + 0.06);
-        addQuad(mat.id, s + 0.5,
-          [pAbs(s, la1, fa.y - 0.2), pAbs(s, laO, fa.y - 0.2), pAbs(s + 1, lbO, fb.y - 0.2), pAbs(s + 1, lb1, fb.y - 0.2)],
-          [[0, 0], [0.6, 0], [0.6, 1], [0, 1]], tint.map(function (c) { return Math.round(c * 0.85); }), nRoad(frame(s + 0.5), side), 0.8, 0.9);
-      }
     }
   }
 
@@ -1397,9 +1395,29 @@ export function buildGeometry(route, walls, surface) {
       [[0, 0], [2.4, 0], [2.4, 0.8], [0, 0.8]], [118, 118, 124], [0, 1, 0], 0.95, 1);
     for (let r = 0; r < 3; r++) {
       const rr = sA + 1.1 + r * 1.7;
-      const a = pAbs(rr, latC - 1.08, y + 0.2), b = pAbs(rr, latC - 1.08, y + 2.4);
       addQuad(M.iron.id, sC, [pAbs(rr, latC - 1.1, y + 0.2), pAbs(rr, latC - 1.1, y + 2.4), pAbs(rr + 0.1, latC - 1.1, y + 2.4), pAbs(rr + 0.1, latC - 1.1, y + 0.2)],
         [[0, 0], [0.1, 0], [0.1, 1], [0, 1]], [34, 48, 70], nR, 0.8, 1);
+    }
+    // service van parked beside the container
+    {
+      const sV = 288.1, fv = frame(sV), yv = fv.y;
+      const latV = fv.R + 1.15;
+      const vA = sV - 1.3, vB = sV + 1.3;
+      addQuad(M.banner.id, sV,
+        [pAbs(vA, latV - 0.72, yv + 0.25), pAbs(vB, latV - 0.72, yv + 0.25), pAbs(vB, latV - 0.72, yv + 1.85), pAbs(vA, latV - 0.72, yv + 1.85)],
+        [[0, 0], [1.2, 0], [1.2, 0.7], [0, 0.7]], [222, 222, 214], nRoad(fv, 1), 0.9, 1);
+      addQuad(M.banner.id, sV,
+        [pAbs(vA, latV - 0.72, yv + 0.78), pAbs(vB, latV - 0.72, yv + 0.78), pAbs(vB, latV - 0.72, yv + 1.12), pAbs(vA, latV - 0.72, yv + 1.12)],
+        [[0, 0], [1.2, 0], [1.2, 0.2], [0, 0.2]], [58, 88, 126], nRoad(fv, 1), 0.9, 1);
+      addQuad(M.banner.id, vA,
+        [pAbs(vA, latV - 0.72, yv + 0.25), pAbs(vA, latV + 0.72, yv + 0.25), pAbs(vA, latV + 0.72, yv + 1.85), pAbs(vA, latV - 0.72, yv + 1.85)],
+        [[0, 0], [0.6, 0], [0.6, 0.7], [0, 0.7]], [206, 206, 198], nBack(fv), 0.85, 1);
+      addQuad(M.banner.id, vB,
+        [pAbs(vB, latV - 0.72, yv + 0.25), pAbs(vB, latV + 0.72, yv + 0.25), pAbs(vB, latV + 0.72, yv + 1.85), pAbs(vB, latV - 0.72, yv + 1.85)],
+        [[0, 0], [0.6, 0], [0.6, 0.7], [0, 0.7]], [206, 206, 198], nFwd(fv), 0.85, 1);
+      addQuad(M.iron.id, sV,
+        [pAbs(vA, latV - 0.76, yv + 1.87), pAbs(vB, latV - 0.76, yv + 1.87), pAbs(vB, latV + 0.76, yv + 1.87), pAbs(vA, latV + 0.76, yv + 1.87)],
+        [[0, 0], [1.2, 0], [1.2, 0.6], [0, 0.6]], [96, 98, 104], [0, 1, 0], 0.92, 1);
     }
   }
   // lip flags jump 2

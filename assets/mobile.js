@@ -55,7 +55,7 @@
   var lean = lite && q.get('detail') !== '1';
   var MAPS = {
     genova: { label: 'Centro', place: 'Genova, Italy', drop: '72 m drop', splits: ['Garage Row', 'Garden Lane', 'Bank Exit'] },
-    castelletto: { label: 'Castelletto', place: 'Genova, Italy', drop: '72 m drop', splits: ['Escaleras', 'Plaza del Faro', 'Túnel del Puerto'] }
+    castelletto: { label: 'Castelletto', place: 'Genova, Italy', drop: '72 m drop', splits: ['Mura Nuove', 'Spianata Castelletto', "Vico dell'Incarnazione"] }
   };
   var mapId = q.get('map');
   if (!mapId) {
@@ -589,8 +589,8 @@
     addMapPicker();
     fixBoard();
     try {
-      if (sessionStorage.getItem('nfg.build') !== '24') {
-        sessionStorage.setItem('nfg.build', '24');
+      if (sessionStorage.getItem('nfg.build') !== '25') {
+        sessionStorage.setItem('nfg.build', '25');
         sessionStorage.removeItem(LOSS_KEY);
         sessionStorage.removeItem(FALLBACK_KEY);
         memLoss = 0;
