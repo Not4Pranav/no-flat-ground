@@ -68,6 +68,14 @@ try {
     return route[i][2] + (route[i + 1][2] - route[i][2]) * t
       + (route[i][5] || 0) + ((route[i + 1][5] || 0) - (route[i][5] || 0)) * t;
   };
+  const genSurface = function (s) {
+    const cr = c ? c.route : route;
+    const f = Math.max(0, Math.min(cr.length - 1, s * 4));
+    const i = Math.min(cr.length - 2, Math.floor(f));
+    const t = f - i;
+    return cr[i][2] + (cr[i + 1][2] - cr[i][2]) * t
+      + (cr[i][5] || 0) + ((cr[i + 1][5] || 0) - (cr[i][5] || 0)) * t;
+  };
   const t0 = performance.now();
   const c = buildCourse(route, corridor);
   const g = buildGeometry(c.route, c.walls, surface, c.arch);
@@ -291,7 +299,7 @@ try {
   add('crowd inside props', cst.insideProps, cst.insideProps === 0, '0');
   let maxDy = 0, flagsLeft = 0;
   for (const e of synth) {
-    maxDy = Math.max(maxDy, Math.abs(e.y - (surface(e.s) + 0.02)));
+    maxDy = Math.max(maxDy, Math.abs(e.y - (genSurface(e.s) + 0.02)));
     if (e.below || e.onStep || e.frontRow || e.onAsphalt || e.onRoad || e.onGardenPath) flagsLeft++;
   }
   add('crowd ground offset', +maxDy.toFixed(4), maxDy < 0.001, '< 0.001');
@@ -304,20 +312,28 @@ try {
     const mm = html.match(/<script type="application\/json" id="asset-sizes">([\s\S]*?)<\/script>/);
     if (mm) manifest = JSON.parse(mm[1]);
   } catch (e) {}
-  for (const url of skinUrls) {
+  const skinResults = await Promise.all(skinUrls.map(async function (url) {
     try {
       const res = await fetch('./assets/phone/' + url);
-      if (res.ok) {
-        const buf = await res.arrayBuffer();
-        skinOk++;
-        skinBytes += buf.byteLength;
-        if (manifest['phone/' + url] === buf.byteLength) skinManifest++;
-      }
-    } catch (e) {}
+      if (!res.ok) return null;
+      const buf = await res.arrayBuffer();
+      return { url: url, size: buf.byteLength };
+    } catch (e) {
+      return null;
+    }
+  }));
+  for (const hit of skinResults) {
+    if (!hit) continue;
+    skinOk++;
+    skinBytes += hit.size;
+    if (manifest['phone/' + hit.url] === hit.size) skinManifest++;
   }
   add('skin assets', skinOk + ' / ' + skinUrls.length, skinOk === skinUrls.length, skinUrls.length + ' loaded');
   add('skin bytes', skinBytes, skinBytes > 0 && skinBytes <= 2621440, '<= 2.5 MB');
   add('skin manifest', skinManifest + ' / ' + skinUrls.length, skinManifest === skinUrls.length, 'sizes match');
+  const spec = rep.spectacles || {};
+  add('spectacles', spec.count, spec.count >= 18, '>= 18');
+  add('spectacle clearance', spec.clearance, spec.clearance >= 6, '>= 6 m');
   add('generation time', ms + ' ms', ms < 500, '< 500 ms');
   let bad = 0;
   const table = document.getElementById('audit');

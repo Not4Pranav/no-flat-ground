@@ -709,6 +709,503 @@ export function buildGeometry(route, walls, surface, archWalls) {
       [[0, 0], [s1 - s0, 0], [s1 - s0, hi - lo], [0, hi - lo]], tint, [0, 1, 0], 0.92, 1);
   }
 
+  // ------------------------------------------------- festival mega-props
+  const SEA_Y = -82;
+  const specStats = { count: 0, clearance: 99 };
+  const SPARKLE = [[255, 236, 150], [255, 206, 82], [244, 134, 180], [126, 208, 232], [242, 238, 224]];
+
+  function noteSpec(clear) {
+    specStats.count++;
+    if (clear !== undefined && clear < specStats.clearance) specStats.clearance = clear;
+  }
+
+  function seaLat(s, d, side) {
+    side = side || 1;
+    const f = frame(s);
+    return side * ((side > 0 ? f.R : f.L) + apronAt(s, side) + d);
+  }
+
+  function seaPoint(s, d, dy) {
+    return pAbs(s, seaLat(s, d, 1), SEA_Y + (dy || 0));
+  }
+
+  function boxAt(s, lat, y, halfLat, halfS, h, matId, tint) {
+    const f = frame(s);
+    const top = y + h;
+    addQuad(matId, s,
+      [pAbs(s - halfS, lat - halfLat, y), pAbs(s - halfS, lat + halfLat, y), pAbs(s - halfS, lat + halfLat, top), pAbs(s - halfS, lat - halfLat, top)],
+      [[0, 0], [1, 0], [1, 1], [0, 1]], tint, nBack(f), 0.92, 1);
+    addQuad(matId, s,
+      [pAbs(s + halfS, lat - halfLat, y), pAbs(s + halfS, lat + halfLat, y), pAbs(s + halfS, lat + halfLat, top), pAbs(s + halfS, lat - halfLat, top)],
+      [[0, 0], [1, 0], [1, 1], [0, 1]], tint, nFwd(f), 0.92, 1);
+    addQuad(matId, s,
+      [pAbs(s - halfS, lat - halfLat, y), pAbs(s + halfS, lat - halfLat, y), pAbs(s + halfS, lat - halfLat, top), pAbs(s - halfS, lat - halfLat, top)],
+      [[0, 0], [1, 0], [1, 1], [0, 1]], tint, nRoad(f, 1), 0.92, 1);
+    addQuad(matId, s,
+      [pAbs(s - halfS, lat + halfLat, y), pAbs(s + halfS, lat + halfLat, y), pAbs(s + halfS, lat + halfLat, top), pAbs(s - halfS, lat + halfLat, top)],
+      [[0, 0], [1, 0], [1, 1], [0, 1]], tint, nRoad(f, -1), 0.92, 1);
+    addQuad(matId, s,
+      [pAbs(s - halfS, lat - halfLat, top), pAbs(s - halfS, lat + halfLat, top), pAbs(s + halfS, lat + halfLat, top), pAbs(s + halfS, lat - halfLat, top)],
+      [[0, 0], [1, 0], [1, 1], [0, 1]], tint.map(function (c) { return Math.round(c * 0.9); }), [0, 1, 0], 0.95, 1);
+  }
+
+  function tube(pts, radiusFn, sides, matId, tintFn, opt) {
+    opt = opt || {};
+    const n = pts.length;
+    if (n < 2) return;
+    const rings = [];
+    let prevN = null;
+    const scN = opt.scaleN === undefined ? 1 : opt.scaleN;
+    const scB = opt.scaleB === undefined ? 1 : opt.scaleB;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i];
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+      let tx = b[0] - a[0], ty = b[1] - a[1], tz = b[2] - a[2];
+      const tl = Math.hypot(tx, ty, tz) || 1;
+      tx /= tl; ty /= tl; tz /= tl;
+      let nx, ny, nz;
+      if (!prevN) {
+        let rx = 1, ry = 0, rz = 0;
+        if (Math.abs(tx) > Math.abs(ty) && Math.abs(tx) > Math.abs(tz)) { rx = 0; ry = 1; rz = 0; }
+        else if (Math.abs(ty) > Math.abs(tz)) { rx = 0; ry = 0; rz = 1; }
+        nx = ty * rz - tz * ry; ny = tz * rx - tx * rz; nz = tx * ry - ty * rx;
+      } else {
+        const d = prevN[0] * tx + prevN[1] * ty + prevN[2] * tz;
+        nx = prevN[0] - tx * d; ny = prevN[1] - ty * d; nz = prevN[2] - tz * d;
+        if (Math.hypot(nx, ny, nz) < 1e-4) {
+          nx = 1; ny = 0; nz = 0;
+          const d2 = nx * tx; nx -= tx * d2; ny -= ty * d2; nz -= tz * d2;
+        }
+      }
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nx /= nl; ny /= nl; nz /= nl;
+      prevN = [nx, ny, nz];
+      const bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx;
+      const r = Math.max(0.02, radiusFn(i / (n - 1), i));
+      const ring = [];
+      for (let j = 0; j < sides; j++) {
+        const ang = Math.PI * 2 * j / sides + (opt.twist || 0);
+        const cx = Math.cos(ang) * r * scN, cy = Math.sin(ang) * r * scB;
+        ring.push([p[0] + nx * cx + bx * cy, p[1] + ny * cx + by * cy, p[2] + nz * cx + bz * cy]);
+      }
+      rings.push({ p: p, ring: ring });
+    }
+    const sTag = opt.s === undefined ? 0 : opt.s;
+    const amb = opt.amb === undefined ? 1 : opt.amb;
+    const open = opt.open === undefined ? 1 : opt.open;
+    for (let i = 0; i < n - 1; i++) {
+      const A = rings[i], B = rings[i + 1];
+      for (let j = 0; j < sides; j++) {
+        const j2 = (j + 1) % sides;
+        const p0 = A.ring[j], p1 = A.ring[j2], p2 = B.ring[j2], p3 = B.ring[j];
+        const tint = typeof tintFn === 'function' ? tintFn(i, j) : tintFn;
+        let nx = (p0[0] + p1[0] + p2[0] + p3[0]) * 0.25 - (A.p[0] + B.p[0]) * 0.5;
+        let ny = (p0[1] + p1[1] + p2[1] + p3[1]) * 0.25 - (A.p[1] + B.p[1]) * 0.5;
+        let nz = (p0[2] + p1[2] + p2[2] + p3[2]) * 0.25 - (A.p[2] + B.p[2]) * 0.5;
+        const nlen = Math.hypot(nx, ny, nz) || 1;
+        addQuad(matId, sTag, [p0, p1, p2, p3],
+          [[j / sides, i * 0.5], [(j + 1) / sides, i * 0.5], [(j + 1) / sides, (i + 1) * 0.5], [j / sides, (i + 1) * 0.5]],
+          tint, [nx / nlen, ny / nlen, nz / nlen], amb, open);
+      }
+    }
+  }
+
+  function sphereAlong(pts, R, sides, matId, tintFn, opt) {
+    tube(pts, function (t) {
+      const q = Math.min(0.999, Math.max(0.001, t));
+      return R * Math.pow(Math.sin(Math.PI * q), 0.72);
+    }, sides, matId, tintFn, opt);
+  }
+
+  function foamRing(s, lat, radius, seed) {
+    const rng = makeRng(seed >>> 0);
+    const n = 10;
+    for (let k = 0; k < n; k++) {
+      const a0 = k / n * Math.PI * 2 + rng() * 0.22;
+      const a1 = a0 + Math.PI * 2 / n * (0.55 + rng() * 0.25);
+      const r0 = radius * (0.6 + rng() * 0.15);
+      const r1 = radius * (1.05 + rng() * 0.35);
+      const p0 = pAbs(s + Math.sin(a0) * r0, lat + Math.cos(a0) * r0, SEA_Y + 0.12);
+      const p1 = pAbs(s + Math.sin(a1) * r0, lat + Math.cos(a1) * r0, SEA_Y + 0.12);
+      const p2 = pAbs(s + Math.sin((a0 + a1) * 0.5) * r1, lat + Math.cos((a0 + a1) * 0.5) * r1, SEA_Y + 0.12);
+      addTri(M.banner.id, s, [p0, p1, p2], [[0, 0], [0.3, 0], [0.15, 0.25]], k % 2 === 0 ? [232, 242, 242] : [172, 214, 220], [0, 1, 0], 1.08, 1);
+    }
+  }
+
+  function pixelGlyph(ch) {
+    const G = {
+      F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
+      O: ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+      R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+      Z: ['11111', '00001', '00010', '00100', '01000', '10000', '11111'],
+      A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001']
+    };
+    return G[ch] || G.F;
+  }
+
+  function pixelBannerLine(text, s, latCenter, yBottom, pxW, pxH, matId, tint, planeOffset) {
+    const f = frame(s);
+    const cols = text.length * 6 - 1;
+    const width = cols * pxW;
+    const latStart = latCenter - width * 0.5;
+    const yTop = yBottom + 7 * pxH;
+    const ps = s + (planeOffset || 0);
+    for (let c = 0; c < text.length; c++) {
+      const glyph = pixelGlyph(text[c]);
+      for (let r = 0; r < 7; r++) {
+        for (let k = 0; k < 5; k++) {
+          if (glyph[r][k] !== '1') continue;
+          const col = c * 6 + k;
+          const lat0 = latStart + col * pxW;
+          const lat1 = lat0 + pxW;
+          const y1 = yTop - r * pxH;
+          const y0 = y1 - pxH;
+          addQuad(matId, s,
+            [pAbs(ps, lat0, y0), pAbs(ps, lat1, y0), pAbs(ps, lat1, y1), pAbs(ps, lat0, y1)],
+            [[0, 0], [1, 0], [1, 1], [0, 1]], tint, nBack(f), 1.05, 1);
+        }
+      }
+    }
+    return width;
+  }
+
+  function fireworkBurst(s, lat, yRel, R, palette, seed) {
+    const c = pAbs(s, lat, surface(s) + yRel);
+    const rng = makeRng(seed >>> 0);
+    for (let k = 0; k < 15; k++) {
+      const u = rng() * 2 - 1;
+      const phi = rng() * Math.PI * 2;
+      const rr = Math.sqrt(Math.max(0, 1 - u * u));
+      const dx = rr * Math.cos(phi), dy = u, dz = rr * Math.sin(phi);
+      let ax = 0, ay = 0, az = 1;
+      if (Math.abs(dz) > 0.9) { ax = 1; az = 0; }
+      let px = dy * az - dz * ay, py = dz * ax - dx * az, pz = dx * ay - dy * ax;
+      const pl = Math.hypot(px, py, pz) || 1;
+      px /= pl; py /= pl; pz /= pl;
+      const qx = dy * pz - dz * py, qy = dz * px - dx * pz, qz = dx * py - dy * px;
+      const len = R * (0.72 + 0.45 * rng());
+      const w = 0.16 + 0.13 * rng();
+      const col = palette[k % palette.length];
+      const r0 = R * 0.16;
+      for (const side of [[px, py, pz], [qx, qy, qz]]) {
+        const ox = side[0], oy = side[1], oz = side[2];
+        addTri(M.banner.id, s,
+          [[c[0] + dx * r0 + ox * w, c[1] + dy * r0 + oy * w, c[2] + dz * r0 + oz * w],
+           [c[0] + dx * r0 - ox * w, c[1] + dy * r0 - oy * w, c[2] + dz * r0 - oz * w],
+           [c[0] + dx * len, c[1] + dy * len, c[2] + dz * len]],
+          [[0, 0], [0.25, 0], [0.12, 0.5]], col, null, 1.22, 1);
+      }
+    }
+    addTri(M.banner.id, s, [[c[0] - 0.7, c[1], c[2]], [c[0] + 0.7, c[1], c[2]], [c[0], c[1] + 0.8, c[2]]], [[0, 0], [0.3, 0], [0.15, 0.2]], [255, 248, 222], null, 1.3, 1);
+    addTri(M.banner.id, s, [[c[0], c[1] - 0.7, c[2]], [c[0], c[1] + 0.7, c[2]], [c[0] + 0.2, c[1], c[2] + 0.7]], [[0, 0], [0.3, 0], [0.15, 0.2]], [255, 248, 222], null, 1.3, 1);
+    noteSpec();
+  }
+
+  function flameCrown(s, latA, latB, yBase, count, scale) {
+    const rng = makeRng(((s * 99177) + 17) >>> 0);
+    const cols = [[232, 72, 32], [248, 150, 36], [252, 204, 66], [255, 234, 148]];
+    for (let k = 0; k < count; k++) {
+      const lat = latA + (latB - latA) * (k + 0.5) / count;
+      const w = (0.38 + rng() * 0.22) * scale;
+      const h = (1.15 + rng() * 0.9) * scale;
+      const sway = (rng() - 0.5) * 0.5 * scale;
+      addTri(M.banner.id, s,
+        [pAbs(s - 0.02, lat - w, yBase), pAbs(s - 0.02, lat + w, yBase), pAbs(s - 0.02, lat + sway, yBase + h)],
+        [[0, 0], [0.3, 0], [0.15, 0.6]], cols[k % 2], null, 1.18, 1);
+      addTri(M.banner.id, s,
+        [pAbs(s - 0.05, lat - w * 0.55, yBase + 0.05), pAbs(s - 0.05, lat + w * 0.55, yBase + 0.05), pAbs(s - 0.05, lat + sway * 0.7, yBase + h * 0.62)],
+        [[0, 0], [0.2, 0], [0.1, 0.4]], cols[2 + (k % 2)], null, 1.28, 1);
+    }
+    noteSpec();
+  }
+
+  function balloonAt(s, lat, yRel, R, colors, opts) {
+    opts = opts || {};
+    const yC = surface(s) + yRel;
+    const H = R * 2.2;
+    const pts = [];
+    for (let i = 0; i <= 6; i++) pts.push(pAbs(s, lat, yC - H * 0.5 + H * i / 6));
+    sphereAlong(pts, R, 10, M.banner.id, function (i, j) { return colors[j % colors.length]; }, { s: s, amb: 1.02, open: 1 });
+    const yBot = yC - H * 0.5;
+    boxAt(s, lat, yBot - 2.3, 0.46, 0.46, 0.7, M.wood.id, [136, 102, 62]);
+    for (const sl of [-1, 1]) {
+      for (const ss of [-1, 1]) {
+        tube([pAbs(s + ss * 0.4, lat + sl * 0.4, yBot - 1.65), pAbs(s + sl * 0.55, lat + ss * 0.55, yBot + 0.05)],
+          function () { return 0.035; }, 4, M.iron.id, [58, 56, 52], { s: s, amb: 0.85, open: 1 });
+      }
+    }
+    noteSpec();
+    if (opts.disco) {
+      const yD = yBot - 6.6;
+      tube([pAbs(s, lat, yBot - 2.32), pAbs(s, lat, yD + 2.9)], function () { return 0.055; }, 4, M.iron.id, [58, 56, 52], { s: s, amb: 0.82, open: 1 });
+      const dp = [];
+      for (let i = 0; i <= 8; i++) dp.push(pAbs(s, lat, yD - 2.9 + 5.8 * i / 8));
+      sphereAlong(dp, 2.9, 10, M.glass.id, function (i, j) { return SPARKLE[(i * 3 + j) % SPARKLE.length]; }, { s: s, amb: 1.08, open: 1 });
+      const c = pAbs(s, lat, yD);
+      for (let k = 0; k < 5; k++) {
+        const a = k * Math.PI * 0.4 + 0.3;
+        const cx = Math.cos(a) * 4.1, sy = Math.sin(a) * 4.1;
+        addTri(M.banner.id, s,
+          [[c[0] + cx - 0.25, c[1] + sy, c[2] - 0.4], [c[0] + cx + 0.25, c[1] + sy, c[2] - 0.4], [c[0] + cx, c[1] + sy + 0.2, c[2] + 0.35]],
+          [[0, 0], [0.2, 0], [0.1, 0.2]], [255, 246, 196], null, 1.3, 1);
+      }
+      noteSpec();
+    }
+  }
+
+  function blimpAt(s, lat, yRel) {
+    const f = frame(s);
+    const yC = surface(s) + yRel;
+    const pts = [];
+    for (let i = 0; i <= 8; i++) pts.push(pAbs(s, lat - 11 + 22 * i / 8, yC));
+    sphereAlong(pts, 3.5, 10, M.banner.id, function (i, j) {
+      if (i === 3 || i === 5) return j % 2 === 0 ? [32, 36, 44] : [238, 232, 218];
+      if (i === 1 || i === 7) return [188, 52, 42];
+      return [238, 230, 214];
+    }, { s: s, amb: 1.02, open: 1 });
+    addTri(M.banner.id, s, [pAbs(s, lat + 8.5, yC + 2.1), pAbs(s, lat + 10.6, yC + 2.3), pAbs(s, lat + 10.9, yC + 5.9)], [[0, 0], [0.4, 0], [0.2, 0.6]], [188, 52, 42], null, 1, 1);
+    addTri(M.banner.id, s, [pAbs(s, lat + 8.5, yC - 2.1), pAbs(s, lat + 10.6, yC - 2.3), pAbs(s, lat + 10.9, yC - 5.9)], [[0, 0], [0.4, 0], [0.2, 0.6]], [188, 52, 42], null, 1, 1);
+    addTri(M.banner.id, s, [pAbs(s + 1.7, lat + 8.7, yC), pAbs(s + 1.9, lat + 10.2, yC + 1.4), pAbs(s + 3.0, lat + 10.4, yC)], [[0, 0], [0.3, 0], [0.15, 0.4]], [188, 52, 42], null, 1, 1);
+    addTri(M.banner.id, s, [pAbs(s - 1.7, lat + 8.7, yC), pAbs(s - 1.9, lat + 10.2, yC + 1.4), pAbs(s - 3.0, lat + 10.4, yC)], [[0, 0], [0.3, 0], [0.15, 0.4]], [188, 52, 42], null, 1, 1);
+    boxAt(s, lat, yC - 4.9, 2.6, 0.95, 1.18, M.banner.id, [168, 48, 42]);
+    for (let k = -2; k <= 2; k++) {
+      addQuad(M.glass.id, s,
+        [pAbs(s - 0.99, lat + k * 0.85 - 0.3, yC - 4.35), pAbs(s - 0.99, lat + k * 0.85 + 0.3, yC - 4.35),
+         pAbs(s - 0.99, lat + k * 0.85 + 0.3, yC - 3.92), pAbs(s - 0.99, lat + k * 0.85 - 0.3, yC - 3.92)],
+        [[0, 0], [0.3, 0], [0.3, 0.2], [0, 0.2]], [255, 226, 140], nBack(f), 1.1, 1);
+    }
+    for (const k of [-1.8, 0, 1.8]) {
+      for (const ss of [-0.65, 0.65]) {
+        tube([pAbs(s + ss, lat + k, yC - 2.7), pAbs(s + ss * 1.25, lat + k * 1.15, yC - 4.9)],
+          function () { return 0.04; }, 4, M.iron.id, [58, 56, 52], { s: s, amb: 0.82, open: 1 });
+      }
+    }
+    noteSpec();
+  }
+
+  function trophyAt(s, side) {
+    const f = frame(s), y0 = surface(s);
+    const latC = side * ((side > 0 ? f.R : f.L) + 2.35);
+    const gold = [240, 196, 70], goldD = [186, 140, 44];
+    boxAt(s, latC, y0 + 0.75, 0.72, 0.72, 0.55, M.stone.id, [112, 106, 96]);
+    boxAt(s, latC, y0 + 1.3, 0.5, 0.5, 0.28, M.glass.id, goldD);
+    const pts = [];
+    for (let i = 0; i <= 10; i++) pts.push(pAbs(s, latC, y0 + 1.58 + i * 0.41));
+    tube(pts, function (t) {
+      if (t < 0.28) return 0.14 + t * 0.25;
+      if (t < 0.78) return 0.21 + Math.pow((t - 0.28) / 0.5, 0.8) * 1.0;
+      return 1.21 - (t - 0.78) * 0.9;
+    }, 8, M.glass.id, function (i, j) {
+      return (i + j) % 3 === 0 ? goldD : gold;
+    }, { s: s, amb: 0.95, open: 1 });
+    for (const sign of [-1, 1]) {
+      const hp = [];
+      const hs = [0.55, 1.05, 1.35, 1.3, 0.9, 0.45];
+      const hy = [4.75, 4.95, 4.55, 3.95, 3.45, 3.15];
+      for (let i = 0; i < hs.length; i++) hp.push(pAbs(s + sign * hs[i], latC, y0 + 1.58 + hy[i]));
+      tube(hp, function (t) { return 0.11 + 0.04 * Math.sin(Math.PI * t); }, 5, M.glass.id, goldD, { s: s, amb: 0.95, open: 1 });
+    }
+    const yStar = y0 + 6.15;
+    const starC = pAbs(s - 0.04, latC, yStar);
+    const sv = [];
+    for (let k = 0; k < 16; k++) {
+      const a = k * Math.PI / 8;
+      const r = k % 2 === 0 ? 0.62 : 0.26;
+      sv.push(pAbs(s - 0.04, latC + Math.cos(a) * r, yStar + Math.sin(a) * r));
+    }
+    for (let k = 0; k < 16; k++) {
+      addTri(M.banner.id, s, [starC, sv[k], sv[(k + 1) % 16]],
+        [[0.5, 0.5], [0, 0], [1, 0]], [255, 238, 156], nBack(f), 1.25, 1);
+    }
+    noteSpec();
+  }
+
+  function buildSpectacles() {
+    let minx = Infinity, maxx = -Infinity, minz = Infinity, maxz = -Infinity;
+    for (let i = 0; i < n; i++) {
+      if (rows[i].cx < minx) minx = rows[i].cx;
+      if (rows[i].cx > maxx) maxx = rows[i].cx;
+      if (rows[i].cz < minz) minz = rows[i].cz;
+      if (rows[i].cz > maxz) maxz = rows[i].cz;
+    }
+    const seaCell = 54, margin = 120;
+    const gx0 = Math.floor((minx - margin) / seaCell) * seaCell;
+    const gx1 = Math.ceil((maxx + margin) / seaCell) * seaCell;
+    const gz0 = Math.floor((minz - margin) / seaCell) * seaCell;
+    const gz1 = Math.ceil((maxz + margin) / seaCell) * seaCell;
+    for (let x = gx0; x < gx1; x += seaCell) {
+      for (let z = gz0; z < gz1; z += seaCell) {
+        let bestS = 0, bestD = Infinity;
+        for (let k = 0; k < samples.length; k++) {
+          const sp = samples[k];
+          const dx = sp.x - (x + seaCell * 0.5), dz = sp.z - (z + seaCell * 0.5);
+          const d = dx * dx + dz * dz;
+          if (d < bestD) { bestD = d; bestS = sp.s; }
+        }
+        const tint = ((Math.round(x / seaCell) + Math.round(z / seaCell)) & 1) ? [54, 96, 116] : [62, 106, 126];
+        addQuad(M.water.id, bestS,
+          [[x, SEA_Y, z], [x + seaCell, SEA_Y, z], [x + seaCell, SEA_Y, z + seaCell], [x, SEA_Y, z + seaCell]],
+          [[0, 0], [seaCell * 0.05, 0], [seaCell * 0.05, seaCell * 0.05], [0, seaCell * 0.05]],
+          tint, [0, 1, 0], 0.92, 1);
+      }
+    }
+    noteSpec();
+    const wrng = makeRng(0x5ea51de);
+    for (let i = 0; i < 44; i++) {
+      const s = 186 + wrng() * 308;
+      const d = 5 + wrng() * 34;
+      const w = 1.1 + wrng() * 1.7;
+      const p0 = seaPoint(s - w, d, 0.1), p1 = seaPoint(s + w, d + (wrng() - 0.5) * 0.6, 0.1), p2 = seaPoint(s, d + 0.42, 0.1);
+      addTri(M.banner.id, s, [p0, p1, p2], [[0, 0], [0.2, 0], [0.1, 0.2]], [184, 216, 222], [0, 1, 0], 1.05, 1);
+    }
+    // Lanterna lighthouse
+    {
+      const ls = 214, latL = seaLat(ls, 26, 1);
+      const rockPts = [];
+      for (let i = 0; i <= 2; i++) rockPts.push(pAbs(ls, latL, SEA_Y - 0.4 + i * 2.6));
+      tube(rockPts, function (t) { return 5.4 - t * 2.0; }, 7, M.stone.id, function (i) { return i === 0 ? [78, 76, 72] : [102, 98, 90]; }, { s: ls, amb: 0.85, open: 1 });
+      const baseY = SEA_Y + 4.8, topY = -14;
+      const tw = [];
+      for (let i = 0; i <= 10; i++) tw.push(pAbs(ls, latL, baseY + (topY - baseY) * i / 10));
+      tube(tw, function (t) { return 2.95 - 1.05 * t; }, 8, M.stone.id, function (i) {
+        return Math.floor(i / 2) % 2 === 0 ? [204, 190, 162] : [168, 154, 130];
+      }, { s: ls, amb: 0.95, open: 1 });
+      tube([pAbs(ls, latL, topY), pAbs(ls, latL, topY + 1.7)], function (t) { return t < 0.45 ? 3.25 : 2.1; }, 8, M.stone.id, [188, 176, 152], { s: ls, amb: 0.95, open: 1 });
+      tube([pAbs(ls, latL, topY + 1.7), pAbs(ls, latL, topY + 2.1)], function () { return 1.45; }, 8, M.stone.id, [214, 204, 182], { s: ls, amb: 0.95, open: 1 });
+      tube([pAbs(ls, latL, topY + 2.1), pAbs(ls, latL, topY + 5.5)], function () { return 1.35; }, 8, M.glass.id, [252, 236, 168], { s: ls, amb: 1.15, open: 1 });
+      tube([pAbs(ls, latL, topY + 5.5), pAbs(ls, latL, topY + 8.2)], function (t) { return 1.85 - 1.75 * t; }, 8, M.roof.id, [88, 102, 118], { s: ls, amb: 0.95, open: 1 });
+      tube([pAbs(ls, latL, topY + 8.2), pAbs(ls, latL, topY + 9.7)], function (t) { return 0.5 - 0.32 * t; }, 6, M.glass.id, [255, 216, 92], { s: ls, amb: 1.2, open: 1 });
+      foamRing(ls, latL, 7.4, 0x11a);
+      noteSpec();
+    }
+    // giant rubber duck
+    {
+      const ds = 232, dC = seaLat(ds, 20, 1);
+      const bodyY = SEA_Y + 4.0;
+      const bpts = [];
+      for (let i = 0; i <= 6; i++) bpts.push(pAbs(ds, dC - 7 + 14 * i / 6, bodyY));
+      sphereAlong(bpts, 4.2, 9, M.banner.id, [248, 206, 60], { s: ds, amb: 1.05, open: 1 });
+      const hLat = dC - 5.6, hY = SEA_Y + 9.8;
+      const hpts = [];
+      for (let i = 0; i <= 6; i++) hpts.push(pAbs(ds, hLat, hY - 3.1 + 6.2 * i / 6));
+      sphereAlong(hpts, 3.1, 9, M.banner.id, [250, 210, 66], { s: ds, amb: 1.05, open: 1 });
+      const bp = [];
+      for (let i = 0; i <= 4; i++) bp.push(pAbs(ds, hLat - 2.4 - i * 0.95, hY - 0.5 - i * 0.35));
+      tube(bp, function (t) { return 1.35 - 1.05 * t; }, 5, M.banner.id, [238, 130, 36], { s: ds, amb: 1.05, open: 1 });
+      const f = frame(ds);
+      for (const sd of [-1, 1]) {
+        const sL = ds + sd * 1.35;
+        addQuad(M.glass.id, ds,
+          [pAbs(sL - 1.02, hLat - 3.22, hY + 0.15), pAbs(sL + 1.02, hLat - 3.22, hY + 0.15),
+           pAbs(sL + 1.02, hLat - 3.22, hY + 0.95), pAbs(sL - 1.02, hLat - 3.22, hY + 0.95)],
+          [[0, 0], [0.4, 0], [0.4, 0.3], [0, 0.3]], [18, 20, 26], nRoad(f, 1), 1.05, 1);
+      }
+      addQuad(M.glass.id, ds,
+        [pAbs(ds - 0.34, hLat - 3.26, hY + 0.42), pAbs(ds + 0.34, hLat - 3.26, hY + 0.42),
+         pAbs(ds + 0.34, hLat - 3.26, hY + 0.78), pAbs(ds - 0.34, hLat - 3.26, hY + 0.78)],
+        [[0, 0], [0.3, 0], [0.3, 0.1], [0, 0.1]], [18, 20, 26], nRoad(f, 1), 1.05, 1);
+      foamRing(ds, dC, 10.5, 0xd0c);
+      noteSpec();
+    }
+    // whale tail
+    {
+      const ws = 486, wC = seaLat(ws, 20, 1);
+      const stemRel = [[0, 0, 0], [0.1, 0.05, 3], [0.25, 0.1, 6.8], [0.42, 0.08, 10.5], [0.55, -0.03, 13.8], [0.62, -0.12, 16.4]];
+      const stemPts = stemRel.map(function (o) { return pAbs(ws + o[0], wC + o[1], SEA_Y + o[2]); });
+      tube(stemPts, function (t) { return 2.25 - 1.15 * t; }, 6, M.banner.id, function (i) {
+        return i % 2 === 0 ? [42, 74, 100] : [74, 110, 134];
+      }, { s: ws, amb: 0.98, open: 1 });
+      for (const sign of [-1, 1]) {
+        const lobeRel = [[0, 16.2], [0.75, 17.3], [2.1, 19.1], [3.8, 20.5], [5.5, 21.3], [6.6, 21.8]];
+        const lobe = lobeRel.map(function (o) { return pAbs(ws + sign * o[0], wC + sign * o[0] * 0.015, SEA_Y + o[1]); });
+        tube(lobe, function (t) { return 0.45 + 1.65 * Math.sin(Math.PI * (0.12 + 0.78 * t)); }, 6, M.banner.id, function (i) {
+          return i % 2 === 0 ? [40, 72, 98] : [96, 132, 156];
+        }, { s: ws, amb: 0.98, open: 1, scaleN: 0.2, scaleB: 1 });
+      }
+      foamRing(ws, wC, 7.2, 0x7a11);
+      noteSpec();
+    }
+    // kraken
+    {
+      const teal = [30, 100, 104], mint = [152, 214, 196];
+      const tentacle = function (s0, dLat, offs, r0, r1, baseCol, bandCol, seed) {
+        const lat0 = seaLat(s0, dLat, 1);
+        const pts = offs.map(function (o) { return pAbs(s0 + o[0], lat0 + o[1], SEA_Y + o[2]); });
+        tube(pts, function (t) { return r0 + (r1 - r0) * t; }, 6, M.banner.id, function (i) {
+          return i % 2 === 0 ? baseCol : bandCol;
+        }, { s: s0, amb: 0.98, open: 1 });
+        foamRing(s0, lat0, 4.5 + r0 * 1.8, seed);
+        return { s0: s0, lat0: lat0, offs: offs, r0: r0, r1: r1 };
+      };
+      tentacle(450, 10, [[0, 0, 0], [0.1, 0.9, 2.5], [0.3, 1.8, 6], [0.7, 2.4, 9.5], [1.3, 2.2, 12], [2.0, 1.0, 13.6], [2.6, -0.6, 14], [3.0, -2.2, 12.2]], 1.55, 0.22, teal, mint, 0x7e1);
+      const arch = tentacle(458, 8, [[0, 0, 0], [0.2, -0.4, 4.5], [0.5, -1.8, 9.5], [0.8, -4.2, 14.5], [1.1, -7.2, 19.5], [1.35, -10.4, 23.6], [1.55, -13.4, 26], [1.7, -15.6, 25.2], [1.8, -17.2, 22.5]], 1.7, 0.26, [46, 104, 116], [164, 222, 204], 0x7e2);
+      let minClear = 99;
+      for (let i = 0; i < arch.offs.length; i++) {
+        const o = arch.offs[i];
+        const ss = arch.s0 + o[0];
+        const lat = arch.lat0 + o[1];
+        const fw = frame(ss);
+        if (lat <= fw.R + 1.0 && lat >= -(fw.L + 1.0)) {
+          const y = SEA_Y + o[2];
+          const rad = arch.r0 + (arch.r1 - arch.r0) * (i / (arch.offs.length - 1));
+          const clear = y - rad - surface(ss);
+          if (clear < minClear) minClear = clear;
+        }
+      }
+      if (minClear === 99) minClear = 16;
+      tentacle(470, 22, [[0, 0, 0], [0.2, 0.8, 4], [0.6, 1.4, 9], [1.2, 0.8, 13], [1.8, -0.8, 15.5], [2.4, -2.4, 14.2]], 1.25, 0.2, teal, mint, 0x7e3);
+      tentacle(480, 12, [[0, 0, 0], [0.1, 1.0, 4], [0.4, 1.8, 9], [0.8, 1.4, 13.5], [1.3, 0.2, 16.5], [1.9, -1.4, 17.6], [2.5, -2.8, 15.6]], 1.35, 0.22, [46, 104, 116], [164, 222, 204], 0x7e4);
+      noteSpec(minClear);
+    }
+    // sky parade
+    balloonAt(18, seaLat(18, 7, 1), 28, 4.2, [[56, 128, 82], [240, 236, 224], [194, 54, 46]]);
+    balloonAt(224, seaLat(224, 16, 1), 24, 4.6, [[54, 126, 80], [242, 238, 226], [192, 52, 44]], { disco: true });
+    balloonAt(488, seaLat(488, 26, 1), 26, 4.4, [[58, 120, 176], [244, 198, 78], [242, 238, 228]]);
+    blimpAt(462, 0, 40);
+    fireworkBurst(92, -6, 44, 5.5, [[255, 90, 140], [255, 214, 86], [255, 255, 240]], 0x921);
+    fireworkBurst(140, 18, 46, 6.2, [[92, 220, 255], [255, 214, 86], [180, 255, 150]], 0x922);
+    fireworkBurst(204, 26, 48, 6.8, [[255, 96, 150], [126, 224, 255], [255, 232, 120]], 0x923);
+    fireworkBurst(238, -14, 50, 6.4, [[255, 214, 86], [255, 120, 92], [160, 255, 190]], 0x924);
+    fireworkBurst(452, -16, 44, 6.5, [[255, 96, 150], [255, 232, 120], [140, 220, 255]], 0x925);
+    fireworkBurst(472, 16, 48, 7.2, [[255, 232, 120], [255, 110, 92], [160, 255, 190]], 0x926);
+    fireworkBurst(492, -8, 42, 5.8, [[150, 220, 255], [255, 120, 180], [255, 240, 180]], 0x927);
+    // force banner and masts
+    {
+      const bs = 446;
+      const f = frame(bs), y0 = surface(bs);
+      const latL = -(f.L + 2.2), latR = f.R + 2.2;
+      const yBot = y0 + 7.2, yTop = y0 + 9.9;
+      boxAt(bs, latR, y0, 0.09, 0.09, 10.2, M.iron.id, [64, 62, 58]);
+      boxAt(bs, latL, y0, 0.09, 0.09, 10.2, M.iron.id, [64, 62, 58]);
+      addRect(bs - 0.18, bs + 0.18, latR - 0.16, latR + 0.16);
+      addRect(bs - 0.18, bs + 0.18, latL - 0.16, latL + 0.16);
+      const latC = (latL + latR) * 0.5;
+      const halfW = (latR - latL) * 0.5 - 0.12;
+      addQuad(M.banner.id, bs,
+        [pAbs(bs, latC - halfW, yBot), pAbs(bs, latC + halfW, yBot), pAbs(bs, latC + halfW, yTop), pAbs(bs, latC - halfW, yTop)],
+        [[0, 0], [2, 0], [2, 0.5], [0, 0.5]], [22, 26, 36], nBack(f), 0.98, 1);
+      const nCheck = 18, cw = (halfW * 2) / nCheck;
+      for (let k = 0; k < nCheck; k++) {
+        const l0 = latC - halfW + k * cw, l1 = l0 + cw;
+        const col = k % 2 === 0 ? [238, 234, 224] : [188, 52, 42];
+        for (const yy of [yBot + 0.02, yTop - 0.26]) {
+          addQuad(M.banner.id, bs,
+            [pAbs(bs - 0.01, l0, yy), pAbs(bs - 0.01, l1, yy), pAbs(bs - 0.01, l1, yy + 0.24), pAbs(bs - 0.01, l0, yy + 0.24)],
+            [[0, 0], [1, 0], [1, 1], [0, 1]], col, nBack(f), 1.0, 1);
+        }
+      }
+      pixelBannerLine('FORZA', bs, latC, yBot + 0.52, 0.27, 0.27, M.banner.id, [250, 202, 72], -0.04);
+      tube([pAbs(bs, latR, y0 + 10.15), pAbs(bs, latC + halfW * 0.92, yTop - 0.05)], function () { return 0.04; }, 4, M.iron.id, [58, 56, 52], { s: bs, amb: 0.85, open: 1 });
+      tube([pAbs(bs, latL, y0 + 10.15), pAbs(bs, latC - halfW * 0.92, yTop - 0.05)], function () { return 0.04; }, 4, M.iron.id, [58, 56, 52], { s: bs, amb: 0.85, open: 1 });
+      noteSpec(7.2);
+    }
+    trophyAt(474, 1);
+    const fA = frame(137.4); flameCrown(137.4, -(fA.L - 0.05), fA.R - 0.05, fA.y + 5.35 - 0.02, 6, 1.25);
+    const fB = frame(187.75); flameCrown(187.75, -(fB.L - 0.05), fB.R - 0.05, fB.y + 5.0 - 0.02, 6, 1.25);
+    const fC = frame(281.4); flameCrown(281.4, -(fC.L - 0.05), fC.R - 0.05, fC.y + 6.15 - 0.02, 6, 1.35);
+    const fD = frame(434); flameCrown(434, -(fD.L + 0.02), fD.R + 0.02, fD.y + 5.03, 7, 1.45);
+  }
+
   function blockOf(s) {
     return Math.max(0, Math.min(BLOCK_MAX, Math.floor(s / 24)));
   }
@@ -2198,6 +2695,9 @@ export function buildGeometry(route, walls, surface, archWalls) {
   for (let i = 0; i < LINE_STATIONS.length; i++) laundryLine(LINE_STATIONS[i]);
   for (let i = 0; i < BUNTING_STATIONS.length; i++) buntingLine(BUNTING_STATIONS[i], i);
 
+  // ------------------------------------------------------- freak festival
+  buildSpectacles();
+
   // ------------------------------------------------------------- buildings
   for (const side of [-1, 1]) {
     const rng = makeRng(side > 0 ? 0x51a7 : 0x2b19);
@@ -2748,6 +3248,10 @@ export function buildGeometry(route, walls, surface, archWalls) {
       slots: crowdSlots(route, walls, archWalls || walls, propRects).length,
       props: propRects.length
     },
+    spectacles: {
+      count: specStats.count,
+      clearance: +specStats.clearance.toFixed(2)
+    },
     checks: {
       finishArchClear: finishArchClear,
       trussClear: +trussClear.toFixed(3),
@@ -2756,7 +3260,8 @@ export function buildGeometry(route, walls, surface, archWalls) {
       facadeGaps: buildStats.facadeGaps,
       handrailOffset: 0.06,
       barrierOffset: 0.07,
-      hoardingOffset: 0.06
+      hoardingOffset: 0.06,
+      spectacleClearance: +specStats.clearance.toFixed(2)
     }
   };
   return {
