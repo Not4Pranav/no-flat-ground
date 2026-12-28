@@ -1,49 +1,63 @@
-// Generated second course: Castelletto.
-// Real urban-downhill layout: stair chutes, plaza with market stalls, wallride
-// hoarding, tunnel portals, service pergola and finish straight, built from the
-// existing Genova hill profile in the engine's 88+12 byte face-record layout.
+// Generated second course: Castelletto (Genova urban downhill).
+// Route follows the real Genova Cerro Abajo storyline: Righi terrace start,
+// Mura Nuove, Spianata Castelletto, Corso Carbonara, Vico dell'Incarnazione
+// and the Largo della Zecca finish. Physics stations of the engine are kept;
+// every jump, stair set and banked turn gets a real structure around it.
 
 export const CASTELLETTO = {
   id: 'castelletto',
   label: 'Castelletto',
-  splits: ['Escaleras', 'Plaza del Faro', 'Túnel del Puerto']
+  splits: ['Mura Nuove', 'Spianata Castelletto', "Vico dell'Incarnazione"]
 };
 
 const ROWS_PER_M = 4;
 const STEP = 0.25;
 const BLOCK_MAX = 20;
 
-// Smooth heading changes in metres along the course. Curvature stays under
-// Genova's tightest bend and the jump/stairs stations remain straight.
+// Real urban turns aligned to the banked-turn stations. Straights are kept
+// at 0-58 (start + stairs A), 124-164 (jump 1), 250-302 (jump 2 + stairs B),
+// 344-358, 397-425 (finish jump + finish straight). Peak curvature <= 0.121.
 const BENDS = [
-  [12, 30, -0.72], [60, 80, 1.46], [154, 174, -1.38], [190, 214, 0.94],
-  [222, 244, -0.78], [352, 370, 1.05], [376, 390, -0.6], [446, 468, 0.28],
-  [472, 492, -0.28]
+  [58, 76, 1.45], [88, 106, -1.40], [108, 124, 1.00],
+  [164, 180, -0.95], [198, 224, 0.45], [224, 250, -0.45],
+  [302, 323, -0.50], [323, 344, 0.50],
+  [358, 382, 1.90], [383, 397, -0.95],
+  [425, 443, -0.30], [443, 461, 0.30]
 ];
 
 const RAMP_ZONES = [[129, 150], [270, 294], [399, 423]];
 const STAIR_ZONES = [[30, 58], [253, 270], [294, 350]];
 const COBBLE_ZONE = [184, 253];
-const START_DECK = [4.6, 10.8];
-const TUNNEL_IN = [298.4, 345.6];
-const PORTALS = [298.4, 345.6];
-const WALLRIDE = [268, 298];
-const BARRIER_ZONES = [[128, 152], [269, 296], [397, 462]];
-const LINE_STATIONS = [16, 74, 100, 160, 178, 198, 216, 236, 252, 356, 386, 446, 470];
-const BUNTING_STATIONS = [186, 204, 224, 244, 428, 448];
-const STALLS = [[196, -1], [214, 1], [230, -1], [246, 1]];
-const PLAZA_TREES = [[205, -1], [222, 1], [240, -1], [252, 1]];
-const SKIPS = { '-1': [[266, 347.5]], '1': [[297, 347.5]] };
+const START_DECK = [5.2, 20];
+const START_RAMP = [8, 20];
+const PIAZZA = [184, 254];
+const BRIDGE = [321.8, 332.2];
+const WALLRIDE_S = [362, 386];
+const FINISH = 434;
+const J1 = { start: 129, lip: 134.76, landing: 141.24, end: 150, take: 0.84, recv: 1.62 };
+const J2 = { start: 270, lip: 277.68, landing: 286.32, end: 294, take: 1.37, recv: 1.45 };
+const FJ = { start: 399, lip: 404, crest: 404.5, end: 423, half: 1.3, openA: 407, openB: 414, shift: -0.58 };
+
+// Building rows skipped because a custom set piece owns that frontage.
+const SKIPS = {
+  '-1': [[10, 58], [BRIDGE[0], BRIDGE[1]], [360, 388]],
+  '1': [[-6, 28], [184, 256], [270, 295], [BRIDGE[0], BRIDGE[1]], [385, 399], [450, 486]]
+};
 
 const PALETTE = [
-  [226, 214, 186], [214, 196, 150], [221, 187, 141], [196, 150, 116],
-  [182, 121, 98], [213, 169, 142], [193, 183, 159], [229, 221, 203],
-  [204, 207, 193], [170, 164, 146], [208, 176, 137], [186, 138, 120]
+  [206, 170, 110], [188, 118, 84], [172, 94, 78], [226, 214, 186],
+  [224, 204, 150], [210, 168, 152], [166, 172, 140], [168, 160, 146],
+  [210, 146, 98], [186, 196, 174], [198, 158, 118], [218, 188, 144]
 ];
 const FAR_PALETTE = [[176, 164, 146], [168, 156, 140], [188, 176, 158], [154, 146, 132]];
-const SHUTTERS = [[74, 92, 74], [92, 70, 48], [84, 92, 100], [110, 62, 48], [62, 74, 60]];
+const SHUTTERS = [[62, 82, 66], [86, 66, 48], [96, 104, 110], [122, 58, 48], [70, 88, 62]];
+const STONE_GROUND = [[112, 108, 100], [126, 120, 110], [102, 98, 92], [138, 130, 116]];
+const SPONSOR = [[226, 220, 206], [186, 52, 42], [226, 182, 66], [58, 88, 126], [236, 232, 222], [70, 112, 84]];
 const TREE_KINDS = [0, 1, 2];
 const TREE_CELLS = [0, 1, 4];
+
+const LINE_STATIONS = [66, 78, 94, 106, 118, 158, 168, 178, 299, 309, 340, 348, 354];
+const BUNTING_STATIONS = [20, 80, 122, 146, 152, 188, 210, 230, 250, 298, 314, 336, 350, 392, 440, 454, 468, 482, 492];
 
 function smoothstep(e0, e1, x) {
   if (e0 === e1) return x < e0 ? 0 : 1;
@@ -51,19 +65,18 @@ function smoothstep(e0, e1, x) {
   return t * t * (3 - 2 * t);
 }
 
-function bump(s, a, b, c, d, peak) {
-  return peak * smoothstep(a, b, s) * (1 - smoothstep(c, d, s));
+function env(s, a, b, c, d) {
+  return smoothstep(a, b, s) * (1 - smoothstep(c, d, s));
 }
 
-// Widening the corridor never narrows it: each apron peaks at the stated
-// half-width increase and fades smoothly back to the original corridor.
+// Modest corridor widening only: the Spianata square, jump landing aprons and
+// the finish festival square. Everything else keeps the base corridor width.
 function widenExtra(s) {
   let e = 0;
-  e = Math.max(e, bump(s, 180, 190, 244, 256, 6.0));
-  e = Math.max(e, bump(s, 72, 80, 96, 104, 3.6));
-  e = Math.max(e, bump(s, 150, 156, 176, 182, 3.6));
-  e = Math.max(e, bump(s, 346, 352, 388, 394, 3.5));
-  e = Math.max(e, bump(s, 424, 430, 466, 472, 6.2));
+  e = Math.max(e, env(s, 184, 190, 248, 254) * 2.6);
+  e = Math.max(e, env(s, 142, 144, 153, 156) * 0.7);
+  e = Math.max(e, env(s, 286, 288, 299, 302) * 0.7);
+  e = Math.max(e, env(s, 438, 444, 490, 496) * 0.6);
   return e;
 }
 
@@ -71,8 +84,19 @@ function widenWidth(s, base) {
   return base + widenExtra(s);
 }
 
-function plazaEnv(s) {
-  return smoothstep(184, 196, s) * (1 - smoothstep(240, 256, s));
+// Extra pedestrian ground built outside the corridor (never ridable).
+function apronAt(s, side) {
+  if (side > 0) {
+    if (s <= 30) return 3.4 * smoothstep(-4, 0, s) * (1 - smoothstep(24, 28, s));
+    if (s >= 182 && s <= 258) return 4.6 * env(s, 184, 190, 246, 252);
+    if (s >= 268 && s <= 297) return 2.4 * env(s, 270, 273, 290, 293);
+    if (s >= 383 && s <= 401) return 2.45 * env(s, 385, 387, 397, 399.5);
+    if (s >= 434 && s <= 500) return 3.4 * env(s, 436, 441, 491, 497);
+  } else {
+    if (s >= 358 && s <= 390) return 2.5 * env(s, 360, 362, 386, 388);
+    if (s >= 434 && s <= 500) return 3.4 * env(s, 436, 441, 491, 497);
+  }
+  return 0;
 }
 
 function headingAt(s) {
@@ -103,8 +127,8 @@ function inRange(s, a, b) {
   return s >= a && s <= b;
 }
 
-function inTunnel(s) {
-  return s >= TUNNEL_IN[0] && s <= TUNNEL_IN[1];
+function inBridge(s) {
+  return s >= BRIDGE[0] && s <= BRIDGE[1];
 }
 
 function skipAt(side, s) {
@@ -142,20 +166,22 @@ export function buildCourse(baseRoute, baseCorridor) {
   return { route: route, walls: walls };
 }
 
-// Material conventions for the generated faces.
 const M = {
-  road: { id: 14, scale: 0.1875, tint: [197, 198, 207] },
+  road: { id: 14, scale: 0.1875, tint: [190, 192, 200] },
   wood: { id: 5, scale: 0.35, tint: [126, 96, 68] },
-  cobble: { id: 16, scale: 0.28, tint: [150, 144, 136] },
+  deck: { id: 5, scale: 0.32, tint: [146, 142, 134] },
+  cobble: { id: 16, scale: 0.28, tint: [146, 140, 132] },
   stone: { id: 1, scale: 0.28, tint: [166, 160, 150] },
-  darkStone: { id: 1, scale: 0.28, tint: [112, 106, 96] },
+  darkStone: { id: 1, scale: 0.28, tint: [108, 103, 94] },
   kerb: { id: 4, scale: 0.5, tint: [132, 127, 116] },
-  blocks: { id: 4, scale: 0.45, tint: [178, 168, 150] },
+  blocks: { id: 4, scale: 0.45, tint: [168, 158, 140] },
   plaster: { id: 2, scale: 0.25, tint: [214, 200, 170] },
-  concrete: { id: 6, scale: 0.3, tint: [188, 182, 168] },
+  concrete: { id: 6, scale: 0.3, tint: [174, 168, 154] },
   glass: { id: 13, scale: 0.35, tint: [40, 50, 62] },
   roof: { id: 15, scale: 0.35, tint: [150, 86, 64] },
-  banner: { id: 2, scale: 0.3, tint: [226, 220, 206] }
+  banner: { id: 2, scale: 0.3, tint: [226, 220, 206] },
+  iron: { id: 6, scale: 0.5, tint: [60, 62, 68] },
+  water: { id: 13, scale: 0.25, tint: [66, 108, 118] }
 };
 
 export function buildGeometry(route, walls, surface) {
@@ -199,8 +225,14 @@ export function buildGeometry(route, walls, surface) {
   }
 
   function pAbs(s, lat, yAbs) {
-    const f = frame(s);
-    return [f.cx + Math.cos(f.h) * lat, yAbs, f.cz + Math.sin(f.h) * lat];
+    const sc = Math.max(0, Math.min(500.25, s));
+    const f = frame(sc);
+    const ds = s - sc;
+    return [
+      f.cx + Math.cos(f.h) * lat + Math.sin(f.h) * ds,
+      yAbs,
+      f.cz + Math.sin(f.h) * lat - Math.cos(f.h) * ds
+    ];
   }
 
   function edgeLat(s, side, off) {
@@ -220,6 +252,15 @@ export function buildGeometry(route, walls, surface) {
     return [Math.sin(f.h), 0, -Math.cos(f.h)];
   }
 
+  function localNormal(s, dlat, ds) {
+    const f = frame(s);
+    return [Math.cos(f.h) * dlat + Math.sin(f.h) * ds, 0, Math.sin(f.h) * dlat - Math.cos(f.h) * ds];
+  }
+
+  function facLat(s, side, off) {
+    return side * ((side < 0 ? frame(s).L : frame(s).R) + (off || 0) + apronAt(s, side));
+  }
+
   const faces = [];
   const trees = [];
 
@@ -229,7 +270,11 @@ export function buildGeometry(route, walls, surface) {
 
   function openAt(s) {
     const f = frame(s);
-    return Math.max(0.55, Math.min(1, 0.5 + 0.5 * (f.L + f.R) / 9.5));
+    const hw = (f.L + f.R) * 0.5;
+    let o = 0.55 + 0.45 * Math.max(0, Math.min(1, (hw - 1.3) / 2.2));
+    if ((s >= 184 && s <= 256) || s >= 438 || (s >= 0 && s <= 26)) o = Math.max(o, 0.95);
+    if (s >= 294 && s <= 350) o = Math.min(o, 0.68);
+    return Math.max(0.5, Math.min(1, o));
   }
 
   function addQuad(mat, s, pts, uvs, tint, nrm, amb, open) {
@@ -250,16 +295,905 @@ export function buildGeometry(route, walls, surface) {
     });
   }
 
+  // ------------------------------------------------------- route distance grid
+  const SAMPLE_STEP = 2;
+  const samples = [];
+  for (let i = 0; i < n; i += SAMPLE_STEP) {
+    samples.push({
+      x: rows[i].cx, z: rows[i].cz, s: rows[i].s,
+      half: Math.max(rows[i].L, rows[i].R)
+    });
+  }
+  const CELL = 10;
+  const grid = new Map();
+  function gkey(ix, iz) { return (ix + 2048) * 4096 + (iz + 2048); }
+  for (let i = 0; i < samples.length; i++) {
+    const p = samples[i];
+    const k = gkey(Math.floor(p.x / CELL), Math.floor(p.z / CELL));
+    let a = grid.get(k);
+    if (!a) { a = []; grid.set(k, a); }
+    a.push(i);
+  }
+  function nearestOther(x, z, sEx, window) {
+    const ix = Math.floor(x / CELL), iz = Math.floor(z / CELL);
+    let best = null;
+    for (let dx = -3; dx <= 3; dx++) {
+      for (let dz = -3; dz <= 3; dz++) {
+        const a = grid.get(gkey(ix + dx, iz + dz));
+        if (!a) continue;
+        for (let k = 0; k < a.length; k++) {
+          const p = samples[a[k]];
+          if (Math.abs(p.s - sEx) <= window) continue;
+          const d = Math.hypot(p.x - x, p.z - z);
+          if (!best || d < best.d) best = { d: d, half: p.half };
+        }
+      }
+    }
+    return best;
+  }
+  function fitsRoute(x, z, sEx, window, margin) {
+    const q = nearestOther(x, z, sEx, window);
+    return !q || q.d >= q.half + margin;
+  }
+  function depthCap(side, s, bound) {
+    const c = (headingAt(s + 0.8) - headingAt(s - 0.8)) / 1.6;
+    if (Math.abs(c) < 0.015) return 99;
+    if ((c > 0 ? 1 : -1) !== side) return 99;
+    const R = 1 / Math.abs(c);
+    return Math.max(2.2, R * 0.62 - bound);
+  }
+  function depthFits(side, s0, s1, off, depth, jitter) {
+    const sm = (s0 + s1) * 0.5;
+    for (const s of [s0 + 0.2, sm, s1 - 0.2]) {
+      const lat = facLat(s, side, off + jitter) + side * depth;
+      const p = pAbs(s, lat, 0);
+      if (!fitsRoute(p[0], p[2], s, 14, 0.8)) return false;
+    }
+    return true;
+  }
+
+  // ------------------------------------------------------------- small builders
+  function barrierRun(s0, s1, side, latAt, opt) {
+    opt = opt || {};
+    const step = opt.step || 1.35, h = opt.h || 0.86;
+    const cols = opt.cols || [[232, 228, 216], [182, 52, 42]];
+    const postEvery = opt.postEvery || 3;
+    let k = 0;
+    for (let s = s0; s < s1 - 0.02; s += step, k++) {
+      const s1b = Math.min(s1, s + step), sm = (s + s1b) * 0.5;
+      const fm = frame(sm);
+      const l0 = latAt(s), l1 = latAt(s1b);
+      const y0 = frame(s).y, y1 = frame(s1b).y;
+      const p0 = pAbs(s, l0, y0 + 0.02), p1 = pAbs(s1b, l1, y1 + 0.02);
+      const q0 = pAbs(s, l0, y0 + h), q1 = pAbs(s1b, l1, y1 + h);
+      const tint = cols[k % cols.length];
+      addQuad(M.banner.id, sm, [p0, p1, q1, q0],
+        [[s * 0.55, 0], [s1b * 0.55, 0], [s1b * 0.55, h * 0.8], [s * 0.55, h * 0.8]],
+        tint, nRoad(fm, side), 0.95);
+      if (k % postEvery === 0) {
+        const lp = l0 + side * 0.05;
+        const a = pAbs(s - 0.04, lp, y0), b = pAbs(s + 0.04, lp, y0);
+        addQuad(M.wood.id, s,
+          [[a[0], y0, a[2]], [b[0], y0, b[2]], [b[0], y0 + h + 0.12, b[2]], [a[0], y0 + h + 0.12, a[2]]],
+          [[0, 0], [0.08, 0], [0.08, 0.9], [0, 0.9]], [62, 54, 44], nRoad(fm, side), 0.85);
+      }
+    }
+  }
+
+  function hoardingRun(s0, s1, side, off, h, cols, step) {
+    step = step || 3;
+    let k = 0;
+    for (let s = s0; s < s1 - 0.02; s += step, k++) {
+      const s1b = Math.min(s1, s + step), sm = (s + s1b) * 0.5;
+      const fm = frame(sm);
+      const l0 = edgeLat(s, side, off), l1 = edgeLat(s1b, side, off);
+      const y0 = frame(s).y, y1 = frame(s1b).y;
+      const p0 = pAbs(s, l0, y0 + 0.08), p1 = pAbs(s1b, l1, y1 + 0.08);
+      const q0 = pAbs(s, l0, y0 + h), q1 = pAbs(s1b, l1, y1 + h);
+      const tint = cols[k % cols.length];
+      addQuad(M.banner.id, sm, [p0, p1, q1, q0],
+        [[0, 0], [(s1b - s) * 0.45, 0], [(s1b - s) * 0.45, h * 0.42], [0, h * 0.42]],
+        tint, nRoad(fm, side), 0.96);
+      const pl = l0 + side * 0.06;
+      const a = pAbs(s - 0.05, pl, y0), b = pAbs(s + 0.05, pl, y0);
+      addQuad(M.wood.id, s,
+        [[a[0], y0, a[2]], [b[0], y0, b[2]], [b[0], y0 + h + 0.16, b[2]], [a[0], y0 + h + 0.16, a[2]]],
+        [[0, 0], [0.16, 0], [0.16, 0.7], [0, 0.7]], [84, 62, 42], nRoad(fm, side), 0.88);
+    }
+  }
+
+  function balustradeRun(s0, s1, side, offFn, h, tint) {
+    const step = 2.2;
+    for (let s = s0; s < s1 - 0.01; s += step) {
+      const s1b = Math.min(s1, s + step), sm = (s + s1b) * 0.5;
+      const fa = frame(s), fb = frame(s1b), fm = frame(sm);
+      const la = edgeLat(s, side, offFn(s)), lb = edgeLat(s1b, side, offFn(s1b));
+      const n = nRoad(fm, side);
+      const bodyTop = h - 0.14;
+      const p0 = pAbs(s, la, fa.y), p1 = pAbs(s1b, lb, fb.y);
+      addQuad(M.stone.id, sm,
+        [p0, p1, pAbs(s1b, lb, fb.y + bodyTop), pAbs(s, la, fa.y + bodyTop)],
+        [[s * 0.4, 0], [s1b * 0.4, 0], [s1b * 0.4, bodyTop * 0.4], [s * 0.4, bodyTop * 0.4]],
+        tint.map(function (c) { return Math.round(c * 0.9); }), n, 0.9, 1);
+      addQuad(M.stone.id, sm,
+        [pAbs(s, la, fa.y + bodyTop), pAbs(s1b, lb, fb.y + bodyTop), pAbs(s1b, lb, fb.y + h), pAbs(s, la, fa.y + h)],
+        [[s * 0.4, 0], [s1b * 0.4, 0], [s1b * 0.4, 0.1], [s * 0.4, 0.1]], tint, n, 0.96, 1);
+      const lp = la + side * 0.03;
+      const a = pAbs(s - 0.14, lp, fa.y), b = pAbs(s + 0.14, lp, fa.y);
+      addQuad(M.stone.id, s,
+        [[a[0], fa.y, a[2]], [b[0], fa.y, b[2]], [b[0], fa.y + h + 0.1, b[2]], [a[0], fa.y + h + 0.1, a[2]]],
+        [[0, 0], [0.28, 0], [0.28, 1.1], [0, 1.1]], tint.map(function (c) { return Math.round(c * 1.02); }), n, 0.95, 1);
+    }
+  }
+
+  function rampFascia(sA, sB, cols) {
+    const yA = frame(sA).y, yB = frame(sB).y;
+    const nSeg = Math.max(2, Math.ceil((sB - sA) / 1.4));
+    for (const side of [-1, 1]) {
+      for (let g = 0; g < nSeg; g++) {
+        const sa = sA + (sB - sA) * g / nSeg;
+        const sb = sA + (sB - sA) * (g + 1) / nSeg;
+        const fa = frame(sa), fb = frame(sb);
+        const baseA = yA + (yB - yA) * ((sa - sA) / (sB - sA)) - 0.06;
+        const baseB = yA + (yB - yA) * ((sb - sA) / (sB - sA)) - 0.06;
+        if (fa.y - baseA < 0.04 && fb.y - baseB < 0.04) continue;
+        const la = edgeLat(sa, side, 0.07), lb = edgeLat(sb, side, 0.07);
+        const tint = cols[g % cols.length];
+        addQuad(M.wood.id, (sa + sb) * 0.5,
+          [pAbs(sa, la, baseA), pAbs(sb, lb, baseB), pAbs(sb, lb, fb.y + 0.02), pAbs(sa, la, fa.y + 0.02)],
+          [[sa * 0.5, 0], [sb * 0.5, 0], [sb * 0.5, (fa.y - baseA) * 0.55 + 0.25], [sa * 0.5, (fa.y - baseA) * 0.55 + 0.25]],
+          tint, nRoad(frame((sa + sb) * 0.5), side), 0.78, 0.55);
+        if (g % 2 === 0 && fa.y - baseA > 0.35) {
+          const l2 = edgeLat(sa, side, 0.04), l2b = edgeLat(sb, side, 0.04);
+          addQuad(M.wood.id, (sa + sb) * 0.5,
+            [pAbs(sa, l2, baseA + 0.04), pAbs(sb, l2b, baseB + 0.04), pAbs(sb, l2b, baseB + 0.16), pAbs(sa, l2, baseA + 0.16)],
+            [[0, 0], [0.8, 0], [0.8, 0.08], [0, 0.08]], [86, 68, 48], nRoad(frame((sa + sb) * 0.5), side), 0.75, 0.5);
+        }
+      }
+    }
+  }
+
+  function trussArch(s, h, panels) {
+    const f = frame(s), y = f.y;
+    const edgeL = f.L + 0.14, edgeR = f.R + 0.14;
+    const yTop = y + h;
+    const beamH = 0.72, beamBot = yTop - beamH;
+    const back = nBack(f), fwd = nFwd(f);
+    for (const side of [-1, 1]) {
+      const latIn = side > 0 ? edgeR : -edgeL;
+      const latOut = latIn + side * 0.2;
+      addQuad(M.iron.id, s,
+        [pAbs(s - 0.16, latIn, y), pAbs(s - 0.16, latOut, y), pAbs(s - 0.16, latOut, yTop), pAbs(s - 0.16, latIn, yTop)],
+        [[0, 0], [0.2, 0], [0.2, h * 0.8], [0, h * 0.8]], [74, 76, 82], back, 0.9);
+      addQuad(M.iron.id, s,
+        [pAbs(s - 0.16, latIn, y), pAbs(s + 0.16, latIn, y), pAbs(s + 0.16, latIn, yTop), pAbs(s - 0.16, latIn, yTop)],
+        [[0, 0], [0.3, 0], [0.3, h * 0.8], [0, h * 0.8]], [64, 66, 72], nRoad(f, side), 0.85);
+    }
+    const xL = -(edgeL + 0.2), xR = edgeR + 0.2;
+    for (let i = 0; i < panels; i++) {
+      const la0 = xL + (xR - xL) * i / panels, la1 = xL + (xR - xL) * (i + 1) / panels;
+      const tint = SPONSOR[i % SPONSOR.length];
+      addQuad(M.banner.id, s,
+        [pAbs(s - 0.16, la0, beamBot), pAbs(s - 0.16, la1, beamBot), pAbs(s - 0.16, la1, yTop), pAbs(s - 0.16, la0, yTop)],
+        [[0, 0], [1.4, 0], [1.4, 0.7], [0, 0.7]], tint, back, 0.95);
+      addQuad(M.banner.id, s,
+        [pAbs(s + 0.16, la0, beamBot), pAbs(s + 0.16, la1, beamBot), pAbs(s + 0.16, la1, yTop), pAbs(s + 0.16, la0, yTop)],
+        [[0, 0], [1.4, 0], [1.4, 0.7], [0, 0.7]], tint, fwd, 0.92);
+    }
+    addQuad(M.iron.id, s,
+      [pAbs(s - 0.16, xL, beamBot), pAbs(s - 0.16, xR, beamBot), pAbs(s + 0.16, xR, beamBot), pAbs(s + 0.16, xL, beamBot)],
+      [[0, 0], [2, 0], [2, 0.3], [0, 0.3]], [58, 60, 66], [0, -1, 0], 0.8, 0.6);
+    // hanging pennants under the truss
+    const colsF = [[214, 60, 48], [238, 206, 86], [70, 128, 186], [236, 232, 222], [86, 156, 102]];
+    const count = Math.max(6, Math.round((xR - xL) / 1.1));
+    for (let k = 0; k < count; k++) {
+      const x0 = xL + (xR - xL) * (k / count), x1 = xL + (xR - xL) * ((k + 0.55) / count);
+      const pc = pAbs(s - 0.02, (x0 + x1) / 2, beamBot - 0.45);
+      const pa = pAbs(s - 0.02, x0, beamBot), pb = pAbs(s - 0.02, x1, beamBot);
+      addTri(M.banner.id, s, [pa, pb, pc], [[0, 0], [0.2, 0], [0.1, 0.22]], colsF[k % colsF.length], back, 0.98);
+    }
+  }
+
+  function stallAt(s, latC) {
+    const f = frame(s), y = f.y;
+    const side = latC >= 0 ? 1 : -1;
+    const sA = s - 1.35, sB = s + 1.35;
+    const back = nBack(f), nR = nRoad(f, side);
+    const cA = pAbs(sA, latC, y), cB = pAbs(sB, latC, y);
+    addQuad(M.wood.id, s,
+      [[cA[0], y, cA[2]], [cB[0], y, cB[2]], [cB[0], y + 0.95, cB[2]], [cA[0], y + 0.95, cA[2]]],
+      [[0, 0], [1.4, 0], [1.4, 0.5], [0, 0.5]], [148, 112, 74], nR, 0.92, 1);
+    for (const corner of [[-1.2, -0.62], [-1.2, 0.62], [1.2, -0.62], [1.2, 0.62]]) {
+      const cs = s + corner[0], lat = latC + corner[1];
+      const a = pAbs(cs - 0.045, lat, y), b = pAbs(cs + 0.045, lat, y);
+      addQuad(M.wood.id, s,
+        [[a[0], y, a[2]], [b[0], y, b[2]], [b[0], y + 2.35, b[2]], [a[0], y + 2.35, a[2]]],
+        [[0, 0], [0.08, 0], [0.08, 1.2], [0, 1.2]], [88, 64, 42], back, 0.88, 1);
+    }
+    const stripes = 6;
+    const frontLat = latC - side * 0.75;
+    for (let k = 0; k < stripes; k++) {
+      const sa0 = sA + (sB - sA) * k / stripes, sa1 = sA + (sB - sA) * (k + 1) / stripes;
+      const p0 = pAbs(sa0, frontLat, y + 2.28), p1 = pAbs(sa1, frontLat, y + 2.28);
+      const p2 = pAbs(sa1, latC + side * 0.72, y + 2.72), p3 = pAbs(sa0, latC + side * 0.72, y + 2.72);
+      const tint = k % 2 === 0 ? [196, 56, 46] : [232, 226, 208];
+      addQuad(M.banner.id, s, [p0, p1, p2, p3], [[0, 0], [0.3, 0], [0.3, 0.7], [0, 0.7]], tint, [0, 1, 0], 1, 1);
+    }
+    for (let k = 0; k < 2; k++) {
+      const cs = s - 0.72 + k * 1.2;
+      const a = pAbs(cs - 0.25, latC - side * 0.12, y + 0.95);
+      const b = pAbs(cs + 0.25, latC - side * 0.12, y + 0.95);
+      const tint = k ? [196, 154, 74] : [170, 96, 62];
+      addQuad(M.wood.id, s,
+        [[a[0], y + 0.95, a[2]], [b[0], y + 0.95, b[2]], [b[0], y + 1.38, b[2]], [a[0], y + 1.38, a[2]]],
+        [[0, 0], [0.35, 0], [0.35, 0.3], [0, 0.3]], tint, back, 0.9, 1);
+    }
+  }
+
+  function umbrellaAt(s, latC, colA, colB) {
+    const f = frame(s), y = f.y;
+    const a = pAbs(s - 0.03, latC, y), b = pAbs(s + 0.03, latC, y);
+    addQuad(M.wood.id, s,
+      [[a[0], y, a[2]], [b[0], y, b[2]], [b[0], y + 2.6, b[2]], [a[0], y + 2.6, a[2]]],
+      [[0, 0], [0.06, 0], [0.06, 1.3], [0, 1.3]], [86, 66, 46], nBack(f), 0.9, 1);
+    const apex = pAbs(s, latC, y + 2.82);
+    const corners = [
+      pAbs(s - 0.95, latC, y + 2.3), pAbs(s, latC + 0.95, y + 2.3),
+      pAbs(s + 0.95, latC, y + 2.3), pAbs(s, latC - 0.95, y + 2.3)
+    ];
+    for (let k = 0; k < 4; k++) {
+      addTri(M.banner.id, s, [corners[k], corners[(k + 1) % 4], apex],
+        [[0, 0], [0.6, 0], [0.3, 0.5]], k % 2 === 0 ? colA : colB, [0, 1, 0], 1, 1);
+    }
+  }
+
+  function bandstandAt(s, latC) {
+    const f = frame(s), y = f.y;
+    const r = 1.7;
+    const sides = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    for (const sd of sides) {
+      const n = localNormal(s, sd[0], sd[1]);
+      const dsA = sd[0], dlA = sd[1];
+      const along = dsA !== 0 ? [0, 1] : [1, 0];
+      const c = pAbs(s, latC, y);
+      const pA = pAbs(s + dsA * r - along[0] * r * 0 + (along[0] ? 0 : 0), latC + dlA * r, y);
+      // build each face from its two corners
+      const cx = c[0] + n[0] * r, cz = c[2] + n[2] * r;
+      const tx = along[0] * Math.cos(f.h) * r + along[1] * Math.sin(f.h) * r;
+      const tz = along[0] * Math.sin(f.h) * r - along[1] * Math.cos(f.h) * r;
+      const c0 = [cx - tx, y + 0.04, cz - tz], c1 = [cx + tx, y + 0.04, cz + tz];
+      addQuad(M.stone.id, s, [c0, c1, [c1[0], y + 0.42, c1[2]], [c0[0], y + 0.42, c0[2]]],
+        [[0, 0], [0.8, 0], [0.8, 0.25], [0, 0.25]], [158, 152, 140], n, 0.92, 1);
+      const top = [cx, y + 2.78, cz];
+      const e0 = [cx - tx, y + 2.78, cz - tz], e1 = [cx + tx, y + 2.78, cz + tz];
+      const rIn = 0.82;
+      const d0 = pAbs(s + along[0] * rIn, latC + along[1] * rIn, y + 2.72);
+      const d1 = pAbs(s - along[0] * rIn, latC - along[1] * rIn, y + 2.72);
+      addQuad(M.banner.id, s, [e0, e1, [e1[0], y + 3.02, e1[2]], [e0[0], y + 3.02, e0[2]]],
+        [[0, 0], [1.2, 0], [1.2, 0.2], [0, 0.2]], [206, 196, 176], n, 0.92, 1);
+      const apex = pAbs(s, latC, y + 4.25);
+      addTri(M.roof.id, s, [e0, e1, apex], [[0, 0], [1, 0], [0.5, 0.7]], [132, 96, 78], [n[0] * 0.5 + 0, 1, n[2] * 0.5], 1, 1);
+      // corner pillars at the two ends
+      for (const cp of [c0, c1]) {
+        const w = 0.09;
+        const pa = pAbs(s - along[1] * w, latC - along[0] * w, y);
+        // simplified pillar quad at face end
+        addQuad(M.stone.id, s, [[cp[0] - w * n[0], y, cp[2] - w * n[2]], [cp[0] + w * n[0], y, cp[2] + w * n[2]],
+          [cp[0] + w * n[0], y + 2.8, cp[2] + w * n[2]], [cp[0] - w * n[0], y + 2.8, cp[2] - w * n[2]]],
+          [[0, 0], [0.18, 0], [0.18, 1.4], [0, 1.4]], [176, 170, 156], n, 0.93, 1);
+      }
+    }
+  }
+
+  function fountainAt(s, latC) {
+    const f = frame(s), y = f.y;
+    const r = 1.15, h = 0.62;
+    for (const sd of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      const n = localNormal(s, sd[0], sd[1]);
+      const c = pAbs(s, latC, y);
+      const cx = c[0] + n[0] * r, cz = c[2] + n[2] * r;
+      const along = sd[0] !== 0 ? [0, 1] : [1, 0];
+      const tx = along[0] * Math.cos(f.h) * r + along[1] * Math.sin(f.h) * r;
+      const tz = along[0] * Math.sin(f.h) * r - along[1] * Math.cos(f.h) * r;
+      const a = [cx - tx, y, cz - tz], b = [cx + tx, y, cz + tz];
+      addQuad(M.stone.id, s, [a, b, [b[0], y + h, b[2]], [a[0], y + h, a[2]]],
+        [[0, 0], [1, 0], [1, 0.35], [0, 0.35]], [150, 144, 132], n, 0.9, 1);
+      addQuad(M.stone.id, s, [[a[0], y + h, a[2]], [b[0], y + h, b[2]], [b[0], y + h + 0.1, b[2]], [a[0], y + h + 0.1, a[2]]],
+        [[0, 0], [1, 0], [1, 0.08], [0, 0.08]], [186, 180, 166], n, 0.95, 1);
+    }
+    const w0 = pAbs(s - 0.8, latC - 0.8, y + h - 0.06), w1 = pAbs(s - 0.8, latC + 0.8, y + h - 0.06);
+    const w2 = pAbs(s + 0.8, latC + 0.8, y + h - 0.06), w3 = pAbs(s + 0.8, latC - 0.8, y + h - 0.06);
+    addQuad(M.water.id, s, [w0, w1, w2, w3], [[0, 0], [1, 0], [1, 1], [0, 1]], [84, 126, 136], [0, 1, 0], 0.9, 1);
+    const p0 = pAbs(s - 0.22, latC - 0.22, y + h - 0.06), p1 = pAbs(s - 0.22, latC + 0.22, y + h - 0.06);
+    const p2 = pAbs(s + 0.22, latC + 0.22, y + h + 1.25), p3 = pAbs(s + 0.22, latC - 0.22, y + h + 1.25);
+    addQuad(M.stone.id, s, [p0, p1, p2, p3], [[0, 0], [0.4, 0], [0.4, 1], [0, 1]], [162, 156, 144], nRoad(f, 1), 0.92, 1);
+    const b0 = pAbs(s - 0.66, latC - 0.66, y + h + 1.3), b1 = pAbs(s - 0.66, latC + 0.66, y + h + 1.3);
+    const b2 = pAbs(s + 0.66, latC + 0.66, y + h + 1.3), b3 = pAbs(s + 0.66, latC - 0.66, y + h + 1.3);
+    addQuad(M.stone.id, s, [b0, b1, b2, b3], [[0, 0], [0.8, 0], [0.8, 0.8], [0, 0.8]], [176, 170, 156], [0, 1, 0], 0.95, 1);
+    const f0 = pAbs(s - 0.36, latC - 0.36, y + h + 1.34), f1 = pAbs(s - 0.36, latC + 0.36, y + h + 1.34);
+    const f2 = pAbs(s + 0.36, latC + 0.36, y + h + 1.34), f3 = pAbs(s + 0.36, latC - 0.36, y + h + 1.34);
+    addQuad(M.water.id, s, [f0, f1, f2, f3], [[0, 0], [0.5, 0], [0.5, 0.5], [0, 0.5]], [96, 142, 150], [0, 1, 0], 0.95, 1);
+  }
+
+  function standAt(s, side, len) {
+    const f = frame(s), y = f.y;
+    const sA = s - len / 2, sB = s + len / 2;
+    const fa = frame(sA), fb = frame(sB);
+    const backLatAt = function (ss) { return edgeLat(ss, side, 0.65 + 2.82); };
+    const n = nRoad(f, side);
+    for (let r = 0; r < 3; r++) {
+      const inner = 0.72 + r * 0.78, outer = inner + 0.78;
+      const top = 0.42 + r * 0.52;
+      const laI = edgeLat(sA, side, inner), lbI = edgeLat(sB, side, inner);
+      const laO = edgeLat(sA, side, outer), lbO = edgeLat(sB, side, outer);
+      addQuad(M.banner.id, s,
+        [pAbs(sA, laI, fa.y), pAbs(sB, lbI, fb.y), pAbs(sB, lbI, fb.y + top), pAbs(sA, laI, fa.y + top)],
+        [[0, 0], [2.4, 0], [2.4, 0.4], [0, 0.4]], r % 2 === 0 ? [206, 204, 198] : [172, 170, 164], n, 0.85, 1);
+      addQuad(M.wood.id, s,
+        [pAbs(sA, laI, fa.y + top), pAbs(sB, lbI, fb.y + top), pAbs(sB, lbO, fb.y + top), pAbs(sA, laO, fa.y + top)],
+        [[0, 0], [2.4, 0], [2.4, 0.35], [0, 0.35]], [104, 84, 64], [0, 1, 0], 0.9, 1);
+    }
+    const laB = backLatAt(sA), lbB = backLatAt(sB);
+    addQuad(M.banner.id, s,
+      [pAbs(sA, laB, fa.y), pAbs(sB, lbB, fb.y), pAbs(sB, lbB, fb.y + 2.7), pAbs(sA, laB, fa.y + 2.7)],
+      [[0, 0], [2.4, 0], [2.4, 1.1], [0, 1.1]], [96, 104, 120], n, 0.88, 1);
+    const laF = edgeLat(sA, side, 0.55), lbF = edgeLat(sB, side, 0.55);
+    addQuad(M.banner.id, s,
+      [pAbs(sA, laF, fa.y + 3.05), pAbs(sB, lbF, fb.y + 3.05), pAbs(sB, lbB, fb.y + 2.65), pAbs(sA, laB, fa.y + 2.65)],
+      [[0, 0], [2.4, 0], [2.4, 0.7], [0, 0.7]], [224, 220, 210], [0, 1, 0], 0.95, 1);
+    for (const sp of [sA, sB]) {
+      const fp = frame(sp), lat = edgeLat(sp, side, 0.55);
+      const a = pAbs(sp - 0.06, lat, fp.y), b = pAbs(sp + 0.06, lat, fp.y);
+      addQuad(M.wood.id, sp,
+        [[a[0], fp.y, a[2]], [b[0], fp.y, b[2]], [b[0], fp.y + 3.05, b[2]], [a[0], fp.y + 3.05, a[2]]],
+        [[0, 0], [0.1, 0], [0.1, 1.4], [0, 1.4]], [82, 66, 48], n, 0.85, 1);
+    }
+  }
+
+  function tentAt(s, side, colA, colB) {
+    const f = frame(s), y = f.y;
+    const latC = (side < 0 ? frame(s).L : frame(s).R) + 2.0;
+    const c = pAbs(s, side * latC, y);
+    const sA = s - 1.5, sB = s + 1.5;
+    const back = nBack(f);
+    for (const cs of [sA, sB]) {
+      for (const dl of [-0.95, 0.95]) {
+        const a = pAbs(cs - 0.04, side * latC + dl, frame(cs).y);
+        const b = pAbs(cs + 0.04, side * latC + dl, frame(cs).y);
+        addQuad(M.wood.id, cs,
+          [[a[0], a[1], a[2]], [b[0], b[1], b[2]], [b[0], b[1] + 2.3, b[2]], [a[0], a[1] + 2.3, a[2]]],
+          [[0, 0], [0.07, 0], [0.07, 1], [0, 1]], [110, 110, 114], nBack(f), 0.88, 1);
+      }
+    }
+    const ridgeA = pAbs(sA, side * latC, y + 2.95), ridgeB = pAbs(sB, side * latC, y + 2.95);
+    for (const dl of [-1.05, 1.05]) {
+      const eA = pAbs(sA, side * latC + dl, y + 2.25), eB = pAbs(sB, side * latC + dl, y + 2.25);
+      const apexSide = side * latC + (dl < 0 ? 0.05 : -0.05);
+      const rA = pAbs(sA, apexSide, y + 2.85), rB = pAbs(sB, apexSide, y + 2.85);
+      const tint = dl < 0 ? colA : colB;
+      addQuad(M.banner.id, s, [eA, eB, rB, rA], [[0, 0], [1.2, 0], [1.2, 0.5], [0, 0.5]], tint, [0, 1, 0], 1, 1);
+    }
+    const la = side * latC + 0.95;
+    const p0 = pAbs(sA, la, frame(sA).y), p1 = pAbs(sB, la, frame(sB).y);
+    addQuad(M.banner.id, s, [p0, p1, pAbs(sB, la, frame(sB).y + 2.25), pAbs(sA, la, frame(sA).y + 2.25)],
+      [[0, 0], [1.1, 0], [1.1, 0.9], [0, 0.9]], colA, nRoad(f, side), 0.9, 1);
+  }
+
+  function podiumAt(s, side) {
+    const f = frame(s), y = f.y;
+    const latC = (side < 0 ? f.L : f.R) + 1.85;
+    const latFront = side * latC;
+    const blocks = [[-1.55, [176, 176, 186], 0.45], [0, [206, 176, 72], 0.75], [1.55, [178, 118, 82], 0.32]];
+    const n = nRoad(f, side);
+    for (const b of blocks) {
+      const c = s + b[0];
+      const a = pAbs(c - 0.72, latFront, y), bq = pAbs(c + 0.72, latFront, y);
+      addQuad(M.banner.id, c,
+        [[a[0], y, a[2]], [bq[0], y, bq[2]], [bq[0], y + b[2], bq[2]], [a[0], y + b[2], a[2]]],
+        [[0, 0], [0.7, 0], [0.7, 0.4], [0, 0.4]], b[1], n, 0.96, 1);
+      addQuad(M.banner.id, c,
+        [pAbs(c - 0.72, latFront, y + b[2]), pAbs(c + 0.72, latFront, y + b[2]),
+         pAbs(c + 0.72, side * (latC + 1.1), y + b[2]), pAbs(c - 0.72, side * (latC + 1.1), y + b[2])],
+        [[0, 0], [0.7, 0], [0.7, 0.6], [0, 0.6]], b[1].map(function (v) { return Math.round(v * 0.9); }), [0, 1, 0], 0.95, 1);
+      for (const se of [c - 0.72, c + 0.72]) {
+        addQuad(M.banner.id, c,
+          [pAbs(se, latFront, y), pAbs(se, side * (latC + 1.1), y), pAbs(se, side * (latC + 1.1), y + b[2]), pAbs(se, latFront, y + b[2])],
+          [[0, 0], [0.6, 0], [0.6, 0.4], [0, 0.4]], b[1].map(function (v) { return Math.round(v * 0.8); }), nBack(f), 0.85, 1);
+      }
+    }
+    const p0 = pAbs(s - 2.5, side * (latC + 1.35), y), p1 = pAbs(s + 2.5, side * (latC + 1.35), y);
+    const pL = pAbs(s - 2.5, side * (latC + 1.35), y + 2.7), pR = pAbs(s + 2.5, side * (latC + 1.35), y + 2.7);
+    addQuad(M.banner.id, s, [p0, p1, pR, pL],
+      [[0, 0], [2, 0], [2, 1.1], [0, 1.1]], [228, 224, 214], n, 0.95, 1);
+    const q0 = pAbs(s - 2.5, side * (latC + 1.32), y + 2.05), q1 = pAbs(s + 2.5, side * (latC + 1.32), y + 2.05);
+    const q2 = pAbs(s + 2.5, side * (latC + 1.32), y + 2.5), q3 = pAbs(s - 2.5, side * (latC + 1.32), y + 2.5);
+    addQuad(M.banner.id, s, [q0, q1, q2, q3],
+      [[0, 0], [2, 0], [2, 0.2], [0, 0.2]], [188, 60, 48], n, 0.95, 1);
+  }
+
+  function funicularAt(s) {
+    const f = frame(s), y = f.y;
+    const latC = f.R + 2.0;
+    const sA = s - 1.75, sB = s + 1.75;
+    const back = nBack(f), fwd = nFwd(f), nR = nRoad(f, 1);
+    const latRoad = latC - 0.78, latOut = latC + 0.78;
+    addQuad(M.iron.id, s,
+      [pAbs(sA, latRoad - 0.1, y + 2.38), pAbs(sB, latRoad - 0.1, y + 2.38), pAbs(sB, latOut, y + 2.38), pAbs(sA, latOut, y + 2.38)],
+      [[0, 0], [1.4, 0], [1.4, 0.8], [0, 0.8]], [70, 72, 78], [0, 1, 0], 0.95, 1);
+    addQuad(M.banner.id, s,
+      [pAbs(sA, latRoad, y + 0.25), pAbs(sB, latRoad, y + 0.25), pAbs(sB, latRoad, y + 2.35), pAbs(sA, latRoad, y + 2.35)],
+      [[0, 0], [1.4, 0], [1.4, 1.05], [0, 1.05]], [186, 52, 42], nR, 0.95, 1);
+    addQuad(M.banner.id, s,
+      [pAbs(sA, latRoad, y + 0.25), pAbs(sB, latRoad, y + 0.25), pAbs(sB, latRoad, y + 0.82), pAbs(sA, latRoad, y + 0.82)],
+      [[0, 0], [1.4, 0], [1.4, 0.28], [0, 0.28]], [232, 224, 202], nR, 0.95, 1);
+    for (const ds of [-0.95, 0, 0.95]) {
+      const a = pAbs(s + ds - 0.34, latRoad - 0.012, y + 0.98), b = pAbs(s + ds + 0.34, latRoad - 0.012, y + 0.98);
+      addQuad(M.glass.id, s,
+        [a, b, pAbs(s + ds + 0.34, latRoad - 0.012, y + 1.9), pAbs(s + ds - 0.34, latRoad - 0.012, y + 1.9)],
+        [[0, 0], [0.5, 0], [0.5, 0.45], [0, 0.45]], [28, 36, 46], nR, 0.8, 1);
+    }
+    addQuad(M.banner.id, s,
+      [pAbs(sA, latOut, y + 0.25), pAbs(sB, latOut, y + 0.25), pAbs(sB, latOut, y + 2.35), pAbs(sA, latOut, y + 2.35)],
+      [[0, 0], [1.4, 0], [1.4, 1.05], [0, 1.05]], [160, 44, 36], nRoad(f, -1), 0.9, 1);
+    for (const ss of [sA, sB]) {
+      const nn = ss === sA ? back : fwd;
+      addQuad(M.banner.id, ss,
+        [pAbs(ss, latRoad, y + 0.25), pAbs(ss, latOut, y + 0.25), pAbs(ss, latOut, y + 2.3), pAbs(ss, latRoad, y + 2.3)],
+        [[0, 0], [1.0, 0], [1.0, 1.1], [0, 1.1]], [186, 52, 42], nn, 0.95, 1);
+      addQuad(M.glass.id, ss,
+        [pAbs(ss, latC - 0.52, y + 1.25), pAbs(ss, latC + 0.52, y + 1.25), pAbs(ss, latC + 0.52, y + 2.05), pAbs(ss, latC - 0.52, y + 2.05)],
+        [[0, 0], [0.6, 0], [0.6, 0.45], [0, 0.45]], [28, 36, 46], nn, 0.8, 1);
+      addQuad(M.iron.id, ss,
+        [pAbs(ss, latRoad, y), pAbs(ss, latOut, y), pAbs(ss, latOut, y + 0.25), pAbs(ss, latRoad, y + 0.25)],
+        [[0, 0], [0.9, 0], [0.9, 0.15], [0, 0.15]], [58, 60, 64], nn, 0.85, 1);
+    }
+    for (const dl of [-0.45, 0.45]) {
+      const la = latC + dl;
+      for (let ss = 7; ss < 20; ss += 2.5) {
+        addQuad(M.iron.id, ss,
+          [pAbs(ss, la - 0.045, frame(ss).y + 0.04), pAbs(ss + 2.5, la - 0.045, frame(ss + 2.5).y + 0.04),
+           pAbs(ss + 2.5, la + 0.045, frame(ss + 2.5).y + 0.04), pAbs(ss, la + 0.045, frame(ss).y + 0.04)],
+          [[0, 0], [1, 0], [1, 0.08], [0, 0.08]], [66, 68, 74], [0, 1, 0], 0.9, 1);
+      }
+    }
+  }
+
+  function muraWall(s0, s1, side) {
+    const step = 2;
+    let k = 0;
+    for (let s = s0; s < s1 - 0.01; s += step, k++) {
+      const s1b = Math.min(s1, s + step), sm = (s + s1b) * 0.5;
+      const fa = frame(s), fb = frame(s1b), fm = frame(sm);
+      const la = edgeLat(s, side, 0.18), lb = edgeLat(s1b, side, 0.18);
+      const n = nRoad(fm, side);
+      const topA = fa.y + 6.0, topB = fb.y + 6.0;
+      const midA = fa.y + 4.3, midB = fb.y + 4.3;
+      addQuad(M.stone.id, sm,
+        [pAbs(s, la, fa.y - 1.2), pAbs(s1b, lb, fb.y - 1.2), pAbs(s1b, lb, midB), pAbs(s, la, midA)],
+        [[s * 0.34, 0], [s1b * 0.34, 0], [s1b * 0.34, 5.5 * 0.34], [s * 0.34, 5.5 * 0.34]],
+        [146, 142, 132], n, 0.86, 0.72);
+      addQuad(M.stone.id, sm,
+        [pAbs(s, la, midA), pAbs(s1b, lb, midB), pAbs(s1b, lb, topB), pAbs(s, la, topA)],
+        [[s * 0.34, 0], [s1b * 0.34, 0], [s1b * 0.34, 1.7 * 0.34], [s * 0.34, 1.7 * 0.34]],
+        [160, 156, 146], n, 0.9, 0.78);
+      addQuad(M.stone.id, sm,
+        [pAbs(s, la, midA - 0.18), pAbs(s1b, lb, midB - 0.18), pAbs(s1b, lb, midB + 0.04), pAbs(s, la, midA + 0.04)],
+        [[s * 0.4, 0], [s1b * 0.4, 0], [s1b * 0.4, 0.1], [s * 0.4, 0.1]], [128, 124, 114], n, 0.85, 0.75);
+      if (k % 2 === 0) {
+        const sB = Math.min(s1b, s + 1.6);
+        const topB1 = frame(sB).y + 6.0;
+        const ma = pAbs(s + 0.2, la, topA), mb = pAbs(sB, edgeLat(sB, side, 0.18), topB1);
+        addQuad(M.stone.id, sm,
+          [[ma[0], topA, ma[2]], [mb[0], topB1, mb[2]], [mb[0], topB1 + 0.7, mb[2]], [ma[0], topA + 0.7, ma[2]]],
+          [[0, 0], [0.5, 0], [0.5, 0.25], [0, 0.25]], [156, 152, 142], n, 0.95, 0.85);
+      }
+      if (k % 4 === 1) {
+        const vA = pAbs(s + 0.4, la, fa.y + 1.3), vB = pAbs(s + 1.4, edgeLat(s + 1.4, side, 0.18), frame(s + 1.4).y + 1.3);
+        const vC = pAbs(s + 1.4, edgeLat(s + 1.4, side, 0.18), frame(s + 1.4).y + 3.1), vD = pAbs(s + 0.4, la, fa.y + 3.1);
+        addQuad(M.banner.id, sm, [vA, vB, vC, vD], [[0, 0], [0.5, 0], [0.5, 0.9], [0, 0.9]], [62, 88, 54], n, 0.85, 0.7);
+      }
+      if (k % 6 === 3) {
+        const bA = pAbs(s + 0.4, side * ((side < 0 ? frame(s + 0.4).L : frame(s + 0.4).R) + 0.12), frame(s + 0.4).y - 1.0);
+        const bB = pAbs(s + 1.1, side * ((side < 0 ? frame(s + 1.1).L : frame(s + 1.1).R) + 0.12), frame(s + 1.1).y - 1.0);
+        addQuad(M.stone.id, sm,
+          [[bA[0], bA[1], bA[2]], [bB[0], bB[1], bB[2]], [bB[0], frame(s + 1.1).y + 4.55, bB[2]], [bA[0], frame(s + 0.4).y + 4.55, bA[2]]],
+          [[0, 0], [0.35, 0], [0.35, 2.1], [0, 2.1]], [124, 120, 110], n, 0.82, 0.68);
+      }
+    }
+  }
+
+  function bridgeHouse(s0, s1) {
+    const f0 = frame(s0), f1 = frame(s1);
+    const y0 = f0.y, y1 = f1.y;
+    const yL = y0 + 3.2;
+    const topY = yL + 3 * 2.85 + 0.8;
+    const wallTint = [214, 188, 142];
+    const nSeg = 5;
+    for (let g = 0; g < nSeg; g++) {
+      const sa = s0 + (s1 - s0) * g / nSeg, sb = s0 + (s1 - s0) * (g + 1) / nSeg;
+      const fa = frame(sa), fb = frame(sb), fm = frame((sa + sb) * 0.5);
+      for (const side of [-1, 1]) {
+        const la = edgeLat(sa, side, 0.05), lb = edgeLat(sb, side, 0.05);
+        addQuad(M.darkStone.id, (sa + sb) * 0.5,
+          [pAbs(sa, la, fa.y - 0.4), pAbs(sb, lb, fb.y - 0.4), pAbs(sb, lb, yL + 0.12), pAbs(sa, la, yL + 0.12)],
+          [[sa * 0.3, 0], [sb * 0.3, 0], [sb * 0.3, (yL - fa.y) * 0.3 + 0.5], [sa * 0.3, (yL - fa.y) * 0.3 + 0.5]],
+          [112, 106, 96], nRoad(fm, side), 0.56, 0.34);
+      }
+      const la0 = edgeLat(sa, -1, 0.05), rb0 = edgeLat(sa, 1, 0.05);
+      const la1 = edgeLat(sb, -1, 0.05), rb1 = edgeLat(sb, 1, 0.05);
+      addQuad(M.concrete.id, (sa + sb) * 0.5,
+        [pAbs(sa, la0, yL), pAbs(sa, rb0, yL), pAbs(sb, rb1, yL), pAbs(sb, la1, yL)],
+        [[sa * 0.3, 0], [sa * 0.3, 3], [sb * 0.3, 3], [sb * 0.3, 0]], [96, 92, 84], [0, -1, 0], 0.5, 0.32);
+    }
+    const latL0 = -(f0.L + 0.18), latR0 = f0.R + 0.18;
+    addQuad(M.plaster.id, s0,
+      [pAbs(s0, latL0, yL), pAbs(s0, latR0, yL), pAbs(s0, latR0, topY), pAbs(s0, latL0, topY)],
+      [[0, 0], [(latR0 - latL0) * 0.22, 0], [(latR0 - latL0) * 0.22, (topY - yL) * 0.22], [0, (topY - yL) * 0.22]],
+      wallTint, nBack(f0), 0.95);
+    const latL1 = -(f1.L + 0.18), latR1 = f1.R + 0.18;
+    addQuad(M.plaster.id, s1,
+      [pAbs(s1, latL1, yL), pAbs(s1, latR1, yL), pAbs(s1, latR1, topY), pAbs(s1, latL1, topY)],
+      [[0, 0], [(latR1 - latL1) * 0.22, 0], [(latR1 - latL1) * 0.22, (topY - yL) * 0.22], [0, (topY - yL) * 0.22]],
+      wallTint, nFwd(f1), 0.92);
+    for (const side of [-1, 1]) {
+      for (let g = 0; g < 3; g++) {
+        const sa = s0 + (s1 - s0) * g / 3, sb = s0 + (s1 - s0) * (g + 1) / 3;
+        const fa = frame(sa), fb = frame(sb), fm = frame((sa + sb) * 0.5);
+        const la = edgeLat(sa, side, 0.18), lb = edgeLat(sb, side, 0.18);
+        addQuad(M.plaster.id, (sa + sb) * 0.5,
+          [pAbs(sa, la, yL), pAbs(sb, lb, yL), pAbs(sb, lb, topY), pAbs(sa, la, topY)],
+          [[sa * 0.22, 0], [sb * 0.22, 0], [sb * 0.22, (topY - yL) * 0.22], [sa * 0.22, (topY - yL) * 0.22]],
+          [184, 160, 122], nRoad(fm, side), 0.86);
+      }
+    }
+    addQuad(M.stone.id, s0,
+      [pAbs(s0 - 0.04, latL0, yL - 0.28), pAbs(s0 - 0.04, latR0, yL - 0.28), pAbs(s0 - 0.04, latR0, yL + 0.26), pAbs(s0 - 0.04, latL0, yL + 0.26)],
+      [[0, 0], [2.2, 0], [2.2, 0.1], [0, 0.1]], [122, 116, 104], nBack(f0), 0.88);
+    const rfA = pAbs(s0, latL0 - 0.15, topY + 0.04), rfB = pAbs(s0, latR0 + 0.15, topY + 0.04);
+    const rbA = pAbs(s1, latL1 - 0.15, topY + 1.15), rbB = pAbs(s1, latR1 + 0.15, topY + 1.15);
+    addQuad(M.roof.id, (s0 + s1) * 0.5, [rfA, rfB, rbB, rbA],
+      [[0, 0], [4, 0], [4, 3.5], [0, 3.5]], [146, 86, 64], [0, 1, 0], 1.02);
+    addQuad(M.plaster.id, s0,
+      [pAbs(s0 - 0.05, latL0, topY - 0.3), pAbs(s0 - 0.05, latR0, topY - 0.3), pAbs(s0 - 0.05, latR0, topY + 0.02), pAbs(s0 - 0.05, latL0, topY + 0.02)],
+      [[0, 0], [2.2, 0], [2.2, 0.08], [0, 0.08]], [154, 134, 106], nBack(f0), 0.9);
+    // windows above the passage
+    const winW = 0.82, winH = 1.45, bays = 3;
+    const paperW = latR0 - latL0;
+    for (let fl = 0; fl < 2; fl++) {
+      for (let by = 0; by < bays; by++) {
+        const latC = latL0 + paperW * (by + 0.5) / bays;
+        const yBot = yL + 1.15 + fl * 2.85;
+        const yTop = yBot + winH;
+        const a = pAbs(s0 - 0.05, latC - winW / 2, yBot), b = pAbs(s0 - 0.05, latC + winW / 2, yBot);
+        addQuad(M.glass.id, s0,
+          [[a[0], yBot, a[2]], [b[0], yBot, b[2]], [b[0], yTop, b[2]], [a[0], yTop, a[2]]],
+          [[0, 0], [0.32, 0], [0.32, 0.4], [0, 0.4]], [30, 40, 52], nBack(f0), 0.74);
+        const sa = pAbs(s0 - 0.06, latC - winW / 2 - 0.11, yBot - 0.09);
+        const sb = pAbs(s0 - 0.06, latC + winW / 2 + 0.11, yBot - 0.09);
+        addQuad(M.plaster.id, s0,
+          [[sa[0], yBot - 0.09, sa[2]], [sb[0], yBot - 0.09, sb[2]], [sb[0], yBot, sb[2]], [sa[0], yBot, sa[2]]],
+          [[0, 0], [0.5, 0], [0.5, 0.05], [0, 0.05]], [224, 216, 198], nBack(f0), 0.95);
+        for (const sd of [-1, 1]) {
+          const cx = latC + sd * (winW / 2 + 0.16);
+          const ca = pAbs(s0 - 0.06, cx - 0.14, yBot), cb = pAbs(s0 - 0.06, cx + 0.14, yBot);
+          addQuad(M.wood.id, s0,
+            [[ca[0], yBot, ca[2]], [cb[0], yBot, cb[2]], [cb[0], yTop, cb[2]], [ca[0], yTop, ca[2]]],
+            [[0, 0], [0.1, 0], [0.1, 0.8], [0, 0.8]], [64, 82, 66], nBack(f0), 0.84);
+        }
+      }
+    }
+  }
+
+  function backdropBlock(s0, s1, side, off, height, wallCol) {
+    const step = 4;
+    let k = 0;
+    for (let s = s0; s < s1 - 0.01; s += step, k++) {
+      const s1b = Math.min(s1, s + step), sm = (s + s1b) * 0.5;
+      const fa = frame(s), fb = frame(s1b), fm = frame(sm);
+      const l0 = edgeLat(s, side, off), l1 = edgeLat(s1b, side, off);
+      const base = Math.min(fa.y, fb.y) - 1.2;
+      const top = Math.max(fa.y, fb.y) + height;
+      const n = nRoad(fm, side);
+      addQuad(M.plaster.id, sm,
+        [pAbs(s, l0, base), pAbs(s1b, l1, base), pAbs(s1b, l1, top), pAbs(s, l0, top)],
+        [[s * 0.22, 0], [s1b * 0.22, 0], [s1b * 0.22, (top - base) * 0.22], [s * 0.22, (top - base) * 0.22]],
+        wallCol, n, 0.96);
+      addQuad(M.roof.id, sm,
+        [pAbs(s, l0 - side * 0.18, top + 0.02), pAbs(s1b, l1 - side * 0.18, top + 0.02),
+         pAbs(s1b, edgeLat(s1b, side, off + 3.2), top + 1.1), pAbs(s, edgeLat(s, side, off + 3.2), top + 1.1)],
+        [[0, 0], [1.2, 0], [1.2, 0.9], [0, 0.9]], [146, 84, 62], [0, 1, 0], 1.03);
+      for (let w = 0; w < 2; w++) {
+        const bs = s + 1 + w * 1.8;
+        if (bs > s1b - 0.5) break;
+        const fbw = frame(bs);
+        const lw = edgeLat(bs, side, off - 0.03);
+        for (let fl = 0; fl < 2; fl++) {
+          const yT = fbw.y + 3.6 + fl * 2.85, yB = yT - 1.4;
+          const a = pAbs(bs - 0.4, lw, yB), b = pAbs(bs + 0.4, lw, yB);
+          addQuad(M.glass.id, bs,
+            [[a[0], yB, a[2]], [b[0], yB, b[2]], [b[0], yT, b[2]], [a[0], yT, a[2]]],
+            [[0, 0], [0.3, 0], [0.3, 0.35], [0, 0.35]], [30, 40, 52], n, 0.74);
+        }
+      }
+    }
+    for (const se of [s0, s1]) {
+      const fe = frame(se);
+      const la = edgeLat(se, side, 0.18), lb = edgeLat(se, side, off);
+      const base = fe.y - 1.2, top = fe.y + height;
+      const p0 = pAbs(se, la, base), p1 = pAbs(se, lb, base), p2 = pAbs(se, lb, top), p3 = pAbs(se, la, top);
+      addQuad(M.plaster.id, se, [p0, p1, p2, p3],
+        [[0, 0], [(off - 0.18) * 0.25, 0], [(off - 0.18) * 0.25, (top - base) * 0.22], [0, (top - base) * 0.22]],
+        wallCol.map(function (c) { return Math.round(c * 0.86); }), [side * Math.sin(fe.h), 0, -side * Math.cos(fe.h)], 0.86);
+    }
+  }
+
+  function wallrideWall(s0, s1, side) {
+    const panelCols = [[230, 226, 214], [188, 52, 42], [228, 184, 68], [58, 88, 128], [232, 230, 222], [72, 114, 84]];
+    let k = 0;
+    for (let s = s0; s < s1 - 0.01; s += 3, k++) {
+      const s1b = Math.min(s1, s + 3), sm = (s + s1b) * 0.5;
+      const fa = frame(s), fb = frame(s1b), fm = frame(sm);
+      const l0 = edgeLat(s, side, 0.16), l1 = edgeLat(s1b, side, 0.16);
+      const l0t = edgeLat(s, side, 0.86), l1t = edgeLat(s1b, side, 0.86);
+      const tint = panelCols[k % panelCols.length];
+      addQuad(M.banner.id, sm,
+        [pAbs(s, l0, fa.y + 0.04), pAbs(s1b, l1, fb.y + 0.04), pAbs(s1b, l1t, fb.y + 2.7), pAbs(s, l0t, fa.y + 2.7)],
+        [[0, 0], [1.7, 0], [1.7, 1.1], [0, 1.1]], tint, nRoad(fm, side), 0.95, 0.82);
+      // diagonal accent stripe
+      if (k % 2 === 0) {
+        const lmA = edgeLat(s + 0.4, side, 0.32), lmB = edgeLat(s + 1.5, side, 0.42);
+        const lmC = edgeLat(s + 1.1, side, 0.80), lmD = edgeLat(s, side, 0.70);
+        addQuad(M.banner.id, sm,
+          [pAbs(s + 0.4, lmA, fa.y + 0.25), pAbs(s + 1.5, lmB, fb.y + 0.25), pAbs(s + 1.1, lmC, fb.y + 2.5), pAbs(s, lmD, fa.y + 2.5)],
+          [[0, 0], [0.6, 0], [0.6, 1], [0, 1]], [36, 38, 44], nRoad(fm, side), 0.95, 0.82);
+      }
+      // cap rail
+      addQuad(M.wood.id, sm,
+        [pAbs(s, l0t, fa.y + 2.68), pAbs(s1b, l1t, fb.y + 2.68), pAbs(s1b, l1t, fb.y + 2.88), pAbs(s, l0t, fa.y + 2.88)],
+        [[0, 0], [1.2, 0], [1.2, 0.16], [0, 0.16]], [88, 64, 42], nRoad(fm, side), 0.9, 0.8);
+    }
+    for (let s = s0 + 1.5; s < s1; s += 3) {
+      const f = frame(s);
+      const lat = edgeLat(s, side, 1.02);
+      const a = pAbs(s - 0.08, lat, f.y - 0.1), b = pAbs(s + 0.08, lat, f.y - 0.1);
+      addQuad(M.wood.id, s,
+        [[a[0], f.y - 0.1, a[2]], [b[0], f.y - 0.1, b[2]], [b[0], f.y + 3.2, b[2]], [a[0], f.y + 3.2, a[2]]],
+        [[0, 0], [0.1, 0], [0.1, 1.5], [0, 1.5]], [70, 54, 36], nRoad(f, side), 0.82, 0.72);
+    }
+  }
+
+  function pergola(s0, s1) {
+    for (let s = s0; s <= s1 + 0.01; s += 4) {
+      const ss = Math.min(s1, s);
+      const f = frame(ss);
+      for (const side of [-1, 1]) {
+        const lat = edgeLat(ss, side, 0.15);
+        const a = pAbs(ss - 0.09, lat, f.y), b = pAbs(ss + 0.09, lat, f.y);
+        addQuad(M.wood.id, ss,
+          [[a[0], f.y, a[2]], [b[0], f.y, b[2]], [b[0], f.y + 4.95, b[2]], [a[0], f.y + 4.95, a[2]]],
+          [[0, 0], [0.16, 0], [0.16, 2.2], [0, 2.2]], [86, 62, 40], nBack(f), 0.9);
+      }
+      const yB = f.y + 4.62;
+      const bl = pAbs(ss, edgeLat(ss, -1, 0.15), yB), br = pAbs(ss, edgeLat(ss, 1, 0.15), yB);
+      addQuad(M.wood.id, ss,
+        [[bl[0], yB, bl[2]], [br[0], yB, br[2]], [br[0], yB + 0.3, br[2]], [bl[0], yB + 0.3, bl[2]]],
+        [[0, 0], [3.2, 0], [3.2, 0.25], [0, 0.25]], [98, 72, 46], nBack(f), 0.88);
+      if (ss >= s1) break;
+    }
+    for (let s = s0; s < s1; s += 2) {
+      const s1b = Math.min(s1, s + 2), sm = (s + s1b) * 0.5;
+      const fa = frame(s), fb = frame(s1b);
+      for (const fr of [-0.46, 0, 0.46]) {
+        const la = fr < 0 ? fr * (fa.L + 0.28) : fr * (fa.R + 0.28);
+        const lb = fr < 0 ? fr * (fb.L + 0.28) : fr * (fb.R + 0.28);
+        const p0 = pAbs(s, la - 0.07, fa.y + 4.58), p1 = pAbs(s, la + 0.07, fa.y + 4.58);
+        const p2 = pAbs(s1b, lb + 0.07, fb.y + 4.58), p3 = pAbs(s1b, lb - 0.07, fb.y + 4.58);
+        addQuad(M.wood.id, sm, [p0, p1, p2, p3],
+          [[s * 0.5, 0], [s * 0.5, 0.2], [s1b * 0.5, 0.2], [s1b * 0.5, 0]], [76, 54, 36], [0, -1, 0], 0.82, 0.7);
+      }
+    }
+    // bougainvillea and ivy hanging from the pergola sides
+    const cols = [[204, 86, 132], [64, 92, 58], [208, 92, 138], [72, 104, 62]];
+    for (let i = 0; i < 8; i++) {
+      const ss = s0 + 2 + i * ((s1 - s0 - 4) / 7);
+      const side = i % 2 === 0 ? -1 : 1;
+      const f = frame(ss);
+      const lat = edgeLat(ss, side, 0.12);
+      const y = f.y + 4.35 - (i % 3) * 0.12;
+      const a = pAbs(ss - 0.75, lat, y + 0.1), b = pAbs(ss + 0.75, lat, y + 0.1);
+      addQuad(M.banner.id, ss,
+        [[a[0], y + 0.1, a[2]], [b[0], y + 0.1, b[2]], [b[0], y - 0.72, b[2]], [a[0], y - 0.72, a[2]]],
+        [[0, 0], [0.8, 0], [0.8, 0.5], [0, 0.5]], cols[i % cols.length], nRoad(f, side), 0.95, 0.9);
+    }
+  }
+
+  function archRib(s, span, h) {
+    const f = frame(s), y = f.y;
+    const la = edgeLat(s, -1, 0.18), lb = edgeLat(s, 1, 0.18);
+    const bot = y + span;
+    const back = nBack(f), fwd = nFwd(f);
+    addQuad(M.stone.id, s,
+      [pAbs(s - 0.45, la, bot), pAbs(s - 0.45, lb, bot), pAbs(s - 0.45, lb, bot + h), pAbs(s - 0.45, la, bot + h)],
+      [[0, 0], [1.2, 0], [1.2, 0.3], [0, 0.3]], [166, 160, 148], back, 0.9, 0.78);
+    addQuad(M.stone.id, s,
+      [pAbs(s + 0.45, la, bot), pAbs(s + 0.45, lb, bot), pAbs(s + 0.45, lb, bot + h), pAbs(s + 0.45, la, bot + h)],
+      [[0, 0], [1.2, 0], [1.2, 0.3], [0, 0.3]], [150, 146, 134], fwd, 0.85, 0.75);
+    addQuad(M.darkStone.id, s,
+      [pAbs(s - 0.45, la, bot), pAbs(s - 0.45, lb, bot), pAbs(s + 0.45, lb, bot), pAbs(s + 0.45, la, bot)],
+      [[0, 0], [1.2, 0], [1.2, 0.25], [0, 0.25]], [100, 96, 88], [0, -1, 0], 0.72, 0.55);
+    for (const side of [-1, 1]) {
+      const lat = side > 0 ? f.R + 0.18 : -(f.L + 0.18);
+      addQuad(M.darkStone.id, s,
+        [pAbs(s - 0.45, lat, bot - 0.55), pAbs(s + 0.45, lat, bot - 0.55), pAbs(s + 0.45, lat, bot + h), pAbs(s - 0.45, lat, bot + h)],
+        [[0, 0], [0.3, 0], [0.3, 0.4], [0, 0.4]], [132, 126, 114], nRoad(f, side), 0.85, 0.72);
+    }
+  }
+
+  function finishArch(s) {
+    const f = frame(s);
+    const l = f.L + 0.5, r = f.R + 0.5;
+    const back = nBack(f);
+    const y0 = f.y - 0.15, h = 5.2;
+    for (const side of [-1, 1]) {
+      const lat = side > 0 ? r : -l;
+      const w = 0.24, d = 0.28;
+      const segs = 8;
+      for (let k = 0; k < segs; k++) {
+        const ya = y0 + h * k / segs, yb = y0 + h * (k + 1) / segs;
+        const col = (k + (side > 0 ? 1 : 0)) % 2 === 0 ? [232, 228, 218] : [38, 40, 44];
+        const a = pAbs(s, lat - w, ya), b = pAbs(s, lat + w, ya);
+        addQuad(M.banner.id, s,
+          [[a[0], ya, a[2]], [b[0], ya, b[2]], [b[0], yb, b[2]], [a[0], yb, a[2]]],
+          [[0, 0], [0.22, 0], [0.22, 0.3], [0, 0.3]], col, back, 1.0);
+        const sa = pAbs(s - d, lat - side * w, ya), sb = pAbs(s + d, lat - side * w, ya);
+        addQuad(M.banner.id, s,
+          [[sa[0], ya, sa[2]], [sb[0], ya, sb[2]], [sb[0], yb, sb[2]], [sa[0], yb, sa[2]]],
+          [[0, 0], [0.25, 0], [0.25, 0.3], [0, 0.3]], col, nRoad(f, side), 0.9);
+      }
+      const bl = lat + side * (w + 0.6), bw = 0.42;
+      const b0a = pAbs(s - 0.02, bl - bw, y0 + 1.4), b0b = pAbs(s - 0.02, bl + bw, y0 + 1.4);
+      const b1a = pAbs(s - 0.02, bl - bw, y0 + 4.45), b1b = pAbs(s - 0.02, bl + bw, y0 + 4.45);
+      addQuad(M.banner.id, s,
+        [[b0a[0], b0a[1], b0a[2]], [b0b[0], b0b[1], b0b[2]], [b1b[0], b1b[1], b1b[2]], [b1a[0], b1a[1], b1a[2]]],
+        [[0, 0], [0.3, 0], [0.3, 1.4], [0, 1.4]], [182, 48, 40], back, 0.98);
+      const m0a = pAbs(s - 0.03, bl - 0.18, y0 + 2.4), m0b = pAbs(s - 0.03, bl + 0.18, y0 + 2.4);
+      const m1a = pAbs(s - 0.03, bl - 0.18, y0 + 3.5), m1b = pAbs(s - 0.03, bl + 0.18, y0 + 3.5);
+      addQuad(M.banner.id, s,
+        [[m0a[0], m0a[1], m0a[2]], [m0b[0], m0b[1], m0b[2]], [m1b[0], m1b[1], m1b[2]], [m1a[0], m1a[1], m1a[2]]],
+        [[0, 0], [0.2, 0], [0.2, 0.5], [0, 0.5]], [238, 226, 198], back, 1.0);
+    }
+    const bl2 = pAbs(s, -(l + 0.4), 0), br2 = pAbs(s, r + 0.4, 0);
+    const yB0 = y0 + h - 1.1, yB1 = y0 + h;
+    addQuad(M.wood.id, s,
+      [[bl2[0], yB0, bl2[2]], [br2[0], yB0, br2[2]], [br2[0], yB1, br2[2]], [bl2[0], yB1, bl2[2]]],
+      [[0, 0], [2.4, 0], [2.4, 0.4], [0, 0.4]], [104, 78, 54], back, 0.95);
+    const cols = 12, rowsB = 3;
+    for (let cx = 0; cx < cols; cx++) {
+      for (let ry = 0; ry < rowsB; ry++) {
+        const x0 = -1 + 2 * (cx / cols), x1 = -1 + 2 * ((cx + 1) / cols);
+        const ya = yB0 + 0.03 + (yB1 - yB0 - 0.08) * (ry / rowsB);
+        const yb = yB0 + 0.03 + (yB1 - yB0 - 0.08) * ((ry + 1) / rowsB);
+        const lat0 = x0 < 0 ? x0 * l : x0 * r, lat1 = x1 < 0 ? x1 * l : x1 * r;
+        const pa = pAbs(s - 0.05, lat0, ya), pb = pAbs(s - 0.05, lat1, ya);
+        const dark = (cx + ry) % 2 === 0;
+        addQuad(M.banner.id, s,
+          [[pa[0], ya, pa[2]], [pb[0], ya, pb[2]], [pb[0], yb, pb[2]], [pa[0], yb, pa[2]]],
+          [[0, 0], [0.3, 0], [0.3, 0.1], [0, 0.1]], dark ? [34, 36, 40] : [232, 230, 222], back, 1.05);
+      }
+    }
+    const colsF = [[214, 60, 48], [238, 206, 86], [70, 128, 186], [236, 232, 222], [86, 156, 102]];
+    const nFlags = 12;
+    for (let k = 0; k < nFlags; k++) {
+      const t0 = -(l + 0.2) + (l + r + 0.4) * (k / nFlags);
+      const t1 = -(l + 0.2) + (l + r + 0.4) * ((k + 0.62) / nFlags);
+      const top = yB1 + 0.05;
+      const pa = pAbs(s, t0, top), pb = pAbs(s, t1, top), pc = pAbs(s, (t0 + t1) / 2, top + 0.55);
+      addTri(M.banner.id, s, [pa, pb, pc], [[0, 0], [0.2, 0], [0.1, 0.22]], colsF[k % colsF.length], back, 1.05);
+    }
+  }
+
+  function laundryLine(s) {
+    const f = frame(s);
+    const rng = makeRng(((s * 2654435761) >>> 0) ^ 0x9e37);
+    const E = f.L + 0.16, E2 = f.R + 0.16;
+    const ym = f.y + 5.35, ye = ym - 0.26;
+    const n = nBack(f);
+    const pL = pAbs(s, -E, ye), pM = pAbs(s, 0, ym), pR = pAbs(s, E2, ye);
+    for (const seg of [[pL, pM], [pM, pR]]) {
+      const p0 = seg[0], p1 = seg[1];
+      addQuad(M.banner.id, s,
+        [[p0[0], p0[1], p0[2]], [p1[0], p1[1], p1[2]], [p1[0], p1[1] + 0.04, p1[2]], [p0[0], p0[1] + 0.04, p0[2]]],
+        [[0, 0], [1.5, 0], [1.5, 0.04], [0, 0.04]], [42, 42, 46], n, 0.82);
+    }
+    const cols = [[232, 226, 212], [196, 72, 60], [68, 96, 132], [222, 190, 110], [90, 120, 92], [210, 160, 170]];
+    for (const side of [-1, 1]) {
+      if (rng() < 0.18) continue;
+      const bound = side < 0 ? f.L : f.R;
+      const lat = side * (0.35 + rng() * Math.max(0.3, bound - 0.9));
+      const frac = Math.abs(lat) / Math.max(0.1, bound);
+      const wy = ym - 0.26 * Math.min(1, frac);
+      const w = 0.42 + rng() * 0.18, hgt = 0.5 + rng() * 0.18;
+      const a = pAbs(s - 0.01, lat - w / 2, wy), b = pAbs(s - 0.01, lat + w / 2, wy);
+      const tint = cols[Math.floor(rng() * cols.length)];
+      addQuad(M.banner.id, s,
+        [[a[0], wy - 0.02, a[2]], [b[0], wy - 0.02, b[2]], [b[0], wy - hgt, b[2]], [a[0], wy - hgt, a[2]]],
+        [[0, 0], [0.4, 0], [0.4, 0.5], [0, 0.5]], tint, n, 0.95);
+    }
+  }
+
+  function buntingLine(s, index) {
+    const f = frame(s);
+    let extL = f.L + 0.22, extR = f.R + 0.22;
+    if (s >= 184 && s <= 254) extR = f.R + apronAt(s, 1) + 0.1;
+    else if (s <= 26) extR = f.R + apronAt(s, 1) + 0.1;
+    else if (s >= 436) {
+      extL = f.L + apronAt(s, -1) + 0.12;
+      extR = f.R + apronAt(s, 1) + 0.12;
+    }
+    let yRel = 5.1;
+    if (s >= 184 && s <= 254) yRel = 5.7;
+    if (s >= 436) yRel = 5.7;
+    if (s >= 322 && s <= 332 && s <= 350) yRel = 4.9;
+    const y = f.y + yRel;
+    const n = nBack(f);
+    const a = pAbs(s, -extL, y), b = pAbs(s, extR, y);
+    addQuad(M.banner.id, s,
+      [[a[0], y, a[2]], [b[0], y, b[2]], [b[0], y + 0.05, b[2]], [a[0], y + 0.05, a[2]]],
+      [[0, 0], [3, 0], [3, 0.05], [0, 0.05]], [54, 52, 48], n, 0.9);
+    const cols = [[214, 60, 48], [238, 206, 86], [70, 128, 186], [236, 232, 222], [86, 156, 102]];
+    const span = extL + extR;
+    const count = Math.max(6, Math.min(26, Math.round(span / 1.15)));
+    for (let k = 0; k < count; k++) {
+      const x0 = -extL + span * (k / count);
+      const x1 = -extL + span * ((k + 0.62) / count);
+      const pa = pAbs(s - 0.02, x0, y), pb = pAbs(s - 0.02, x1, y), pc = pAbs(s - 0.02, (x0 + x1) / 2, y - 0.44);
+      addTri(M.banner.id, s,
+        [[pa[0], y, pa[2]], [pb[0], y, pb[2]], [pc[0], y - 0.44, pc[2]]],
+        [[0, 0], [0.2, 0], [0.1, 0.2]], cols[(k + index) % cols.length], n, 1.0);
+    }
+  }
+
+  function addTree(s, side, latAbs, scale, kind) {
+    const f = frame(s);
+    const lat = side > 0 ? latAbs : -latAbs;
+    const p = pAbs(s, lat, f.y);
+    const kd = kind === undefined ? TREE_KINDS[Math.floor(Math.abs(s * 13) % TREE_KINDS.length)] : kind;
+    trees.push([kd, +p[0].toFixed(3), +(f.y - 0.12).toFixed(3), +p[2].toFixed(3), +((s * 1.7) % 6.28).toFixed(3), +scale.toFixed(3), s]);
+  }
+
+  // ------------------------------------------------------------------ aprons
+  for (const side of [-1, 1]) {
+    for (let s = 0; s < 499; s += 1) {
+      const wA = apronAt(s, side), wB = apronAt(s + 1, side);
+      if (wA < 0.04 && wB < 0.04) continue;
+      const fa = frame(s), fb = frame(s + 1);
+      const mat = (s >= 184 && s <= 256) ? M.cobble : (s >= 436 || s <= 30) ? M.stone : M.concrete;
+      const tint = mat === M.cobble ? [142, 136, 128] : mat === M.stone ? [154, 150, 140] : [138, 136, 130];
+      const la0 = edgeLat(s, side, 0.06), la1 = edgeLat(s, side, Math.max(0.1, wA));
+      const lb0 = edgeLat(s + 1, side, 0.06), lb1 = edgeLat(s + 1, side, Math.max(0.1, wB));
+      addQuad(mat.id, s + 0.5,
+        [pAbs(s, la0, fa.y + 0.01), pAbs(s, la1, fa.y + 0.01), pAbs(s + 1, lb1, fb.y + 0.01), pAbs(s + 1, lb0, fb.y + 0.01)],
+        [[s * mat.scale, 0], [s * mat.scale, Math.abs(la1 - la0) * mat.scale], [(s + 1) * mat.scale, Math.abs(lb1 - lb0) * mat.scale], [(s + 1) * mat.scale, 0]],
+        tint, [0, 1, 0], 0.95, 1);
+      if (wA > 0.3) {
+        const laO = edgeLat(s, side, wA + 0.06), lbO = edgeLat(s + 1, side, wB + 0.06);
+        addQuad(mat.id, s + 0.5,
+          [pAbs(s, la1, fa.y - 0.2), pAbs(s, laO, fa.y - 0.2), pAbs(s + 1, lbO, fb.y - 0.2), pAbs(s + 1, lb1, fb.y - 0.2)],
+          [[0, 0], [0.6, 0], [0.6, 1], [0, 1]], tint.map(function (c) { return Math.round(c * 0.85); }), nRoad(frame(s + 0.5), side), 0.8, 0.9);
+      }
+    }
+  }
+
   // ------------------------------------------------------------------ road
-  const lateralFrac = [-1, -0.42, 0, 0.42, 1];
+  const lateralFrac = [-1, 0, 1];
   for (let i = 0; i < n - 1; i++) {
     const s0 = i * STEP, s1 = (i + 1) * STEP, sm = (s0 + s1) * 0.5;
     let m = M.road;
-    if (s0 >= START_DECK[0] && s0 < START_DECK[1]) m = M.wood;
-    else if (inZone(s0, RAMP_ZONES)) m = M.wood;
+    if (s0 >= START_DECK[0] && s0 < START_DECK[1]) m = M.deck;
+    else if (inZone(s0, RAMP_ZONES)) m = M.deck;
     else if (s0 >= COBBLE_ZONE[0] && s0 < COBBLE_ZONE[1]) m = M.cobble;
     else if (inZone(s0, STAIR_ZONES)) m = M.stone;
-    const tun = inTunnel(sm);
+    const tunnel = inBridge(sm);
     const a = rows[i], b = rows[i + 1];
     const la = [a.L, a.R], lb = [b.L, b.R];
     for (let k = 0; k < lateralFrac.length - 1; k++) {
@@ -279,21 +1213,21 @@ export function buildGeometry(route, walls, surface) {
         [lat0a * sc, s0 * sc], [lat1a * sc, s0 * sc],
         [lat1b * sc, s1 * sc], [lat0b * sc, s1 * sc]
       ];
-      addQuad(m.id, sm, [p0, p1, p2, p3], uvs, m.tint, [0, 1, 0], tun ? 0.72 : 1, tun ? 0.5 : 1);
+      addQuad(m.id, sm, [p0, p1, p2, p3], uvs, m.tint, [0, 1, 0], tunnel ? 0.72 : 1, tunnel ? 0.45 : 1);
     }
   }
 
-  // ---------------------------------------------------------------- kerbs
+  // ------------------------------------------------------------------ kerbs
   for (let si = 0; si < n - 4; si += 4) {
     const s0 = si * STEP, s1 = Math.min(500, s0 + 1), sm = (s0 + s1) * 0.5;
-    if (inTunnel(sm)) continue;
+    if (inZone(sm, RAMP_ZONES) || inZone(sm, STAIR_ZONES) || (sm >= 184 && sm <= 253) || inBridge(sm)) continue;
     const fa = frame(s0), fb = frame(s1);
     for (const side of [-1, 1]) {
+      if (apronAt(sm, side) > 0.04) continue;
       const wa = side < 0 ? fa.L : fa.R, wb = side < 0 ? fb.L : fb.R;
       const la = side * (wa + 0.02), lb = side * (wb + 0.02);
       const lo = side * (wa + 0.2), lp = side * (wb + 0.2);
-      const nx = -side * Math.cos(fa.h), nz = -side * Math.sin(fa.h);
-      const nrm = [nx, 0, nz];
+      const nrm = nRoad(fa, side);
       const p0 = point(s0, la, 0), p1 = point(s1, lb, 0);
       const p2 = point(s1, lb, 0.13), p3 = point(s0, la, 0.13);
       const tint = M.kerb.tint.map(function (c) { return Math.max(60, Math.round(c * (si % 8 === 0 ? 0.92 : 1.04))); });
@@ -303,664 +1237,493 @@ export function buildGeometry(route, walls, surface) {
     }
   }
 
-  // ------------------------------------------------------------- barriers
-  for (const zone of BARRIER_ZONES) {
-    for (let s = zone[0]; s < zone[1]; s += 1.3) {
-      const s1 = Math.min(zone[1], s + 1.3), sm = (s + s1) * 0.5;
-      if (Math.abs(sm - 434) < 1.78) continue;
-      for (const side of [-1, 1]) {
-        const fa = frame(s), fb = frame(s1);
-        const la = side * ((side < 0 ? fa.L : fa.R) + 0.17);
-        const lb = side * ((side < 0 ? fb.L : fb.R) + 0.17);
-        const p0 = point(s, la, 0.13), p1 = point(s1, lb, 0.13);
-        const p2 = point(s1, lb, 0.78), p3 = point(s, la, 0.78);
-        const f = frame(sm);
-        const nrm = nRoad(f, side);
-        const shovel = Math.round((s - zone[0]) / 1.3) % 2 === 0;
-        const tint = shovel ? [176, 58, 46] : [228, 224, 214];
-        addQuad(M.banner.id, sm, [p0, p1, p2, p3], [[s * 0.7, 0], [s1 * 0.7, 0], [s1 * 0.7, 0.45], [s * 0.7, 0.45]], tint, nrm, 0.85);
-      }
-    }
-  }
-
-  // -------------------------------------------------------- stair chutes
+  // --------------------------------------------------------- stair chutes
   for (const zone of STAIR_ZONES) {
-    for (let s = zone[0] + 0.3; s < zone[1]; s += 0.55) {
+    const sA = zone[0], sB = zone[1];
+    const steps = Math.ceil((sB - sA) / 0.78);
+    const pitch = (sB - sA) / steps;
+    for (let k = 1; k <= steps; k++) {
+      const s = sA + k * pitch;
+      if (s > sB + 0.01) break;
       const f = frame(s);
       const y = f.y;
+      const dark = inBridge(s);
       const a = pAbs(s, -(f.L - 0.05), y - 0.26);
       const b = pAbs(s, f.R - 0.05, y - 0.26);
       const c = pAbs(s, f.R - 0.05, y + 0.02);
       const d2 = pAbs(s, -(f.L - 0.05), y + 0.02);
-      const dark = inTunnel(s);
       addQuad(M.darkStone.id, s, [a, b, c, d2],
         [[0, 0], [f.L + f.R, 0], [f.L + f.R, 0.08], [0, 0.08]],
-        [116, 110, 98], nBack(f), dark ? 0.5 : 0.78, dark ? 0.4 : 0.85);
+        [116, 110, 98], nBack(f), dark ? 0.5 : 0.78, dark ? 0.36 : 0.82);
+      const na = pAbs(s, -(f.L - 0.05), y + 0.02);
+      const nb = pAbs(s, f.R - 0.05, y + 0.02);
+      const nc = pAbs(s, f.R - 0.05, y + 0.06);
+      const nd = pAbs(s, -(f.L - 0.05), y + 0.06);
+      addQuad(M.stone.id, s, [na, nb, nc, nd],
+        [[0, 0], [f.L + f.R, 0], [f.L + f.R, 0.04], [0, 0.04]],
+        [196, 190, 176], [0, 1, 0], dark ? 0.62 : 0.9, dark ? 0.4 : 0.9);
     }
     for (const side of [-1, 1]) {
       let prev = null;
-      for (let s = zone[0]; s <= zone[1] + 0.01; s += 2.6) {
-        const ss = Math.min(zone[1], s);
+      for (let s = sA + 0.4; s <= sB + 0.01; s += 2.7) {
+        const ss = Math.min(sB - 0.2, s);
+        if (inBridge(ss)) { prev = null; if (s >= sB) break; continue; }
         const f = frame(ss);
         const n = nRoad(f, side);
-        const dark = inTunnel(ss);
-        const lat = edgeLat(ss, side, 0.30);
-        const a = pAbs(ss - 0.04, lat, f.y), b = pAbs(ss + 0.04, lat, f.y);
+        const lat = edgeLat(ss, side, 0.24);
+        const a = pAbs(ss - 0.045, lat, f.y), b = pAbs(ss + 0.045, lat, f.y);
         addQuad(M.wood.id, ss,
           [[a[0], f.y, a[2]], [b[0], f.y, b[2]], [b[0], f.y + 0.98, b[2]], [a[0], f.y + 0.98, a[2]]],
-          [[0, 0], [0.08, 0], [0.08, 0.9], [0, 0.9]], [72, 52, 36], n, dark ? 0.52 : 0.8, dark ? 0.42 : 0.85);
-        if (prev !== null) {
+          [[0, 0], [0.08, 0], [0.08, 0.9], [0, 0.9]], [72, 52, 36], n, 0.82, 0.8);
+        if (prev !== null && ss - prev < 3.2) {
           const fA = frame(prev), fB = frame(ss);
-          const la = edgeLat(prev, side, 0.30), lb = edgeLat(ss, side, 0.30);
+          const la = edgeLat(prev, side, 0.24), lb = edgeLat(ss, side, 0.24);
           const h0 = pAbs(prev, la, fA.y + 0.98), h1 = pAbs(ss, lb, fB.y + 0.98);
           addQuad(M.wood.id, ss,
             [[h0[0], h0[1], h0[2]], [h1[0], h1[1], h1[2]], [h1[0], h1[1] - 0.07, h1[2]], [h0[0], h0[1] - 0.07, h0[2]]],
-            [[0, 0], [2, 0], [2, 0.08], [0, 0.08]], [78, 56, 38], n, dark ? 0.52 : 0.85, dark ? 0.42 : 0.9);
+            [[0, 0], [2, 0], [2, 0.08], [0, 0.08]], [78, 56, 38], n, 0.85, 0.85);
         }
         prev = ss;
-        if (ss >= zone[1]) break;
+        if (ss >= sB - 0.21) break;
       }
     }
   }
 
-  // ----------------------------------------------------------- ramp boards
-  for (const zone of RAMP_ZONES) {
-    for (let s = zone[0]; s < zone[1]; s += 1.5) {
-      const s1 = Math.min(zone[1], s + 1.5), sm = (s + s1) * 0.5;
-      const fa = frame(s), fb = frame(s1), fm = frame(sm);
-      for (const side of [-1, 1]) {
-        const la = edgeLat(s, side, 0.06), lb = edgeLat(s1, side, 0.06);
-        const p0 = pAbs(s, la, fa.y), p1 = pAbs(s1, lb, fb.y);
-        const p2 = pAbs(s1, lb, fb.y + 0.46), p3 = pAbs(s, la, fa.y + 0.46);
-        const k = Math.round((s - zone[0]) / 1.5);
-        const tint = k % 2 === 0 ? [188, 170, 138] : [122, 88, 60];
-        addQuad(M.wood.id, sm, [p0, p1, p2, p3],
-          [[s * 0.6, 0], [s1 * 0.6, 0], [s1 * 0.6, 0.3], [s * 0.6, 0.3]], tint, nRoad(fm, side), 0.95);
+  // --------------------------------------------------------- pass barriers
+  for (const side of [-1, 1]) {
+    barrierRun(6.5, 21.5, side, function (s) { return edgeLat(s, side, 0.16); }, { step: 1.05, h: 0.82, cols: [[232, 228, 216], [182, 52, 42]], postEvery: 2 });
+    barrierRun(86, 124, side, function (s) { return edgeLat(s, side, 0.16); }, { step: 1.3, h: 0.86 });
+    barrierRun(152.4, 166, side, function (s) { return edgeLat(s, side, 0.16); }, { h: 0.86 });
+    barrierRun(180, 186.5, side, function (s) { return edgeLat(s, side, 0.16); }, { h: 0.86 });
+  }
+  // start terrace hoarding boards on the ramp are the barrier run above
+
+  // Mura Nuove bastion wall (left side, 10-58)
+  muraWall(10, 58, -1);
+
+  // Funicular cabin on the terrace
+  funicularAt(13);
+
+  // Start terrace parapet (open right side)
+  balustradeRun(0.4, 24, 1, function (s) { return apronAt(s, 1) + 0.08; }, 1.0, [166, 160, 148]);
+
+  // ------------------------------------------------------- jump 1 set piece
+  rampFascia(J1.start, J1.end, [[112, 90, 66], [196, 188, 172], [98, 78, 58], [176, 64, 52]]);
+  for (const side of [-1, 1]) {
+    const latFn = function (s) {
+      const edge = (side < 0 ? frame(s).L : frame(s).R) + 0.16;
+      const takeH = J1.take + 0.11, recvH = J1.recv + 0.13;
+      if (s <= J1.lip) {
+        const t = smoothstep(124, J1.lip - 0.2, s);
+        return side * (edge + (takeH - edge) * t);
       }
-    }
+      if (s <= J1.landing) {
+        const t = smoothstep(J1.lip, J1.landing, s);
+        return side * (takeH + (recvH - takeH) * t);
+      }
+      const t = smoothstep(J1.landing, J1.end + 2.2, s);
+      return side * (recvH + (edge - recvH) * t);
+    };
+    barrierRun(124, J1.end + 2.2, side, latFn, { step: 1.1, h: 0.92, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [226, 182, 66]] });
+  }
+  trussArch(137.4, 5.35, 7);
+  // lip flags
+  for (const side of [-1, 1]) {
+    const f = frame(J1.lip);
+    const lat = side * (J1.take + 0.28);
+    const a = pAbs(J1.lip, lat - 0.03, f.y + 0.92), b = pAbs(J1.lip, lat + 0.03, f.y + 0.92);
+    addQuad(M.wood.id, J1.lip, [[a[0], f.y + 0.92, a[2]], [b[0], f.y + 0.92, b[2]], [b[0], f.y + 3.5, b[2]], [a[0], f.y + 3.5, a[2]]],
+      [[0, 0], [0.06, 0], [0.06, 1.2], [0, 1.2]], [82, 62, 42], nBack(f), 0.9);
+    const pa = pAbs(J1.lip, lat, f.y + 3.45), pb = pAbs(J1.lip, lat + side * 0.9, f.y + 3.1), pc = pAbs(J1.lip, lat, f.y + 2.8);
+    addTri(M.banner.id, J1.lip, [pa, pb, pc], [[0, 0], [0.4, 0], [0, 0.3]], [186, 52, 42], nBack(f), 1);
   }
 
-  // ------------------------------------------------- wallride hoarding
+  // ------------------------------------------------ Spianata Castelletto
+  balustradeRun(188, 250, 1, function (s) { return apronAt(s, 1) + 0.08; }, 1.05, [170, 164, 152]);
+  for (const side of [-1, 1]) {
+    barrierRun(186.5, 251.5, side, function (s) { return edgeLat(s, side, 0.16); }, { step: 1.5, h: 0.86, postEvery: 2 });
+  }
+  // piazza props on the open right apron
+  stallAt(200, frame(200).R + 2.6);
+  stallAt(213, frame(213).R + 2.7);
+  stallAt(246, frame(246).R + 2.5);
+  bandstandAt(221, frame(221).R + 2.35);
+  fountainAt(234, frame(234).R + 2.2);
+  umbrellaAt(192, frame(192).R + 3.2, [196, 60, 48], [232, 228, 214]);
+  umbrellaAt(206, frame(206).R + 3.3, [66, 104, 140], [232, 228, 214]);
+  umbrellaAt(225, frame(225).R + 3.4, [196, 60, 48], [232, 228, 214]);
+  umbrellaAt(244, frame(244).R + 3.1, [226, 182, 66], [232, 228, 214]);
+  addTree(190, 1, frame(190).R + 3.7, 1.15, 0);
+  addTree(204, 1, frame(204).R + 3.6, 1.25, 1);
+  addTree(228, 1, frame(228).R + 3.75, 1.2, 2);
+  addTree(240, 1, frame(240).R + 3.3, 1.1, 0);
+  addTree(249, 1, frame(249).R + 3.2, 1.2, 1);
+  addTree(23, 1, frame(23).R + 2.75, 1.05, 0);
+
+  // ------------------------------------------------ jump 2 set piece
+  rampFascia(J2.start, J2.end, [[104, 84, 62], [176, 168, 152], [92, 74, 54], [58, 88, 126], [112, 90, 66]]);
+  for (const side of [-1, 1]) {
+    const latFn = function (s) {
+      const edge = (side < 0 ? frame(s).L : frame(s).R) + 0.16;
+      const takeH = J2.take + 0.11, recvH = J2.recv + 0.13;
+      if (s <= J2.lip) {
+        const t = smoothstep(267.4, J2.lip - 0.2, s);
+        return side * (edge + (takeH - edge) * t);
+      }
+      if (s <= J2.landing) {
+        const t = smoothstep(J2.lip, J2.landing, s);
+        return side * (takeH + (recvH - takeH) * t);
+      }
+      const t = smoothstep(J2.landing, J2.end + 2.4, s);
+      return side * (recvH + (edge - recvH) * t);
+    };
+    barrierRun(267.4, J2.end + 2.4, side, latFn, { step: 1.1, h: 0.94, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [58, 88, 126]] });
+  }
+  trussArch(281.4, 6.15, 9);
+  // container and service van on the right-hand apron bay
   {
-    const side = -1;
-    // taller backdrop facade behind the hoarding
-    for (let s = WALLRIDE[0] - 2; s < WALLRIDE[1] + 2; s += 5) {
-      const s1 = Math.min(WALLRIDE[1] + 2, s + 5), sm = (s + s1) * 0.5;
-      const fa = frame(s), fb = frame(s1), fm = frame(sm);
-      const la = edgeLat(s, side, 5.2), lb = edgeLat(s1, side, 5.2);
-      const y0 = Math.min(fa.y, fb.y) - 1.2;
-      const y1 = Math.max(fa.y, fb.y) + 11.6;
-      const p0 = pAbs(s, la, y0), p1 = pAbs(s1, lb, y0), p2 = pAbs(s1, lb, y1), p3 = pAbs(s, la, y1);
-      const wallTint = FAR_PALETTE[Math.max(0, Math.min(FAR_PALETTE.length - 1, Math.round(s / 5) % 4))];
-      addQuad(M.plaster.id, sm, [p0, p1, p2, p3],
-        [[s * 0.22, 0], [s1 * 0.22, 0], [s1 * 0.22, (y1 - y0) * 0.22], [s * 0.22, (y1 - y0) * 0.22]],
-        wallTint, nRoad(fm, side), 1.02);
-      // windows on the backdrop
-      const nrm = nRoad(fm, side);
-      for (let by = 0; by < 2; by++) {
-        const bs = s + 1.25 + by * 2.5;
-        if (bs > s1 - 0.6) break;
-        const fbw = frame(bs);
-        const lw = edgeLat(bs, side, 5.17);
-        for (let fl = 0; fl < 3; fl++) {
-          const yTop = fbw.y + 3.4 + fl * 2.75;
-          const a = pAbs(bs - 0.42, lw, yTop - 1.35), b = pAbs(bs + 0.42, lw, yTop - 1.35);
-          addQuad(M.glass.id, bs,
-            [[a[0], yTop - 1.35, a[2]], [b[0], yTop - 1.35, b[2]], [b[0], yTop, b[2]], [a[0], yTop, a[2]]],
-            [[0, 0], [0.3, 0], [0.3, 0.35], [0, 0.35]], [30, 40, 52], nrm, 0.72);
-        }
-      }
+    const sC = 276.4, f = frame(sC), y = f.y;
+    const latC = f.R + 1.35;
+    const sA = sC - 2.9, sB = sC + 2.9;
+    const nR = nRoad(f, 1);
+    const tintB = [52, 88, 138];
+    addQuad(M.banner.id, sC, [pAbs(sA, latC - 1.05, y + 0.05), pAbs(sB, latC - 1.05, y + 0.05), pAbs(sB, latC - 1.05, y + 2.55), pAbs(sA, latC - 1.05, y + 2.55)],
+      [[0, 0], [2.2, 0], [2.2, 0.9], [0, 0.9]], tintB, nR, 0.9, 1);
+    addQuad(M.banner.id, sA, [pAbs(sA, latC - 1.05, y + 0.05), pAbs(sA, latC + 1.05, y + 0.05), pAbs(sA, latC + 1.05, y + 2.55), pAbs(sA, latC - 1.05, y + 2.55)],
+      [[0, 0], [0.8, 0], [0.8, 0.9], [0, 0.9]], tintB.map(function (c) { return Math.round(c * 0.85); }), nBack(f), 0.82, 1);
+    addQuad(M.banner.id, sB, [pAbs(sB, latC - 1.05, y + 0.05), pAbs(sB, latC + 1.05, y + 0.05), pAbs(sB, latC + 1.05, y + 2.55), pAbs(sB, latC - 1.05, y + 2.55)],
+      [[0, 0], [0.8, 0], [0.8, 0.9], [0, 0.9]], tintB.map(function (c) { return Math.round(c * 0.85); }), nFwd(f), 0.82, 1);
+    addQuad(M.iron.id, sC, [pAbs(sA, latC - 1.1, y + 2.57), pAbs(sB, latC - 1.1, y + 2.57), pAbs(sB, latC + 1.1, y + 2.57), pAbs(sA, latC + 1.1, y + 2.57)],
+      [[0, 0], [2.4, 0], [2.4, 0.8], [0, 0.8]], [118, 118, 124], [0, 1, 0], 0.95, 1);
+    for (let r = 0; r < 3; r++) {
+      const rr = sA + 1.1 + r * 1.7;
+      const a = pAbs(rr, latC - 1.08, y + 0.2), b = pAbs(rr, latC - 1.08, y + 2.4);
+      addQuad(M.iron.id, sC, [pAbs(rr, latC - 1.1, y + 0.2), pAbs(rr, latC - 1.1, y + 2.4), pAbs(rr + 0.1, latC - 1.1, y + 2.4), pAbs(rr + 0.1, latC - 1.1, y + 0.2)],
+        [[0, 0], [0.1, 0], [0.1, 1], [0, 1]], [34, 48, 70], nR, 0.8, 1);
     }
-    // painted hoarding panels
-    const boardTints = [[214, 206, 190], [186, 58, 48], [224, 186, 68], [60, 84, 120], [228, 226, 216], [70, 112, 84]];
-    let k = 0;
-    for (let s = WALLRIDE[0]; s < WALLRIDE[1]; s += 3, k++) {
-      const s1 = Math.min(WALLRIDE[1], s + 3), sm = (s + s1) * 0.5;
-      const fa = frame(s), fb = frame(s1), fm = frame(sm);
-      const la = edgeLat(s, side, 0.34), lb = edgeLat(s1, side, 0.34);
-      const p0 = pAbs(s, la, fa.y + 0.12), p1 = pAbs(s1, lb, fb.y + 0.12);
-      const p2 = pAbs(s1, lb, fb.y + 3.15), p3 = pAbs(s, la, fa.y + 3.15);
-      const tint = boardTints[k % boardTints.length];
-      addQuad(M.banner.id, sm, [p0, p1, p2, p3],
-        [[0, 0], [1.4, 0], [1.4, 1.3], [0, 1.3]], tint, nRoad(fm, side), 0.95);
-      // post at the joint
-      const postLat = edgeLat(s, side, 0.42);
-      const q0 = pAbs(s - 0.07, postLat, fa.y), q1 = pAbs(s + 0.07, postLat, fa.y);
-      addQuad(M.wood.id, s,
-        [[q0[0], fa.y, q0[2]], [q1[0], fa.y, q1[2]], [q1[0], fa.y + 3.42, q1[2]], [q0[0], fa.y + 3.42, q0[2]]],
-        [[0, 0], [0.08, 0], [0.08, 1.6], [0, 1.6]], [70, 50, 34], nRoad(fm, side), 0.85);
-      // top rail beam
-      const t0 = pAbs(s, edgeLat(s, side, 0.42), fa.y + 3.15);
-      const t1 = pAbs(s1, edgeLat(s1, side, 0.42), fb.y + 3.15);
-      addQuad(M.wood.id, sm,
-        [[t0[0], t0[1], t0[2]], [t1[0], t1[1], t1[2]], [t1[0], t1[1] + 0.28, t1[2]], [t0[0], t0[1] + 0.28, t0[2]]],
-        [[0, 0], [1.3, 0], [1.3, 0.2], [0, 0.2]], [84, 60, 38], nRoad(fm, side), 0.82);
-    }
+  }
+  // lip flags jump 2
+  for (const side of [-1, 1]) {
+    const f = frame(J2.lip);
+    const lat = side * (J2.take + 0.26);
+    const a = pAbs(J2.lip, lat - 0.03, f.y + 0.94), b = pAbs(J2.lip, lat + 0.03, f.y + 0.94);
+    addQuad(M.wood.id, J2.lip, [[a[0], f.y + 0.94, a[2]], [b[0], f.y + 0.94, b[2]], [b[0], f.y + 3.6, b[2]], [a[0], f.y + 3.6, a[2]]],
+      [[0, 0], [0.06, 0], [0.06, 1.2], [0, 1.2]], [82, 62, 42], nBack(f), 0.9);
+    const pa = pAbs(J2.lip, lat, f.y + 3.55), pb = pAbs(J2.lip, lat + side * 0.95, f.y + 3.2), pc = pAbs(J2.lip, lat, f.y + 2.85);
+    addTri(M.banner.id, J2.lip, [pa, pb, pc], [[0, 0], [0.4, 0], [0, 0.3]], [58, 88, 126], nBack(f), 1);
   }
 
-  // ------------------------------------------------------ tunnel interior
-  {
-    const T0 = TUNNEL_IN[0], T1 = TUNNEL_IN[1];
-    const CEIL = 4.15;
-    for (let s = T0; s < T1 - 0.001; s += 1) {
-      const s1 = Math.min(T1, s + 1), sm = (s + s1) * 0.5;
-      const fa = frame(s), fb = frame(s1), fm = frame(sm);
-      for (const side of [-1, 1]) {
-        const la = edgeLat(s, side, 0.06), lb = edgeLat(s1, side, 0.06);
-        const p0 = pAbs(s, la, fa.y - 0.05), p1 = pAbs(s1, lb, fb.y - 0.05);
-        const p2 = pAbs(s1, lb, fb.y + CEIL), p3 = pAbs(s, la, fa.y + CEIL);
-        addQuad(M.concrete.id, sm, [p0, p1, p2, p3],
-          [[s * 0.3, 0], [s1 * 0.3, 0], [s1 * 0.3, 1.4], [s * 0.3, 1.4]], [138, 134, 124], nRoad(fm, side), 0.5, 0.35);
-        // lower tile skirt
-        const k0 = pAbs(s, la, fa.y), k1 = pAbs(s1, lb, fb.y);
-        const k2 = pAbs(s1, lb, fb.y + 0.85), k3 = pAbs(s, la, fa.y + 0.85);
-        addQuad(M.darkStone.id, sm, [k0, k1, k2, k3],
-          [[s * 0.4, 0], [s1 * 0.4, 0], [s1 * 0.4, 0.4], [s * 0.4, 0.4]], [96, 92, 84], nRoad(fm, side), 0.46, 0.3);
+  // ------------------------------------------ Vico dell'Incarnazione
+  bridgeHouse(BRIDGE[0], BRIDGE[1]);
+
+  // caruggi arches overhead
+  archRib(76, 4.5, 0.9);
+  archRib(162, 4.45, 0.85);
+  archRib(354, 4.5, 0.85);
+
+  // ------------------------------------------------ wallride + tight S
+  wallrideWall(WALLRIDE_S[0], WALLRIDE_S[1], -1);
+  backdropBlock(360, 388, -1, 2.55, 13.5, [204, 176, 132]);
+  backdropBlock(385, 399, 1, 2.5, 12.5, [190, 154, 118]);
+  hoardingRun(386.5, 397.5, 1, 0.14, 2.05, SPONSOR, 2.6);
+  for (const side of [-1, 1]) {
+    barrierRun(356, 360.5, side, function (s) { return edgeLat(s, side, 0.16); }, { h: 0.86 });
+  }
+  barrierRun(357, 387, 1, function (s) { return edgeLat(s, 1, 0.16); }, { h: 0.86 });
+  barrierRun(386, 399, -1, function (s) { return edgeLat(s, -1, 0.16); }, { h: 0.86 });
+
+  // ------------------------------------------------ pergola finish jump
+  rampFascia(FJ.start, FJ.end, [[100, 80, 58], [186, 178, 162], [88, 70, 52], [150, 52, 44]]);
+  for (const side of [-1, 1]) {
+    const latFn = function (s) {
+      const edge = (side < 0 ? frame(s).L : frame(s).R) + 0.16;
+      const baseHalf = FJ.half + 0.13;
+      if (s <= FJ.start) {
+        const t = smoothstep(394.8, FJ.start, s);
+        return side * (edge + (baseHalf - edge) * t);
       }
-      const slot = ((s - T0) % 9) >= 3.0 && ((s - T0) % 9) < 4.0;
-      const yC = fm.y + CEIL;
-      if (slot) {
-        for (const side of [-1, 1]) {
-          const la = side < 0 ? -(fm.L + 0.04) : 0.8;
-          const lb = side < 0 ? -0.8 : (fm.R + 0.04);
-          const p0 = pAbs(s, la, yC), p1 = pAbs(s, lb, yC);
-          const p2 = pAbs(s1, lb, yC), p3 = pAbs(s1, la, yC);
-          addQuad(M.concrete.id, sm, [p0, p1, p2, p3],
-            [[s * 0.3, 0], [s * 0.3, 0.8], [s1 * 0.3, 0.8], [s1 * 0.3, 0]], [148, 144, 134], [0, -1, 0], 0.5, 0.35);
-        }
-        // skylight rim
-        const r0 = pAbs(s, -0.8, yC), r1 = pAbs(s, 0.8, yC);
-        addQuad(M.wood.id, sm,
-          [[r0[0], yC - 0.1, r0[2]], [r1[0], yC - 0.1, r1[2]], [r1[0], yC, r1[2]], [r0[0], yC, r0[2]]],
-          [[0, 0], [0.6, 0], [0.6, 0.1], [0, 0.1]], [74, 54, 36], nBack(fm), 0.8, 0.4);
-      } else {
-        const p0 = pAbs(s, -(fm.L + 0.04), yC), p1 = pAbs(s, fm.R + 0.04, yC);
-        const p2 = pAbs(s1, fm.R + 0.04, yC), p3 = pAbs(s1, -(fm.L + 0.04), yC);
-        addQuad(M.concrete.id, sm, [p0, p1, p2, p3],
-          [[s * 0.3, 0], [s * 0.3, fm.L + fm.R], [s1 * 0.3, fm.L + fm.R], [s1 * 0.3, 0]], [150, 146, 136], [0, -1, 0], 0.46, 0.32);
+      if (s <= FJ.end) {
+        const shift = FJ.shift * smoothstep(FJ.openA, FJ.openB, s);
+        const half = FJ.half + 0.82 * smoothstep(FJ.openA, FJ.openB, s);
+        return shift + side * (half + 0.13);
       }
-    }
-    // timber cross beams under the ceiling
-    for (let s = T0 + 2.2; s < T1 - 1; s += 3.8) {
-      const f = frame(s);
-      const yB = f.y + CEIL - 0.26;
-      const a = pAbs(s, -(f.L + 0.05), yB), b = pAbs(s, f.R + 0.05, yB);
-      addQuad(M.wood.id, s,
-        [[a[0], yB, a[2]], [b[0], yB, b[2]], [b[0], yB + 0.22, b[2]], [a[0], yB + 0.22, a[2]]],
-        [[0, 0], [2.8, 0], [2.8, 0.2], [0, 0.2]], [76, 56, 38], nBack(f), 0.55, 0.32);
-    }
+      const t = smoothstep(FJ.end, FJ.end + 4.2, s);
+      const shiftEnd = FJ.shift;
+      const halfEnd = FJ.half + 0.82 + 0.13;
+      return side * edge + (shiftEnd + side * halfEnd - side * edge) * (1 - t);
+    };
+    barrierRun(394.8, FJ.end + 4.2, side, latFn, { step: 1.05, h: 0.86, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42]] });
+  }
+  pergola(397, 424);
+  for (const side of [-1, 1]) {
+    barrierRun(FJ.end + 4.2, 431.8, side, function (s) { return edgeLat(s, side, 0.16); }, { h: 0.88 });
   }
 
-  // -------------------------------------------------------- tunnel portals
-  for (const sP of PORTALS) {
-    const f = frame(sP);
-    const y0 = f.y;
-    const top = y0 + 9.4;
-    const base = y0 - 0.9;
-    const opL = -(f.L + 0.12), opR = f.R + 0.12;
-    const outL = -(f.L + 2.7), outR = f.R + 2.7;
-    const oh = 3.75;
-    for (const dir of [-1, 1]) {
-      const sOff = sP + dir * 0.03;
-      const n = dir < 0 ? nBack(f) : nFwd(f);
-      const q = dir < 0 ? 1 : -1;
-      const tA = [226, 214, 188], tB = [186, 176, 156];
-      for (const piece of [
-        [outL, opL, base, top, tA, 0.92],
-        [opR, outR, base, top, tA, 0.92],
-        [opL, opR, y0 + oh, top, tB, 0.96]
-      ]) {
-        const la = q > 0 ? piece[0] : piece[1];
-        const lb = q > 0 ? piece[1] : piece[0];
-        const p0 = pAbs(sOff, la, piece[2]), p1 = pAbs(sOff, lb, piece[2]);
-        const p2 = pAbs(sOff, lb, piece[3]), p3 = pAbs(sOff, la, piece[3]);
-        addQuad(M.plaster.id, sP, [p0, p1, p2, p3],
-          [[0, 0], [(piece[1] - piece[0]) * 0.22, 0], [(piece[1] - piece[0]) * 0.22, (piece[3] - piece[2]) * 0.22], [0, (piece[3] - piece[2]) * 0.22]],
-          piece[4], n, piece[5]);
-      }
-      // cornice band
-      const c0 = pAbs(sOff, q > 0 ? outL : outR, top - 0.24);
-      const c1 = pAbs(sOff, q > 0 ? outR : outL, top - 0.24);
-      addQuad(M.plaster.id, sP,
-        [[c0[0], top - 0.24, c0[2]], [c1[0], top - 0.24, c1[2]], [c1[0], top, c1[2]], [c0[0], top, c0[2]]],
-        [[0, 0], [2.1, 0], [2.1, 0.1], [0, 0.1]], [150, 138, 120], n, 0.9);
-      // upper windows
-      {
-        const winW = 0.8, winH = 1.3;
-        const midX = (opL + opR) / 2;
-        for (const off of [-1.0, 1.0]) {
-          for (const fl of [0, 1]) {
-            const yT = top - 1.15 - fl * 2.7;
-            const bs = midX + off;
-            const a = pAbs(sOff, bs - winW / 2, yT - winH), b = pAbs(sOff, bs + winW / 2, yT - winH);
-            addQuad(M.glass.id, sP,
-              [[a[0], yT - winH, a[2]], [b[0], yT - winH, b[2]], [b[0], yT, b[2]], [a[0], yT, a[2]]],
-              [[0, 0], [0.3, 0], [0.3, 0.35], [0, 0.35]], [30, 40, 52], n, 0.72);
-            const sa = pAbs(sOff, bs - winW / 2 - 0.12, yT - winH - 0.09);
-            const sb = pAbs(sOff, bs + winW / 2 + 0.12, yT - winH - 0.09);
-            addQuad(M.plaster.id, sP,
-              [[sa[0], yT - winH - 0.09, sa[2]], [sb[0], yT - winH - 0.09, sb[2]], [sb[0], yT - winH, sb[2]], [sa[0], yT - winH, sa[2]]],
-              [[0, 0], [0.5, 0], [0.5, 0.05], [0, 0.05]], [204, 196, 178], n, 0.9);
-            for (const sd of [-1, 1]) {
-              const cx = bs + sd * (winW / 2 + 0.17);
-              const ca = pAbs(sOff, cx - 0.15, yT - winH), cb = pAbs(sOff, cx + 0.15, yT - winH);
-              addQuad(M.wood.id, sP,
-                [[ca[0], yT - winH, ca[2]], [cb[0], yT - winH, cb[2]], [cb[0], yT, cb[2]], [ca[0], yT, ca[2]]],
-                [[0, 0], [0.1, 0], [0.1, 0.8], [0, 0.8]], [82, 68, 52], n, 0.8);
-            }
-          }
-        }
-      }
-      // roof slope behind the facade
-      const back = sP - dir * 3.2;
-      const rA = pAbs(sOff, q > 0 ? outL : outR, top + 0.02);
-      const rB = pAbs(sOff, q > 0 ? outR : outL, top + 0.02);
-      const rC = pAbs(back, q > 0 ? outR : outL, top + 1.25);
-      const rD = pAbs(back, q > 0 ? outL : outR, top + 1.25);
-      addQuad(M.roof.id, sP, [rA, rB, rC, rD],
-        [[0, 0], [5, 0], [5, 1.2], [0, 1.2]], [148, 84, 62], [0, 1, 0], 1.05);
-    }
-    // portal inner reveal edges
-    for (const side of [-1, 1]) {
-      const lat = side > 0 ? opR : opL;
-      const a = pAbs(sP - 0.28, lat, y0), b = pAbs(sP + 0.28, lat, y0);
-      const c = pAbs(sP + 0.28, lat, y0 + oh), d2 = pAbs(sP - 0.28, lat, y0 + oh);
-      addQuad(M.darkStone.id, sP, [a, b, c, d2],
-        [[0, 0], [0.6, 0], [0.6, 1.2], [0, 1.2]], [92, 88, 80], nRoad(f, side), 0.55, 0.35);
-    }
-    const lA = pAbs(sP - 0.28, opL, y0 + oh), lB = pAbs(sP + 0.28, opL, y0 + oh);
-    const lC = pAbs(sP + 0.28, opR, y0 + oh), lD = pAbs(sP - 0.28, opR, y0 + oh);
-    addQuad(M.darkStone.id, sP, [lA, lB, lC, lD],
-      [[0, 0], [0.6, 0], [0.6, 1.4], [0, 1.4]], [96, 92, 84], [0, -1, 0], 0.55, 0.35);
+  // ------------------------------------------------------ finish straight
+  finishArch(FINISH);
+  for (const side of [-1, 1]) {
+    barrierRun(436.2, 438.5, side, function (s) { return edgeLat(s, side, 0.16); }, { h: 0.88 });
+    hoardingRun(438.5, 494, side, 0.14, 1.18, SPONSOR, 3.3);
+  }
+  // festival aprons: grandstands, team tents, podium, balustrade and sea view
+  standAt(452, -1, 8.6);
+  standAt(472, -1, 8.6);
+  tentAt(442.5, -1, [226, 220, 208], [188, 56, 46]);
+  tentAt(461.5, -1, [226, 220, 208], [58, 88, 126]);
+  tentAt(485, -1, [226, 220, 208], [72, 116, 86]);
+  balustradeRun(449, 487, 1, function (s) { return apronAt(s, 1) + 0.08; }, 1.05, [170, 164, 152]);
+  podiumAt(474, 1);
+  addTree(457, 1, frame(457).R + 3.55, 1.15, 1);
+  addTree(470, 1, frame(470).R + 3.6, 1.2, 0);
+  addTree(484, 1, frame(484).R + 3.3, 1.1, 2);
+  tentAt(489, 1, [226, 220, 208], [188, 56, 46]);
+  // flag poles along the sea-view balustrade
+  for (const ss of [453, 466, 480]) {
+    const f = frame(ss), lat = frame(ss).R + apronAt(ss, 1) - 0.25;
+    const a = pAbs(ss - 0.03, lat, f.y), b = pAbs(ss + 0.03, lat, f.y);
+    addQuad(M.iron.id, ss, [[a[0], f.y, a[2]], [b[0], f.y, b[2]], [b[0], f.y + 4.1, b[2]], [a[0], f.y + 4.1, a[2]]],
+      [[0, 0], [0.06, 0], [0.06, 1.4], [0, 1.4]], [170, 170, 176], nBack(f), 0.95, 1);
+    const pa = pAbs(ss, lat, f.y + 4.05), pb = pAbs(ss, lat - 1.15, f.y + 3.65), pc = pAbs(ss, lat, f.y + 3.25);
+    addTri(M.banner.id, ss, [pa, pb, pc], [[0, 0], [0.5, 0], [0, 0.35]], ss === 466 ? [58, 88, 126] : [190, 52, 42], nBack(f), 1, 1);
   }
 
-  // --------------------------------------------------------- plaza market
-  for (const st of STALLS) {
-    const s = st[0], side = st[1];
-    const f = frame(s), y = f.y;
-    const bound = side < 0 ? f.L : f.R;
-    const latC = side * (bound - 1.75);
-    const sA = s - 1.35, sB = s + 1.35;
-    const back = nBack(f);
-    const cA = pAbs(sA, latC, y), cB = pAbs(sB, latC, y);
-    addQuad(M.wood.id, s,
-      [[cA[0], y, cA[2]], [cB[0], y, cB[2]], [cB[0], y + 0.95, cB[2]], [cA[0], y + 0.95, cA[2]]],
-      [[0, 0], [1.4, 0], [1.4, 0.5], [0, 0.5]], [148, 112, 74], nRoad(f, side), 0.92);
-    for (const corner of [[-1.2, -0.62], [-1.2, 0.62], [1.2, -0.62], [1.2, 0.62]]) {
-      const cs = s + corner[0], lat = latC + corner[1];
-      const a = pAbs(cs - 0.045, lat, y), b = pAbs(cs + 0.045, lat, y);
-      addQuad(M.wood.id, s,
-        [[a[0], y, a[2]], [b[0], y, b[2]], [b[0], y + 2.35, b[2]], [a[0], y + 2.35, a[2]]],
-        [[0, 0], [0.08, 0], [0.08, 1.2], [0, 1.2]], [88, 64, 42], back, 0.88);
-    }
-    const stripes = 6;
-    const frontLat = latC - side * 0.75;
-    for (let k = 0; k < stripes; k++) {
-      const sa0 = sA + (sB - sA) * k / stripes;
-      const sa1 = sA + (sB - sA) * (k + 1) / stripes;
-      const p0 = pAbs(sa0, frontLat, y + 2.28), p1 = pAbs(sa1, frontLat, y + 2.28);
-      const p2 = pAbs(sa1, latC + side * 0.72, y + 2.72), p3 = pAbs(sa0, latC + side * 0.72, y + 2.72);
-      const tint = k % 2 === 0 ? [196, 56, 46] : [232, 226, 208];
-      addQuad(M.banner.id, s, [p0, p1, p2, p3],
-        [[0, 0], [0.3, 0], [0.3, 0.7], [0, 0.7]], tint, [0, 1, 0], 1.0);
-    }
-    for (let k = 0; k < 2; k++) {
-      const cs = s - 0.72 + k * 1.2;
-      const a = pAbs(cs - 0.25, latC - side * 0.12, y + 0.95);
-      const b = pAbs(cs + 0.25, latC - side * 0.12, y + 0.95);
-      const tint = k ? [196, 154, 74] : [170, 96, 62];
-      addQuad(M.wood.id, s,
-        [[a[0], y + 0.95, a[2]], [b[0], y + 0.95, b[2]], [b[0], y + 1.38, b[2]], [a[0], y + 1.38, a[2]]],
-        [[0, 0], [0.35, 0], [0.35, 0.3], [0, 0.3]], tint, back, 0.9);
-    }
-  }
-
-  // --------------------------------------------------------- plaza trees
-  for (let i = 0; i < PLAZA_TREES.length; i++) {
-    const s = PLAZA_TREES[i][0], side = PLAZA_TREES[i][1];
-    const f = frame(s);
-    const lat = edgeLat(s, side, -(1.35 + (i % 2) * 0.35));
-    const p = pAbs(s, lat, f.y);
-    const kind = TREE_KINDS[i % TREE_KINDS.length];
-    trees.push([kind, +p[0].toFixed(3), +(f.y - 0.12).toFixed(3), +p[2].toFixed(3), +((i * 1.7) % 6.28).toFixed(3), +(1.05 + (i % 3) * 0.12).toFixed(3), s]);
-  }
-
-  // ----------------------------------------------------------- service pergola
-  {
-    const z0 = 399, z1 = 423;
-    for (let s = z0; s <= z1 + 0.01; s += 4) {
-      const ss = Math.min(z1, s);
-      const f = frame(ss);
-      const L = f.L + 0.34, R = f.R + 0.34;
-      for (const side of [-1, 1]) {
-        const lat = side > 0 ? R : -L;
-        const a = pAbs(ss - 0.09, lat, f.y), b = pAbs(ss + 0.09, lat, f.y);
-        addQuad(M.wood.id, ss,
-          [[a[0], f.y, a[2]], [b[0], f.y, b[2]], [b[0], f.y + 4.75, b[2]], [a[0], f.y + 4.75, a[2]]],
-          [[0, 0], [0.12, 0], [0.12, 2.2], [0, 2.2]], [84, 60, 40], nBack(f), 0.9);
-      }
-      const yB = f.y + 4.55;
-      const bl = pAbs(ss, -(L + 0.25), yB), br = pAbs(ss, R + 0.25, yB);
-      addQuad(M.wood.id, ss,
-        [[bl[0], yB, bl[2]], [br[0], yB, br[2]], [br[0], yB + 0.28, br[2]], [bl[0], yB + 0.28, bl[2]]],
-        [[0, 0], [3.4, 0], [3.4, 0.25], [0, 0.25]], [96, 70, 46], nBack(f), 0.88);
-      if (ss >= z1) break;
-    }
-    for (let s = z0; s < z1; s += 2) {
-      const s1 = Math.min(z1, s + 2), sm = (s + s1) * 0.5;
-      const fa = frame(s), fb = frame(s1);
-      for (const fr of [-0.42, 0, 0.42]) {
-        const la = fr < 0 ? fr * (fa.L + 0.25) : fr * (fa.R + 0.25);
-        const lb = fr < 0 ? fr * (fb.L + 0.25) : fr * (fb.R + 0.25);
-        const p0 = pAbs(s, la - 0.07, fa.y + 4.52), p1 = pAbs(s, la + 0.07, fa.y + 4.52);
-        const p2 = pAbs(s1, lb + 0.07, fb.y + 4.52), p3 = pAbs(s1, lb - 0.07, fb.y + 4.52);
-        addQuad(M.wood.id, sm, [p0, p1, p2, p3],
-          [[s * 0.5, 0], [s * 0.5, 0.2], [s1 * 0.5, 0.2], [s1 * 0.5, 0]], [74, 52, 34], [0, -1, 0], 0.8);
-      }
-    }
-  }
-
-  // --------------------------------------------------------- finish arch
-  {
-    const s = 434;
-    const f = frame(s);
-    const l = f.L + 0.42, r = f.R + 0.42;
-    const fw = nFwd(f);
-    const back = nBack(f);
-    const y0 = f.y - 0.15, h = 4.75;
-    for (const side of [-1, 1]) {
-      const lat = side > 0 ? r : -l;
-      const w = 0.22, d = 0.26;
-      // checkered pillar front and side faces
-      const segs = 8;
-      for (let k = 0; k < segs; k++) {
-        const ya = y0 + h * k / segs, yb = y0 + h * (k + 1) / segs;
-        const col = (k + (side > 0 ? 1 : 0)) % 2 === 0 ? [232, 228, 218] : [38, 40, 44];
-        const a = pAbs(s, lat - w, ya), b = pAbs(s, lat + w, ya);
-        addQuad(M.banner.id, s,
-          [[a[0], ya, a[2]], [b[0], ya, b[2]], [b[0], yb, b[2]], [a[0], yb, a[2]]],
-          [[0, 0], [0.22, 0], [0.22, 0.3], [0, 0.3]], col, back, 1.0);
-        const sa = pAbs(s - d, lat - side * w, ya);
-        const sb = pAbs(s + d, lat - side * w, ya);
-        addQuad(M.banner.id, s,
-          [[sa[0], ya, sa[2]], [sb[0], ya, sb[2]], [sb[0], yb, sb[2]], [sa[0], yb, sa[2]]],
-          [[0, 0], [0.25, 0], [0.25, 0.3], [0, 0.3]], col, nRoad(f, side), 0.9);
-      }
-      // hanging sponsor banner on the outer side
-      const bl = lat + side * (w + 0.55);
-      const bw = 0.42;
-      const b0a = pAbs(s - 0.02, bl - bw, y0 + 1.5), b0b = pAbs(s - 0.02, bl + bw, y0 + 1.5);
-      const b1a = pAbs(s - 0.02, bl - bw, y0 + 4.15), b1b = pAbs(s - 0.02, bl + bw, y0 + 4.15);
-      addQuad(M.banner.id, s,
-        [[b0a[0], b0a[1], b0a[2]], [b0b[0], b0b[1], b0b[2]], [b1b[0], b1b[1], b1b[2]], [b1a[0], b1a[1], b1a[2]]],
-        [[0, 0], [0.3, 0], [0.3, 1.4], [0, 1.4]], [182, 48, 40], back, 0.98);
-      const m0a = pAbs(s - 0.03, bl - 0.18, y0 + 2.4), m0b = pAbs(s - 0.03, bl + 0.18, y0 + 2.4);
-      const m1a = pAbs(s - 0.03, bl - 0.18, y0 + 3.3), m1b = pAbs(s - 0.03, bl + 0.18, y0 + 3.3);
-      addQuad(M.banner.id, s,
-        [[m0a[0], m0a[1], m0a[2]], [m0b[0], m0b[1], m0b[2]], [m1b[0], m1b[1], m1b[2]], [m1a[0], m1a[1], m1a[2]]],
-        [[0, 0], [0.2, 0], [0.2, 0.5], [0, 0.5]], [238, 226, 198], back, 1.0);
-    }
-    // beam
-    const bl = pAbs(s, -(l + 0.4), 0), br2 = pAbs(s, r + 0.4, 0);
-    const yB0 = y0 + h - 1.05, yB1 = y0 + h;
-    addQuad(M.wood.id, s,
-      [[bl[0], yB0, bl[2]], [br2[0], yB0, br2[2]], [br2[0], yB1, br2[2]], [bl[0], yB1, bl[2]]],
-      [[0, 0], [2.4, 0], [2.4, 0.4], [0, 0.4]], [104, 78, 54], back, 0.95);
-    // checkered banner
-    const cols = 12, rowsB = 3;
-    for (let cx = 0; cx < cols; cx++) {
-      for (let ry = 0; ry < rowsB; ry++) {
-        const x0 = -1 + 2 * (cx / cols), x1 = -1 + 2 * ((cx + 1) / cols);
-        const ya = yB0 + 0.03 + (yB1 - yB0 - 0.08) * (ry / rowsB);
-        const yb = yB0 + 0.03 + (yB1 - yB0 - 0.08) * ((ry + 1) / rowsB);
-        const lat0 = x0 < 0 ? x0 * l : x0 * r, lat1 = x1 < 0 ? x1 * l : x1 * r;
-        const pa = pAbs(s - 0.05, lat0, ya), pb = pAbs(s - 0.05, lat1, ya);
-        const dark = (cx + ry) % 2 === 0;
-        addQuad(M.banner.id, s,
-          [[pa[0], ya, pa[2]], [pb[0], ya, pb[2]], [pb[0], yb, pb[2]], [pa[0], yb, pa[2]]],
-          [[0, 0], [0.3, 0], [0.3, 0.1], [0, 0.1]], dark ? [34, 36, 40] : [232, 230, 222], back, 1.05);
-      }
-    }
-    // crowning flags
-    const nFlags = 10;
-    for (let k = 0; k < nFlags; k++) {
-      const t0 = -(l + 0.2) + (l + r + 0.4) * (k / nFlags);
-      const t1 = -(l + 0.2) + (l + r + 0.4) * ((k + 0.62) / nFlags);
-      const top = yB1 + 0.05;
-      const pa = pAbs(s, t0, top), pb = pAbs(s, t1, top), pc = pAbs(s, (t0 + t1) / 2, top + 0.55);
-      const colsF = [[214, 60, 48], [238, 206, 86], [70, 128, 186], [236, 232, 222], [86, 156, 102]];
-      addTri(M.banner.id, s, [pa, pb, pc], [[0, 0], [0.2, 0], [0.1, 0.22]], colsF[k % colsF.length], back, 1.05);
-    }
-  }
-
-  // ----------------------------------------------------- overhead laundry
-  for (let i = 0; i < LINE_STATIONS.length; i++) {
-    const s = LINE_STATIONS[i];
-    const f = frame(s);
-    const rng = makeRng(((s * 2654435761) >>> 0) ^ 0x9e37);
-    const E = f.L + 0.25, E2 = f.R + 0.25;
-    const ym = f.y + 5.35, ye = ym - 0.28;
-    const n = nBack(f);
-    const pL = pAbs(s, -E, ye), pM = pAbs(s, 0, ym), pR = pAbs(s, E2, ye);
-    for (const seg of [[pL, pM, -1], [pM, pR, 1]]) {
-      const p0 = seg[0], p1 = seg[1];
-      addQuad(M.banner.id, s,
-        [[p0[0], p0[1], p0[2]], [p1[0], p1[1], p1[2]], [p1[0], p1[1] + 0.04, p1[2]], [p0[0], p0[1] + 0.04, p0[2]]],
-        [[0, 0], [1.5, 0], [1.5, 0.04], [0, 0.04]], [42, 42, 46], n, 0.8);
-    }
-    const cols = [[232, 226, 212], [196, 72, 60], [68, 96, 132], [222, 190, 110], [90, 120, 92], [210, 160, 170]];
-    for (const side of [-1, 1]) {
-      if (rng() < 0.22) continue;
-      const bound = side < 0 ? f.L : f.R;
-      const lat = side * (0.35 + rng() * Math.max(0.3, bound - 0.9));
-      const frac = Math.abs(lat) / Math.max(0.1, bound);
-      const wy = ym - 0.28 * Math.min(1, frac);
-      const w = 0.42 + rng() * 0.18, hgt = 0.5 + rng() * 0.18;
-      const a = pAbs(s - 0.01, lat - w / 2, wy), b = pAbs(s - 0.01, lat + w / 2, wy);
-      const tint = cols[Math.floor(rng() * cols.length)];
-      addQuad(M.banner.id, s,
-        [[a[0], wy - 0.02, a[2]], [b[0], wy - 0.02, b[2]], [b[0], wy - hgt, b[2]], [a[0], wy - hgt, a[2]]],
-        [[0, 0], [0.4, 0], [0.4, 0.5], [0, 0.5]], tint, n, 0.95);
-    }
-  }
-
-  // ---------------------------------------------------------- bunting flags
-  for (let i = 0; i < BUNTING_STATIONS.length; i++) {
-    const s = BUNTING_STATIONS[i];
-    const f = frame(s);
-    const y = f.y + 4.95;
-    const n = nBack(f);
-    const L = f.L + 0.2, R = f.R + 0.2;
-    const a = pAbs(s, -L, y), b = pAbs(s, R, y);
-    addQuad(M.banner.id, s,
-      [[a[0], y, a[2]], [b[0], y, b[2]], [b[0], y + 0.05, b[2]], [a[0], y + 0.05, a[2]]],
-      [[0, 0], [3, 0], [3, 0.05], [0, 0.05]], [54, 52, 48], n, 0.9);
-    const cols = [[214, 60, 48], [238, 206, 86], [70, 128, 186], [236, 232, 222], [86, 156, 102]];
-    const count = Math.max(6, Math.round((L + R) / 1.15));
-    for (let k = 0; k < count; k++) {
-      const x0 = -L + (L + R) * (k / count);
-      const x1 = -L + (L + R) * ((k + 0.62) / count);
-      const pa = pAbs(s - 0.02, x0, y), pb = pAbs(s - 0.02, x1, y), pc = pAbs(s - 0.02, (x0 + x1) / 2, y - 0.44);
-      addTri(M.banner.id, s,
-        [[pa[0], y, pa[2]], [pb[0], y, pb[2]], [pc[0], y - 0.44, pc[2]]],
-        [[0, 0], [0.2, 0], [0.1, 0.2]], cols[(k + i) % cols.length], n, 1.0);
-    }
-  }
+  // ------------------------------------------- hanging laundry & bunting
+  for (let i = 0; i < LINE_STATIONS.length; i++) laundryLine(LINE_STATIONS[i]);
+  for (let i = 0; i < BUNTING_STATIONS.length; i++) buntingLine(BUNTING_STATIONS[i], i);
 
   // ------------------------------------------------------------- buildings
   for (const side of [-1, 1]) {
     const rng = makeRng(side > 0 ? 0x51a7 : 0x2b19);
-    let s = -8;
-    let idx = 0;
-    while (s < 494) {
+    let s = -6;
+    while (s < 497) {
       const sk = skipAt(side, s);
       if (sk) { s = sk[1] + 0.02; continue; }
       const limit = nextSkipStart(side, s);
-      if (s > 4 && rng() < 0.16) {
-        const gap = 2.4 + rng() * 1.4;
-        const s0 = s;
-        let s1 = s0 + gap;
-        let clamped = false;
-        if (s1 > limit) { s1 = limit; clamped = true; }
-        if (s1 - s0 < 1.8) { s = limit + 0.02; continue; }
-        const sm = (s0 + s1) * 0.5;
-        const f = frame(sm);
-        const lat = edgeLat(sm, side, 0.17);
-        const nrm = nRoad(f, side);
-        const lo = surface(s0) + 0.02, loB = surface(s1) + 0.02;
-        const hi = Math.min(lo, loB) + 2.55;
-        const a0 = pAbs(s0, lat, lo), a1 = pAbs(s1, lat, loB);
-        addQuad(M.blocks.id, sm, [a0, a1, [a1[0], hi, a1[2]], [a0[0], hi, a0[2]]],
-          [[s0 * 0.45, 0], [s1 * 0.45, 0], [s1 * 0.45, 1.2], [s0 * 0.45, 1.2]], [136, 130, 118], nrm, 0.8);
-        const gm0 = pAbs(s0 + 0.35, edgeLat(s0, side, 0.14), lo), gm1 = pAbs(s1 - 0.35, edgeLat(s1, side, 0.14), loB);
-        const gh = Math.min(lo, loB) + 2.1;
-        addQuad(M.wood.id, sm, [gm0, gm1, [gm1[0], gh, gm1[2]], [gm0[0], gh, gm0[2]]],
-          [[0, 0], [gap * 0.4, 0], [gap * 0.4, 0.9], [0, 0.9]], [86, 62, 44], nrm, 0.7);
-        if (rng() < 0.75) {
-          const tr = pAbs(sm, edgeLat(sm, side, 1.9), 0);
-          const kind = TREE_KINDS[Math.floor(rng() * TREE_KINDS.length)];
-          trees.push([kind, +tr[0].toFixed(3), +(surface(sm) - 0.15).toFixed(3), +tr[2].toFixed(3), +(rng() * 6.28).toFixed(3), +(0.95 + rng() * 0.45).toFixed(3), sm]);
-        }
-        s = clamped ? limit + 0.02 : s1;
-        idx++;
-        continue;
-      }
-      const width = 6.5 + rng() * 6.5;
+      const width = 4.2 + rng() * 2.8;
       const s0 = s;
-      let s1 = Math.min(496, s0 + width);
+      let s1 = Math.min(497, s0 + width);
       let clamped = false;
-      if (s1 > limit) { s1 = limit; clamped = true; }
-      if (s1 - s0 < 3) { s = limit + 0.02; continue; }
+      if (s1 > limit - 0.04) { s1 = limit - 0.04; clamped = true; }
+      if (s1 - s0 < 2.6) { s = clamped ? limit + 0.02 : 497; continue; }
       const sm = (s0 + s1) * 0.5;
+      const jitter = rng() * 0.05;
+      const bound = (side < 0 ? frame(sm).L : frame(sm).R) + apronAt(sm, side);
+      let depth = (4.4 + rng() * 2.4) * Math.max(0.38, 1 - widenExtra(sm) * 0.1);
+      depth = Math.min(depth, depthCap(side, sm, bound));
+      let okDepth = 0;
+      for (const f of [1, 0.72, 0.48, 0.3]) {
+        const d = depth * f;
+        if (d < 1.8) break;
+        if (depthFits(side, s0, s1, 0.18, d, jitter)) { okDepth = d; break; }
+      }
+      if (!okDepth) { s = clamped ? limit + 0.02 : s1; continue; }
+      depth = okDepth;
+
       const fm = frame(sm);
-      const jitter = rng() * 0.12;
-      const facEx = 2.3 * plazaEnv(sm);
-      const off = 0.18 + jitter + facEx;
-      const baseY = Math.min(surface(s0), surface(s1)) - 0.4;
-      const floors = 3 + Math.floor(rng() * 3);
-      const topY = Math.max(surface(s0), surface(s1)) + 3.4 + (floors - 1) * 2.75 + 0.55;
+      const minY = Math.min(surface(s0), surface(s1));
+      const maxY = Math.max(surface(s0), surface(s1));
+      const baseY = minY - 1.3;
+      const floors = 4 + Math.floor(rng() * 3);
+      const floorH = 2.72 + rng() * 0.16;
+      const groundTop = maxY + 3.15 + rng() * 0.35;
+      const topY = groundTop + floors * floorH + 0.72;
       const col = PALETTE[Math.floor(rng() * PALETTE.length)];
-      const wallMat = rng() < 0.2 ? M.blocks : rng() < 0.24 ? M.concrete : M.plaster;
-      const wallTint = wallMat === M.plaster ? col : wallMat === M.blocks
-        ? [150 + Math.round(rng() * 38), 144 + Math.round(rng() * 34), 128 + Math.round(rng() * 30)]
-        : [174 + Math.round(rng() * 28), 170 + Math.round(rng() * 24), 156 + Math.round(rng() * 24)];
-      const glassTint = [26 + Math.round(rng() * 18), 36 + Math.round(rng() * 18), 46 + Math.round(rng() * 20)];
+      const wallMat = rng() < 0.14 ? M.concrete : M.plaster;
+      const wallTint = wallMat === M.plaster ? col : [180 + Math.round(rng() * 24), 176 + Math.round(rng() * 20), 164 + Math.round(rng() * 18)];
+      const groundTint = STONE_GROUND[Math.floor(rng() * STONE_GROUND.length)];
       const shutterTint = SHUTTERS[Math.floor(rng() * SHUTTERS.length)];
-      const hasShutters = rng() < 0.7;
-      const depth = (5 + rng() * 3) * Math.max(0.32, 1 - widenExtra(sm) * 0.12 - plazaEnv(sm) * 0.18);
-      const segs = Math.max(1, Math.ceil((s1 - s0) / 2.2));
+      const glassTint = [26 + Math.round(rng() * 18), 36 + Math.round(rng() * 18), 46 + Math.round(rng() * 20)];
+      const roofTint = [132 + Math.round(rng() * 26), 76 + Math.round(rng() * 16), 56 + Math.round(rng() * 12)];
       const nrm = nRoad(fm, side);
-      const scale = wallMat.scale;
+      const segs = Math.max(1, Math.ceil((s1 - s0) / 2.2));
+
+      const latAt = function (ss) { return facLat(ss, side, 0.18 + jitter); };
 
       for (let g = 0; g < segs; g++) {
         const sa = s0 + (s1 - s0) * g / segs;
         const sb = s0 + (s1 - s0) * (g + 1) / segs;
-        const la = edgeLat(sa, side, off);
-        const lb = edgeLat(sb, side, off);
+        const la = latAt(sa), lb = latAt(sb);
         const p0 = pAbs(sa, la, baseY), p1 = pAbs(sb, lb, baseY);
-        const q2 = pAbs(sb, lb, topY), q3 = pAbs(sa, la, topY);
-        const u0 = (sa - s0) * scale, u1 = (sb - s0) * scale;
-        addQuad(wallMat.id, ((sa + sb) * 0.5), [p0, p1, q2, q3],
-          [[u0, 0], [u1, 0], [u1, (topY - baseY) * scale], [u0, (topY - baseY) * scale]], wallTint, nrm, 1);
+        const u0 = (sa - s0) * 0.25, u1 = (sb - s0) * 0.25;
+        // upper plaster wall
+        addQuad(wallMat.id, (sa + sb) * 0.5,
+          [pAbs(sa, la, groundTop), pAbs(sb, lb, groundTop), pAbs(sb, lb, topY), pAbs(sa, la, topY)],
+          [[u0, 0], [u1, 0], [u1, (topY - groundTop) * 0.25], [u0, (topY - groundTop) * 0.25]],
+          wallTint, nrm, 1);
+        // stone ground floor
+        addQuad(M.stone.id, (sa + sb) * 0.5,
+          [p0, p1, pAbs(sb, lb, groundTop), pAbs(sa, la, groundTop)],
+          [[u0, 0], [u1, 0], [u1, (groundTop - baseY) * 0.3], [u0, (groundTop - baseY) * 0.3]],
+          groundTint, nrm, 0.88);
+        // string course at ground floor top
+        addQuad(M.stone.id, (sa + sb) * 0.5,
+          [pAbs(sa, latAt(sa) - side * 0.03, groundTop - 0.05), pAbs(sb, latAt(sb) - side * 0.03, groundTop - 0.05),
+           pAbs(sb, latAt(sb) - side * 0.03, groundTop + 0.16), pAbs(sa, latAt(sa) - side * 0.03, groundTop + 0.16)],
+          [[u0, 0], [u1, 0], [u1, 0.08], [u0, 0.08]], groundTint.map(function (c) { return Math.round(c * 0.82); }), nrm, 0.9);
         // cornice band
-        const c0 = pAbs(sa, edgeLat(sa, side, off - 0.03), topY - 0.26);
-        const c1 = pAbs(sb, edgeLat(sb, side, off - 0.03), topY - 0.26);
-        const ct = wallTint.map(function (c) { return Math.round(c * 0.74); });
-        addQuad(wallMat.id, ((sa + sb) * 0.5),
-          [[c0[0], topY - 0.26, c0[2]], [c1[0], topY - 0.26, c1[2]], [c1[0], topY, c1[2]], [c0[0], topY, c0[2]]],
-          [[u0, 0], [u1, 0], [u1, 0.1], [u0, 0.1]], ct, nrm, 0.9);
-        // roof slope to the back
-        const br0 = pAbs(sa, edgeLat(sa, side, off + depth), topY + 0.95);
-        const br1 = pAbs(sb, edgeLat(sb, side, off + depth), topY + 0.95);
-        addQuad(M.roof.id, ((sa + sb) * 0.5),
-          [[p0[0], topY + 0.03, p0[2]], [p1[0], topY + 0.03, p1[2]], [br1[0], br1[1], br1[2]], [br0[0], br0[1], br0[2]]],
-          [[u0, 0], [u1, 0], [u1, depth * 0.28], [u0, depth * 0.28]],
-          [138 + Math.round(rng() * 24), 78 + Math.round(rng() * 16), 58 + Math.round(rng() * 12)], [0, 1, 0], 1.05);
+        addQuad(wallMat.id, (sa + sb) * 0.5,
+          [pAbs(sa, latAt(sa) - side * 0.04, topY - 0.3), pAbs(sb, latAt(sb) - side * 0.04, topY - 0.3),
+           pAbs(sb, latAt(sb) - side * 0.04, topY), pAbs(sa, latAt(sa) - side * 0.04, topY)],
+          [[u0, 0], [u1, 0], [u1, 0.1], [u0, 0.1]],
+          wallTint.map(function (c) { return Math.round(c * 0.72); }), nrm, 0.9);
+        // roof slope
+        addQuad(M.roof.id, (sa + sb) * 0.5,
+          [pAbs(sa, la - side * 0.14, topY + 0.03), pAbs(sb, lb - side * 0.14, topY + 0.03),
+           pAbs(sb, latAt(sb) + side * depth, topY + 1.05), pAbs(sa, latAt(sa) + side * depth, topY + 1.05)],
+          [[u0, 0], [u1, 0], [u1, depth * 0.28], [u0, depth * 0.28]], roofTint, [0, 1, 0], 1.03);
       }
 
       // end walls
-      for (const se of [s0 + 0.01, s1 - 0.01]) {
+      for (const se of [s0 + 0.008, s1 - 0.008]) {
         const fe = frame(se);
-        const le = edgeLat(se, side, off);
+        const le = latAt(se);
         const e0 = pAbs(se, le, baseY), e1 = pAbs(se, le + side * depth, baseY);
         const fw = [side * Math.sin(fe.h), 0, -side * Math.cos(fe.h)];
-        const ep2 = [e1[0], topY, e1[2]], ep3 = [e0[0], topY, e0[2]];
-        addQuad(wallMat.id, se, [e0, e1, ep2, ep3],
-          [[0, 0], [depth * scale, 0], [depth * scale, (topY - baseY) * scale], [0, (topY - baseY) * scale]],
-          wallTint.map(function (c) { return Math.round(c * 0.86); }), fw, 0.85);
+        addQuad(M.plaster.id, se,
+          [e0, e1, pAbs(se, le + side * depth, topY), pAbs(se, le, topY)],
+          [[0, 0], [depth * 0.24, 0], [depth * 0.24, (topY - baseY) * 0.24], [0, (topY - baseY) * 0.24]],
+          wallTint.map(function (c) { return Math.round(c * 0.86); }), fw, 0.86);
       }
 
-      // windows and doors
-      const bays = Math.max(1, Math.floor((s1 - s0) / 2.45));
+      // windows, shutters, balconies
+      const bays = Math.max(1, Math.floor((s1 - s0) / 2.25));
       const bayW = (s1 - s0) / bays;
-      const winW = Math.min(1.0, bayW * 0.42);
-      const winH = 1.35;
+      const winW = Math.min(1.05, bayW * 0.44);
+      const winH = 1.45;
+      let balconies = 0;
       for (let by = 0; by < bays; by++) {
         const bs = s0 + bayW * (by + 0.5);
         const fb = frame(bs);
-        const lb = edgeLat(bs, side, off);
+        const lb = latAt(bs);
         const wnrm = nRoad(fb, side);
-        const half = Math.max(0.01, winW * 0.5);
-        for (let fl = 0; fl < floors - 1; fl++) {
-          const yTop = topY - 0.7 - fl * 2.75;
-          const yBot = yTop - winH;
-          if (yBot < Math.max(surface(s0), surface(s1)) + 2.2) continue;
-          const lw = lb - side * 0.025;
-          const a = pAbs(bs - half, lw, yBot), b = pAbs(bs + half, lw, yBot);
+        for (let fl = 0; fl < floors; fl++) {
+          const floorBase = groundTop + fl * floorH;
+          const yBot = floorBase + 0.92;
+          let yTop = yBot + winH;
+          let wBot = yBot;
+          const hasBalcony = fl >= 1 && balconies < 2 && rng() < 0.24;
+          if (hasBalcony) {
+            wBot = floorBase + 0.18;
+            yTop = wBot + 1.95;
+            balconies++;
+            const slabL = latAt(bs) - side * 0.42;
+            const sa = pAbs(bs - winW / 2 - 0.22, slabL, wBot - 0.12), sb2 = pAbs(bs + winW / 2 + 0.22, slabL, wBot - 0.12);
+            addQuad(M.stone.id, bs,
+              [[sa[0], wBot - 0.12, sa[2]], [sb2[0], wBot - 0.12, sb2[2]], [sb2[0], wBot, sb2[2]], [sa[0], wBot, sa[2]]],
+              [[0, 0], [0.6, 0], [0.6, 0.08], [0, 0.08]], [186, 180, 166], wnrm, 0.92);
+            const ra = pAbs(bs - winW / 2 - 0.2, slabL + side * 0.02, wBot), rb = pAbs(bs + winW / 2 + 0.2, slabL + side * 0.02, wBot);
+            addQuad(M.iron.id, bs,
+              [ra, rb, pAbs(bs + winW / 2 + 0.2, slabL + side * 0.02, wBot + 0.95), pAbs(bs - winW / 2 - 0.2, slabL + side * 0.02, wBot + 0.95)],
+              [[0, 0], [0.8, 0], [0.8, 0.5], [0, 0.5]], [58, 60, 64], wnrm, 0.82);
+          }
+          const lw = lb - side * 0.03;
+          const a = pAbs(bs - winW / 2, lw, wBot), b = pAbs(bs + winW / 2, lw, wBot);
           addQuad(M.glass.id, bs,
-            [[a[0], yBot, a[2]], [b[0], yBot, b[2]], [b[0], yTop, b[2]], [a[0], yTop, a[2]]],
-            [[0, 0], [winW * 0.35, 0], [winW * 0.35, winH * 0.35], [0, winH * 0.35]], glassTint, wnrm, 0.7);
-          const sxl = lb - side * 0.055;
-          const sa = pAbs(bs - half - 0.12, sxl, yBot - 0.09), sb2 = pAbs(bs + half + 0.12, sxl, yBot - 0.09);
-          addQuad(M.plaster.id, bs,
-            [[sa[0], yBot - 0.09, sa[2]], [sb2[0], yBot - 0.09, sb2[2]], [sb2[0], yBot, sb2[2]], [sa[0], yBot, sa[2]]],
-            [[0, 0], [0.5, 0], [0.5, 0.05], [0, 0.05]], [204, 196, 178], wnrm, 0.9);
-          if (hasShutters) {
+            [[a[0], wBot, a[2]], [b[0], wBot, b[2]], [b[0], yTop, b[2]], [a[0], yTop, a[2]]],
+            [[0, 0], [winW * 0.35, 0], [winW * 0.35, (yTop - wBot) * 0.35], [0, (yTop - wBot) * 0.35]],
+            glassTint, wnrm, 0.72);
+          if (!hasBalcony) {
+            const sa = pAbs(bs - winW / 2 - 0.12, lb - side * 0.05, yBot - 0.09);
+            const sb2 = pAbs(bs + winW / 2 + 0.12, lb - side * 0.05, yBot - 0.09);
+            addQuad(M.plaster.id, bs,
+              [[sa[0], yBot - 0.09, sa[2]], [sb2[0], yBot - 0.09, sb2[2]], [sb2[0], yBot, sb2[2]], [sa[0], yBot, sa[2]]],
+              [[0, 0], [0.5, 0], [0.5, 0.05], [0, 0.05]], [206, 198, 180], wnrm, 0.92);
+          }
+          if (rng() < 0.86) {
             for (const sd of [-1, 1]) {
-              const c = bs + sd * (half + 0.16);
-              const ca = pAbs(c - 0.14, lw - side * 0.02, yBot), cb = pAbs(c + 0.14, lw - side * 0.02, yBot);
+              const c = bs + sd * (winW / 2 + 0.17);
+              const ca = pAbs(c - 0.15, lw - side * 0.02, wBot), cb = pAbs(c + 0.15, lw - side * 0.02, wBot);
               addQuad(M.wood.id, bs,
-                [[ca[0], yBot, ca[2]], [cb[0], yBot, cb[2]], [cb[0], yTop, cb[2]], [ca[0], yTop, ca[2]]],
-                [[0, 0], [0.1, 0], [0.1, 0.8], [0, 0.8]], shutterTint, wnrm, 0.8);
+                [[ca[0], wBot, ca[2]], [cb[0], wBot, cb[2]], [cb[0], yTop, cb[2]], [ca[0], yTop, ca[2]]],
+                [[0, 0], [0.1, 0], [0.1, 0.8], [0, 0.8]], shutterTint, wnrm, 0.82);
             }
           }
         }
-        if (by === Math.floor(bays * 0.5) || (bays > 2 && by === bays - 1 && rng() < 0.5)) {
-          const db = frame(bs);
-          const dl = edgeLat(bs, side, off) - side * 0.03;
-          const dy0 = surface(bs) + 0.04;
-          const dh = 2.15, dw = 0.55;
-          const da = pAbs(bs - dw, dl, dy0), dd = pAbs(bs + dw, dl, dy0);
+        // ground floor portal / shop
+        const gy = surface(bs);
+        const gLat = latAt(bs) - side * 0.04;
+        if (by === Math.floor(bays / 2) || (bays > 1 && by === bays - 1 && rng() < 0.35)) {
+          const dw = 0.58, dh = 2.42;
+          const da = pAbs(bs - dw, gLat, gy + 0.05), dd = pAbs(bs + dw, gLat, gy + 0.05);
           addQuad(M.wood.id, bs,
-            [[da[0], dy0, da[2]], [dd[0], dy0, dd[2]], [dd[0], dy0 + dh, dd[2]], [da[0], dy0 + dh, da[2]]],
-            [[0, 0], [0.45, 0], [0.45, 0.9], [0, 0.9]], [78, 56, 38], nRoad(db, side), 0.65);
+            [[da[0], gy + 0.05, da[2]], [dd[0], gy + 0.05, dd[2]], [dd[0], gy + 0.05 + dh, dd[2]], [da[0], gy + 0.05 + dh, da[2]]],
+            [[0, 0], [0.5, 0], [0.5, 1.05], [0, 1.05]], [66 + Math.round(rng() * 20), 48, 34], wnrm, 0.68);
+          const la = pAbs(bs - dw - 0.14, gLat - side * 0.02, gy + 0.05 + dh);
+          const lbh = pAbs(bs + dw + 0.14, gLat - side * 0.02, gy + 0.05 + dh);
+          addQuad(M.stone.id, bs,
+            [[la[0], gy + dh, la[2]], [lbh[0], gy + dh, lbh[2]], [lbh[0], gy + dh + 0.22, lbh[2]], [la[0], gy + dh + 0.22, la[2]]],
+            [[0, 0], [0.6, 0], [0.6, 0.1], [0, 0.1]], [162, 156, 144], wnrm, 0.9);
+        } else {
+          const sw = 0.72, sh = 1.25;
+          const sa = pAbs(bs - sw, gLat, gy + 0.82), sb2 = pAbs(bs + sw, gLat, gy + 0.82);
+          addQuad(M.glass.id, bs,
+            [[sa[0], gy + 0.82, sa[2]], [sb2[0], gy + 0.82, sb2[2]], [sb2[0], gy + 0.82 + sh, sb2[2]], [sa[0], gy + 0.82 + sh, sa[2]]],
+            [[0, 0], [0.6, 0], [0.6, 0.5], [0, 0.5]], [30, 40, 50], wnrm, 0.7);
+          if (rng() < 0.5) {
+            const awA = pAbs(bs - sw - 0.05, gLat - side * 0.03, gy + 2.28);
+            const awB = pAbs(bs + sw + 0.05, gLat - side * 0.03, gy + 2.28);
+            const awC = pAbs(bs + sw + 0.05, gLat - side * 0.8, gy + 1.98);
+            const awD = pAbs(bs - sw - 0.05, gLat - side * 0.8, gy + 1.98);
+            const cA = rng() < 0.5 ? [188, 58, 48] : [58, 92, 126];
+            addQuad(M.banner.id, bs, [awA, awB, awC, awD], [[0, 0], [0.8, 0], [0.8, 0.45], [0, 0.45]], cA, [0, 1, 0], 0.98);
+          }
         }
       }
 
+      // drainpipe
+      {
+        const sp = s0 + 0.14, fp = frame(sp);
+        const lp = latAt(sp) - side * 0.03;
+        addQuad(M.iron.id, sp,
+          [pAbs(sp, lp - 0.05, groundTop - 0.05), pAbs(sp, lp + 0.05, groundTop - 0.05),
+           pAbs(sp, lp + 0.05, topY - 0.2), pAbs(sp, lp - 0.05, topY - 0.2)],
+          [[0, 0], [0.1, 0], [0.1, 3.2], [0, 3.2]], [56, 58, 62], nrm, 0.8);
+      }
+      // hanging shop sign
+      if (rng() < 0.32) {
+        const ss = s0 + bayW * Math.floor(bays / 2) + 0.2;
+        const fsg = frame(ss);
+        const lsign = latAt(ss) - side * 0.5;
+        const yS = surface(ss) + 3.0;
+        const p0 = pAbs(ss - 0.32, lsign, yS + 0.55), p1 = pAbs(ss + 0.32, lsign, yS + 0.55);
+        const p2 = pAbs(ss + 0.32, lsign, yS), p3 = pAbs(ss - 0.32, lsign, yS);
+        const cS = [[186, 52, 42], [58, 88, 126], [70, 112, 84], [224, 182, 68]][Math.floor(rng() * 4)];
+        addQuad(M.banner.id, ss, [p0, p1, p2, p3], [[0, 0], [0.4, 0], [0.4, 0.35], [0, 0.35]], cS, nBack(fsg), 0.95);
+      }
+
       // far skyline building behind the first row
-      if (idx % 2 === 0 && widenExtra(sm) < 1.2) {
-        const sa = s0 - 1, sb = Math.min(496, s1 + 1), sbm = (sa + sb) * 0.5;
-        const ff = frame(sbm);
-        const blast = edgeLat(sbm, side, off + depth + 2.5 + rng() * 4);
-        const bLow = Math.min(surface(sa), surface(sb)) - 6;
-        const bTop = Math.max(surface(sa), surface(sb)) + 11 + rng() * 9;
-        const bcol = FAR_PALETTE[Math.floor(rng() * FAR_PALETTE.length)];
-        const p0 = pAbs(sa, edgeLat(sa, side, off + depth + 2.5), bLow);
-        const p1 = pAbs(sb, edgeLat(sb, side, off + depth + 2.5), bLow);
-        addQuad(M.plaster.id, sbm,
-          [[p0[0], bLow, p0[2]], [p1[0], bLow, p1[2]], [p1[0], bTop, p1[2]], [p0[0], bTop, p0[2]]],
-          [[0, 0], [(sb - sa) * 0.22, 0], [(sb - sa) * 0.22, (bTop - bLow) * 0.22], [0, (bTop - bLow) * 0.22]],
-          bcol, nRoad(ff, side), 1.02);
-        if (rng() < 0.5) {
-          const tr = pAbs(sbm, blast + side * (2 + rng() * 2), surface(sbm) - 1.5);
-          const kind = TREE_KINDS[Math.floor(rng() * TREE_KINDS.length)];
-          trees.push([kind, +tr[0].toFixed(3), +(surface(sbm) - 1.5).toFixed(3), +tr[2].toFixed(3), +(rng() * 6.28).toFixed(3), +(1.5 + rng() * 0.9).toFixed(3), sbm]);
+      if (idxEven(s0) && widenExtra(sm) < 0.2 && apronAt(sm, side) < 0.05) {
+        const farOff = 0.18 + jitter + depth + 2.3 + rng() * 2.6;
+        let farOk = true;
+        for (const ss of [s0 + 0.4, sm, s1 - 0.4]) {
+          const p = pAbs(ss, facLat(ss, side, farOff), 0);
+          if (!fitsRoute(p[0], p[2], ss, 14, 1.4)) { farOk = false; break; }
+        }
+        if (farOk) {
+          const bLow = minY - 6;
+          const bTop = maxY + 11 + rng() * 9;
+          const bcol = FAR_PALETTE[Math.floor(rng() * FAR_PALETTE.length)];
+          const p0 = pAbs(s0 - 0.5, facLat(s0, side, farOff), bLow);
+          const p1 = pAbs(s1 + 0.5, facLat(s1, side, farOff), bLow);
+          addQuad(M.plaster.id, sm,
+            [[p0[0], bLow, p0[2]], [p1[0], bLow, p1[2]], [p1[0], bTop, p1[2]], [p0[0], bTop, p0[2]]],
+            [[0, 0], [(s1 - s0) * 0.22, 0], [(s1 - s0) * 0.22, (bTop - bLow) * 0.22], [0, (bTop - bLow) * 0.22]],
+            bcol, nRoad(fm, side), 1.02);
+          const p2 = pAbs(s1 + 0.5, facLat(s1, side, farOff - 0.06), 0);
+          const bandY = maxY + 12 + rng() * 4;
+          const ba = pAbs(s0 - 0.4, facLat(s0, side, farOff - 0.06), bandY), bb = pAbs(s1 + 0.4, facLat(s1, side, farOff - 0.06), bandY);
+          addQuad(M.banner.id, sm,
+            [[ba[0], bandY, ba[2]], [bb[0], bandY, bb[2]], [bb[0], bandY + 4.2, bb[2]], [ba[0], bandY + 4.2, ba[2]]],
+            [[0, 0], [1.2, 0], [1.2, 0.5], [0, 0.5]], bcol.map(function (c) { return Math.round(c * 0.62); }), nRoad(fm, side), 0.9);
         }
       }
 
       s = clamped ? limit + 0.02 : s1;
-      idx++;
     }
+  }
+
+  function idxEven(s) {
+    return Math.floor((s + 8) / 8) % 2 === 0;
   }
 
   // -------------------------------------------------------------- foliage
@@ -968,7 +1731,7 @@ export function buildGeometry(route, walls, surface) {
     const kind = tree[0], tx = tree[1], ty = tree[2], tz = tree[3], yaw = tree[4], sc = tree[5], ts = tree[6];
     const cell = TREE_CELLS[Math.max(0, Math.min(TREE_CELLS.length - 1, kind))];
     const u0 = (cell % 4) * 0.25, v0 = Math.floor(cell / 4) * 0.5;
-    const h = 5.8 * sc, w = h * 0.95;
+    const h = 5.4 * sc, w = h * 0.95;
     const baseY = ty - 0.08 * h;
     for (let k = 0; k < 2; k++) {
       const a = yaw + k * Math.PI * 0.5;
