@@ -2375,10 +2375,17 @@ export function buildGeometry(route, walls, surface, archWalls) {
   }
 
   const sky = [66, 72, 84], ground = [40, 38, 36];
+  let nanCount = 0, degenCount = 0;
   for (let q = 0; q < F; q++) {
     const face = faces[q];
     let pts = face.pts, uvs = face.uvs;
-    let n = normv(crossv(subv(pts[1], pts[0]), subv(pts[2], pts[0])));
+    let cr = crossv(subv(pts[1], pts[0]), subv(pts[2], pts[0]));
+    const mag = Math.hypot(cr[0], cr[1], cr[2]);
+    if (!(mag > 1e-6)) degenCount++;
+    let n = normv(cr);
+    for (let v = 0; v < pts.length; v++) {
+      if (!isFinite(pts[v][0] + pts[v][1] + pts[v][2])) { nanCount++; break; }
+    }
     if (face.nrm) {
       const t = face.nrm;
       if (dotv(n, t) < 0) {
@@ -2423,11 +2430,64 @@ export function buildGeometry(route, walls, surface, archWalls) {
   }
 
   const lightfield = buildLightfield(rows);
+  const lfu = new Uint8Array(lightfield);
+  let lfMin = 255, lfMax = 0;
+  const lfSum = [0, 0, 0];
+  for (let i = 0; i < lfu.length; i += 4) {
+    lfSum[0] += lfu[i]; lfSum[1] += lfu[i + 1]; lfSum[2] += lfu[i + 2];
+    lfMin = Math.min(lfMin, lfu[i], lfu[i + 1], lfu[i + 2]);
+    lfMax = Math.max(lfMax, lfu[i], lfu[i + 1], lfu[i + 2]);
+  }
+  const lfCnt = lfu.length / 4;
+  let maxCurv = 0;
+  for (let i = 1; i < n; i++) {
+    let dh = rows[i].h - rows[i - 1].h;
+    if (dh > Math.PI) dh -= 2 * Math.PI;
+    if (dh < -Math.PI) dh += 2 * Math.PI;
+    maxCurv = Math.max(maxCurv, Math.abs(dh) / STEP);
+  }
+  const straight = function (a, b) {
+    const h0 = rows[Math.max(0, Math.min(n - 1, Math.round(a * 4)))].h;
+    let mx = -9, mn = 9;
+    for (let s = a; s <= b; s += 0.5) {
+      const r = rows[Math.max(0, Math.min(n - 1, Math.round(s * 4)))];
+      mx = Math.max(mx, r.h - h0);
+      mn = Math.min(mn, r.h - h0);
+    }
+    return +(mx - mn).toFixed(4);
+  };
+  const wallAt = function (s) {
+    const i = Math.max(0, Math.min(n - 1, Math.round(s * 4)));
+    return { arch: [+rows[i].L.toFixed(2), +rows[i].R.toFixed(2)], phys: [+rows[i].pL.toFixed(2), +rows[i].pR.toFixed(2)] };
+  };
+  const report = {
+    faceCount: F,
+    bytes: buffer.byteLength,
+    nan: nanCount,
+    degenerate: degenCount,
+    maxCurvature: +maxCurv.toFixed(4),
+    straights: {
+      jump1: straight(126, 152), kicker: straight(180, 198), jump2: straight(267, 296),
+      finish: straight(397, 425), finishLine: straight(433, 470)
+    },
+    walls: {
+      lip1: wallAt(J1.lip), landing1: wallAt(J1.landing),
+      lip3: wallAt(J3.lip), landing3: wallAt(J3.landing),
+      lip2: wallAt(J2.lip), landing2: wallAt(J2.landing),
+      finishA: wallAt(FJ.start), finishB: wallAt(FJ.openB), finishC: wallAt(FJ.end)
+    },
+    lightfield: {
+      bytes: lightfield.byteLength, stations: lightfield.byteLength / 144,
+      mean: lfSum.map(function (v) { return Math.round(v / lfCnt); }),
+      min: lfMin, max: lfMax
+    }
+  };
   return {
     streets: buffer,
     trees: [],
     paint: [],
     lightfield: lightfield,
-    faceCount: F
+    faceCount: F,
+    report: report
   };
 }

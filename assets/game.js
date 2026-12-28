@@ -7994,6 +7994,7 @@ void main(){
   globalThis.NFG.genArch=c.arch;
   globalThis.NFG.genApron=apronAt;
   globalThis.NFG.genFixCrowd=genFixCrowd;
+  globalThis.NFG.genReport=g.report||null;
   globalThis.NFG.genNoSpec=globalThis.NFG.genNoSpec||[[129,150],[270,294],[399,423],[181,194.5]];
   return{route:c.route,walls:c.walls,geo:g};
 }

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Castelletto review — No Flat Ground</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px 14px 40px; background: #0f1217; color: #e7e3d8; font: 14px/1.45 -apple-system, system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; letter-spacing: .02em; }
+  p.lead { margin: 0 0 14px; color: #a8a496; }
+  a { color: #e6c35c; }
+  section { margin: 0 0 18px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #9e9a8c; margin: 0 0 6px; }
+  canvas, img { display: block; width: 100%; max-width: 900px; height: auto; border-radius: 8px; background: #141922; border: 1px solid #262d38; }
+  #meta { color: #b9b4a4; font-size: 12px; margin: 0 0 10px; }
+  #audit { width: 100%; max-width: 900px; border-collapse: collapse; font-size: 12px; }
+  #audit td, #audit th { padding: 5px 8px; border-bottom: 1px solid #232a34; text-align: left; vertical-align: top; }
+  #audit th { color: #9e9a8c; font-weight: 600; }
+  .ok { color: #7ed08a; }
+  .bad { color: #f07c72; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #aeb0a6; margin: 6px 0 0; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body>
+<h1>Castelletto course review</h1>
+<p class="lead">Generated from <code>assets/genmap.js</code> in this browser — layout, elevation, lightfield and audit. <a href="./index.html?map=castelletto">Open the game</a></p>
+<p id="meta">Building…</p>
+<section>
+  <h2>Top-down plan</h2>
+  <canvas id="plan" width="1000" height="1000"></canvas>
+  <div class="legend">
+    <span><i style="background:#e8c14a"></i>route</span>
+    <span><i style="background:#5fa8ff"></i>architecture corridor</span>
+    <span><i style="background:#ff6b5e"></i>physical corridor</span>
+    <span><i style="background:#c2ae8e"></i>buildings</span>
+    <span><i style="background:#3c4250"></i>road</span>
+  </div>
+</section>
+<section>
+  <h2>Elevation profile</h2>
+  <canvas id="profile" width="1000" height="200"></canvas>
+</section>
+<section>
+  <h2>Indirect lightfield per station (raw mean)</h2>
+  <canvas id="field" width="1000" height="64"></canvas>
+</section>
+<section>
+  <h2>Audit</h2>
+  <table id="audit"></table>
+</section>
+<script type="module">
+import { buildCourse, buildGeometry } from './assets/genmap.js';
+
+const meta = document.getElementById('meta');
+try {
+  const [route, corridor] = await Promise.all([
+    fetch('./assets/route.json').then(function (r) { return r.json(); }),
+    fetch('./assets/corridor.json').then(function (r) { return r.json(); })
+  ]);
+  const surface = function (s) {
+    const f = Math.max(0, Math.min(route.length - 1, s * 4));
+    const i = Math.min(route.length - 2, Math.floor(f));
+    const t = f - i;
+    return route[i][2] + (route[i + 1][2] - route[i][2]) * t
+      + (route[i][5] || 0) + ((route[i + 1][5] || 0) - (route[i][5] || 0)) * t;
+  };
+  const t0 = performance.now();
+  const c = buildCourse(route, corridor);
+  const g = buildGeometry(c.route, c.walls, surface, c.arch);
+  const ms = Math.round(performance.now() - t0);
+  const rep = g.report || {};
+  const F = g.faceCount;
+  const dv = new DataView(g.streets);
+
+  // ---------------------------------------------------------------- plan
+  const plan = document.getElementById('plan');
+  const pc = plan.getContext('2d');
+  let minx = 1e9, maxx = -1e9, minz = 1e9, maxz = -1e9;
+  const quads = [];
+  for (let q = 0; q < F; q++) {
+    const o = q * 88;
+    const pts = [];
+    for (let v = 0; v < 4; v++) {
+      const x = dv.getFloat32(o + v * 12, true);
+      const z = -dv.getFloat32(o + v * 12 + 4, true);
+      const y = dv.getFloat32(o + v * 12 + 8, true);
+      pts.push([x, z, y]);
+      if (x < minx) minx = x; if (x > maxx) maxx = x;
+      if (z < minz) minz = z; if (z > maxz) maxz = z;
+    }
+    quads.push({ pts: pts, m: dv.getUint8(o + 83), n: dv.getUint16(o + 86, true) });
+  }
+  const pad = 12;
+  const scale = Math.min((plan.width - pad * 2) / Math.max(1, maxx - minx), (plan.height - pad * 2) / Math.max(1, maxz - minz));
+  const ox = (plan.width - (maxx - minx) * scale) / 2;
+  const oz = (plan.height - (maxz - minz) * scale) / 2;
+  const px = function (x) { return ox + (x - minx) * scale; };
+  const pz = function (z) { return oz + (z - minz) * scale; };
+  const cols = {
+    14: '#3c4250', 16: '#6e6a62', 1: '#9b968a', 2: '#c2ae8e', 4: '#8a8578',
+    5: '#8a6748', 6: '#9d998e', 12: '#4d7a4a', 13: '#4f6d86', 15: '#a45c40'
+  };
+  pc.fillStyle = '#10151d';
+  pc.fillRect(0, 0, plan.width, plan.height);
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < quads.length; i++) {
+      const f = quads[i];
+      if (pass === 0 && [14, 16].indexOf(f.m) < 0) continue;
+      if (pass === 1 && [14, 16].indexOf(f.m) >= 0) continue;
+      pc.globalAlpha = pass === 0 ? 0.85 : (f.m === 12 ? 0.9 : 0.62);
+      pc.fillStyle = cols[f.m] || '#777';
+      pc.beginPath();
+      const n = f.n === 3 ? 3 : 4;
+      pc.moveTo(px(f.pts[0][0]), pz(f.pts[0][1]));
+      for (let v = 1; v < n; v++) pc.lineTo(px(f.pts[v][0]), pz(f.pts[v][1]));
+      pc.closePath();
+      pc.fill();
+    }
+  }
+  pc.globalAlpha = 1;
+  // corridor edges
+  function drawCorridor(getEdge, color, dash) {
+    pc.strokeStyle = color;
+    pc.lineWidth = 1.4;
+    pc.setLineDash(dash || []);
+    for (const side of [-1, 1]) {
+      pc.beginPath();
+      for (let i = 0; i < c.route.length; i += 4) {
+        const s = i * 0.25;
+        const r = c.route[i];
+        const e = getEdge(i);
+        const lat = side < 0 ? -e[0] : e[1];
+        const x = r[0] + Math.cos(r[3]) * lat;
+        const z = -r[1] - Math.sin(r[3]) * lat;
+        if (i === 0) pc.moveTo(px(x), pz(z)); else pc.lineTo(px(x), pz(z));
+      }
+      pc.stroke();
+    }
+    pc.setLineDash([]);
+  }
+  drawCorridor(function (i) { return c.arch[i]; }, '#5fa8ff', [6, 5]);
+  drawCorridor(function (i) { return c.walls[i]; }, '#ff6b5e');
+  // route
+  pc.strokeStyle = '#e8c14a';
+  pc.lineWidth = 2.6;
+  pc.beginPath();
+  for (let i = 0; i < c.route.length; i += 4) {
+    const r = c.route[i];
+    const x = px(r[0]), z = pz(-r[1]);
+    if (i === 0) pc.moveTo(x, z); else pc.lineTo(x, z);
+  }
+  pc.stroke();
+  // station labels
+  pc.font = 'bold 13px system-ui, sans-serif';
+  const marks = [[0, 'start'], [92, 'split 1'], [134.76, 'J1'], [185.5, 'K3'], [204, 'split 2'], [277.68, 'J2'], [314, 'split 3'], [404, 'FJ'], [434, 'finish']];
+  for (const mk of marks) {
+    const i = Math.max(0, Math.min(c.route.length - 1, Math.round(mk[0] * 4)));
+    const r = c.route[i];
+    const x = px(r[0]), z = pz(-r[1]);
+    pc.fillStyle = '#f4efe2';
+    pc.beginPath();
+    pc.arc(x, z, 4.5, 0, Math.PI * 2);
+    pc.fill();
+    pc.fillStyle = '#0f1217';
+    pc.fillText(mk[1], x + 8, z - 6);
+  }
+
+  // ---------------------------------------------------------------- profile
+  const prof = document.getElementById('profile');
+  const qc = prof.getContext('2d');
+  qc.fillStyle = '#10151d';
+  qc.fillRect(0, 0, prof.width, prof.height);
+  let miny = 1e9, maxy = -1e9;
+  for (let i = 0; i < route.length; i++) { miny = Math.min(miny, route[i][2]); maxy = Math.max(maxy, route[i][2]); }
+  const py0 = function (y) { return 16 + (y - miny) / Math.max(1, maxy - miny) * (prof.height - 34); };
+  const sx0 = function (s) { return 16 + s / 500 * (prof.width - 32); };
+  const bands = [[30, 58, '#3f4a5c'], [129, 150, '#5c4632'], [181, 194.5, '#5c4632'], [253, 270, '#3f4a5c'], [270, 294, '#5c4632'], [294, 350, '#3f4a5c'], [399, 423, '#5c4632']];
+  for (const b of bands) {
+    qc.fillStyle = b[2];
+    qc.globalAlpha = 0.45;
+    qc.fillRect(sx0(b[0]), 8, sx0(b[1]) - sx0(b[0]), prof.height - 16);
+  }
+  qc.globalAlpha = 1;
+  qc.strokeStyle = '#8fd0ff';
+  qc.lineWidth = 2.2;
+  qc.beginPath();
+  for (let s = 0; s <= 500; s += 1) {
+    const i = Math.min(route.length - 1, Math.round(s * 4));
+    const x = sx0(s), y = py0(route[i][2]);
+    if (s === 0) qc.moveTo(x, y); else qc.lineTo(x, y);
+  }
+  qc.stroke();
+  for (const sp of [92, 204, 314, 434]) {
+    qc.strokeStyle = '#e8c14a';
+    qc.setLineDash([4, 4]);
+    qc.beginPath();
+    qc.moveTo(sx0(sp), 8);
+    qc.lineTo(sx0(sp), prof.height - 8);
+    qc.stroke();
+    qc.setLineDash([]);
+    qc.fillStyle = '#e8c14a';
+    qc.font = '11px system-ui, sans-serif';
+    qc.fillText(sp === 434 ? 'finish' : 'split', sx0(sp) + 3, 18);
+  }
+
+  // ---------------------------------------------------------------- field
+  const fcv = document.getElementById('field');
+  const fc = fcv.getContext('2d');
+  fc.fillStyle = '#10151d';
+  fc.fillRect(0, 0, fcv.width, fcv.height);
+  const lf = new Uint8Array(g.lightfield);
+  const nst = lf.length / 144;
+  let lfMin = 255, lfMax = 0;
+  const means = [];
+  for (let st = 0; st < nst; st++) {
+    let sum = 0;
+    for (let i = st * 144; i < (st + 1) * 144; i += 4) sum += (lf[i] + lf[i + 1] + lf[i + 2]) / 3;
+    const m = sum / 36;
+    means.push(m);
+    lfMin = Math.min(lfMin, m);
+    lfMax = Math.max(lfMax, m);
+  }
+  const cw = fcv.width / nst;
+  for (let st = 0; st < nst; st++) {
+    const t = (means[st] - lfMin) / Math.max(1, lfMax - lfMin);
+    fc.fillStyle = 'rgb(' + Math.round(28 + 190 * t) + ',' + Math.round(40 + 160 * t * 0.9) + ',' + Math.round(62 + 140 * (1 - t) * 0.6) + ')';
+    fc.fillRect(st * cw, 0, Math.ceil(cw), fcv.height);
+  }
+  fc.fillStyle = '#f4efe2';
+  fc.font = '11px system-ui, sans-serif';
+  fc.fillText('dark = enclosed caruggio / tunnel   bright = open terrace, piazza and finish', 8, 14);
+
+  // ---------------------------------------------------------------- audit
+  const checks = [];
+  const add = function (name, value, ok, expect) { checks.push([name, value, ok, expect]); };
+  add('faces', F, F > 0 && F <= 45000, '<= 45000');
+  add('buffer bytes', g.streets.byteLength, g.streets.byteLength <= 4500000, '<= 4.5 MB');
+  add('NaN faces', rep.nan, rep.nan === 0, '0');
+  add('max curvature', rep.maxCurvature, rep.maxCurvature <= 0.12, '<= 0.12');
+  const st = rep.straights || {};
+  for (const k of Object.keys(st)) add('straight ' + k, st[k], st[k] === 0, '0');
+  const lfr = rep.lightfield || {};
+  add('lightfield bytes', lfr.bytes, lfr.bytes === 72144, '72144');
+  add('lightfield mean', JSON.stringify(lfr.mean), lfr.mean && lfr.mean[0] >= 30 && lfr.mean[0] <= 95, 'RGB 30..95');
+  add('lightfield min/max', lfr.min + ' / ' + lfr.max, lfr.min >= 8 && lfr.max <= 200, '8..200');
+  const w = rep.walls || {};
+  const near = function (a, b) { return a && b && Math.abs(a - b) <= 0.06; };
+  const wallOK = function (k, l, r) { return w[k] && near(w[k].phys[0], l) && near(w[k].phys[1], r); };
+  add('lip jump 1', w.lip1 && JSON.stringify(w.lip1.phys), wallOK('lip1', 0.94, 0.94), '0.94 / 0.94');
+  add('landing jump 1', w.landing1 && JSON.stringify(w.landing1.phys), wallOK('landing1', 1.74, 1.74), '1.74 / 1.74');
+  add('lip kicker', w.lip3 && JSON.stringify(w.lip3.phys), wallOK('lip3', 1.10, 1.10), '1.10 / 1.10');
+  add('landing kicker', w.landing3 && JSON.stringify(w.landing3.phys), wallOK('landing3', 1.37, 1.37), '1.37 / 1.37');
+  add('lip jump 2', w.lip2 && JSON.stringify(w.lip2.phys), wallOK('lip2', 1.47, 1.47), '1.47 / 1.47');
+  add('landing jump 2', w.landing2 && JSON.stringify(w.landing2.phys), wallOK('landing2', 1.57, 1.57), '1.57 / 1.57');
+  add('finish feature start', w.finishA && JSON.stringify(w.finishA.phys), wallOK('finishA', 1.4, 1.4), '1.4 / 1.4');
+  add('finish feature end', w.finishC && JSON.stringify(w.finishC.phys), wallOK('finishC', 2.8, 1.64), '2.8 / 1.64');
+  add('generation time', ms + ' ms', ms < 500, '< 500 ms');
+  let bad = 0;
+  const table = document.getElementById('audit');
+  let html = '<tr><th>Check</th><th>Value</th><th>Expected</th></tr>';
+  for (const ch of checks) {
+    if (!ch[2]) bad++;
+    html += '<tr><td>' + ch[0] + '</td><td class="' + (ch[2] ? 'ok' : 'bad') + '">' + String(ch[1]) + '</td><td>' + ch[3] + '</td></tr>';
+  }
+  table.innerHTML = html;
+  meta.innerHTML = 'Faces: <b>' + F + '</b> · buffer <b>' + (g.streets.byteLength / 1024).toFixed(0) + ' KB</b> · generated in <b>' + ms + ' ms</b> · checks: <b class="' + (bad ? 'bad' : 'ok') + '">' + (bad ? bad + ' failed' : 'all passed') + '</b>';
+  window.__report = rep;
+} catch (err) {
+  meta.textContent = 'Failed: ' + (err && err.stack || err);
+  meta.className = 'bad';
+}
+</script>
+</body>
+</html>
