@@ -223,7 +223,7 @@ export function genFixCrowd(list, route) {
 }
 
 // Extra pedestrian ground built outside the corridor (never ridable).
-function apronAt(s, side) {
+export function apronAt(s, side) {
   if (side > 0) {
     if (s <= 30) return 3.4 * smoothstep(-4, 0, s) * (1 - smoothstep(24, 28, s));
     if (s >= 182 && s <= 258) return 4.6 * env(s, 184, 190, 246, 252);
