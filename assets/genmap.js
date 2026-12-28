@@ -91,7 +91,8 @@ const PALETTE = [
 const FAR_PALETTE = [[176, 164, 146], [168, 156, 140], [188, 176, 158], [154, 146, 132]];
 const SHUTTERS = [[74, 92, 74], [92, 70, 48], [84, 92, 100], [110, 62, 48], [62, 74, 60]];
 const BARRIER_ZONES = [[128, 152], [269, 296], [397, 462]];
-const TREE_KINDS = [0, 1, 2, 4];
+const TREE_KINDS = [0, 1, 2];
+const TREE_CELLS = [0, 1, 4];
 
 function inZone(s, zones) {
   for (const z of zones) if (s >= z[0] && s <= z[1]) return true;
@@ -270,7 +271,7 @@ export function buildGeometry(route, walls, surface) {
         if (rng() < 0.75) {
           const tr = point(sm, side * ((side < 0 ? f.L : f.R) + 1.9), 0);
           const kind = TREE_KINDS[Math.floor(rng() * TREE_KINDS.length)];
-          trees.push([kind, +tr[0].toFixed(3), +(tr[1] - 0.15).toFixed(3), +tr[2].toFixed(3), +(rng() * 6.28).toFixed(3), +(0.95 + rng() * 0.45).toFixed(3)]);
+          trees.push([kind, +tr[0].toFixed(3), +(tr[1] - 0.15).toFixed(3), +tr[2].toFixed(3), +(rng() * 6.28).toFixed(3), +(0.95 + rng() * 0.45).toFixed(3), sm]);
         }
         s = s1;
         idx++;
@@ -406,7 +407,7 @@ export function buildGeometry(route, walls, surface) {
         if (rng() < 0.5) {
           const tr = point(sbm, blast + side * (2 + rng() * 2), 0);
           const kind = TREE_KINDS[Math.floor(rng() * TREE_KINDS.length)];
-          trees.push([kind, +tr[0].toFixed(3), +(surface(sbm) - 1.5).toFixed(3), +tr[2].toFixed(3), +(rng() * 6.28).toFixed(3), +(1.5 + rng() * 0.9).toFixed(3)]);
+          trees.push([kind, +tr[0].toFixed(3), +(surface(sbm) - 1.5).toFixed(3), +tr[2].toFixed(3), +(rng() * 6.28).toFixed(3), +(1.5 + rng() * 0.9).toFixed(3), sbm]);
         }
       }
 
@@ -458,6 +459,26 @@ export function buildGeometry(route, walls, surface) {
         addQuad(M.banner.id, s, [[pa[0], ya, pa[2]], [pb[0], ya, pb[2]], [pb[0], yb, pb[2]], [pa[0], yb, pa[2]]],
           [[0, 0], [0.3, 0], [0.3, 0.1], [0, 0.1]], dark ? [34, 36, 40] : [232, 230, 222], back, 1.05);
       }
+    }
+  }
+
+  // -------------------------------------------------------------- foliage
+  for (const tree of trees) {
+    const kind = tree[0], tx = tree[1], ty = tree[2], tz = tree[3], yaw = tree[4], sc = tree[5], ts = tree[6];
+    const cell = TREE_CELLS[Math.max(0, Math.min(TREE_CELLS.length - 1, kind))];
+    const u0 = (cell % 4) * 0.25, v0 = Math.floor(cell / 4) * 0.5;
+    const h = 5.8 * sc, w = h * 0.95;
+    const baseY = ty - 0.08 * h;
+    for (let k = 0; k < 2; k++) {
+      const a = yaw + k * Math.PI * 0.5;
+      const dx = Math.cos(a), dz = Math.sin(a);
+      const px = dz, pz = -dx;
+      const x0 = tx - dx * w * 0.5, z0 = tz - dz * w * 0.5;
+      const x1 = tx + dx * w * 0.5, z1 = tz + dz * w * 0.5;
+      addQuad(12, ts,
+        [[x0, baseY, z0], [x1, baseY, z1], [x1, baseY + h, z1], [x0, baseY + h, z0]],
+        [[u0, v0 + 0.5], [u0 + 0.25, v0 + 0.5], [u0 + 0.25, v0], [u0, v0]],
+        [236, 244, 224], [px, 0, pz], 0.8);
     }
   }
 
@@ -529,7 +550,7 @@ export function buildGeometry(route, walls, surface) {
   const lightfield = new Uint8Array(463 * 144).fill(128).buffer;
   return {
     streets: buffer,
-    trees: trees,
+    trees: [],
     paint: [],
     lightfield: lightfield,
     faceCount: F

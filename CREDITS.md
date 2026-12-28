@@ -4,4 +4,4 @@
 
 The in-game **Credits & Licenses** dialog retains the full notices for Three.js (MIT), fflate (MIT), Vite (MIT), CC0 spectator assets (MakeHuman, Mint), Island Tree 02 (Poly Haven), Freesound recordings (FoolBoyMedia, HowardV, dawidwmika) and music created with Suno.
 
-This edition adds the Lite/Lean profile, billboard crowd, original-quality pano and cockpit WebPs, generated street reflection probes, service-worker shell, local-only leaderboard and the Level 0/1/2 rendering passes.
+This edition adds the Lite/Lean profile, billboard crowd, original-quality pano and cockpit WebPs, generated street reflection probes, a generated second course (Castelletto) built from the original textures and materials, service-worker shell, local-only leaderboard and the Level 0/1/2 rendering passes.
