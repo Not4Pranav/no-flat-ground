@@ -53,6 +53,16 @@
   if (safe) profile = 'lite';
   var lite = profile === 'lite';
   var lean = lite && q.get('detail') !== '1';
+  var MAPS = {
+    genova: { label: 'Centro', place: 'Genova, Italy', drop: '72 m drop', splits: ['Garage Row', 'Garden Lane', 'Bank Exit'] },
+    castelletto: { label: 'Castelletto', place: 'Genova, Italy', drop: '72 m drop', splits: ['Mura Nuove', 'Carbonara', 'Corso Magenta'] }
+  };
+  var mapId = q.get('map');
+  if (!mapId) {
+    try { mapId = localStorage.getItem('nfg.map'); } catch (e) {}
+  }
+  if (!mapId || !MAPS[mapId]) mapId = 'genova';
+  var mapInfo = MAPS[mapId];
 
   // Remember which Lite parameters were supplied by the player, never treating
   // the ones this script adds as permanent.
@@ -88,7 +98,7 @@
   }
   writeUrl(profile);
 
-  window.NFG = { profile: profile, lite: lite, safe: safe, lean: lean, coarse: coarse, tilt: false, tiltSteer: 0, touchSteer: false };
+  window.NFG = { profile: profile, lite: lite, safe: safe, lean: lean, coarse: coarse, tilt: false, tiltSteer: 0, touchSteer: false, mapId: mapId, gen: mapId === 'castelletto', mapLabel: mapInfo.label, mapSplits: mapInfo.splits };
 
   try {
     if (localStorage.getItem('nfg.gfxDefaults') !== '19') {
@@ -364,6 +374,46 @@
     }
   } catch (e) {}
 
+  function switchMap(id) {
+    if (id === mapId || !MAPS[id]) return;
+    try { localStorage.setItem('nfg.map', id); } catch (e) {}
+    try {
+      var next = new URL(location.href);
+      if (id === 'genova') next.searchParams.delete('map');
+      else next.searchParams.set('map', id);
+      next.searchParams.delete('fresh');
+      location.href = next.href;
+    } catch (e) {
+      location.reload();
+    }
+  }
+
+  function addMapPicker() {
+    var lobby = document.querySelector('.lobby');
+    if (!lobby) return;
+    var existing = lobby.querySelector('.map-picker');
+    if (existing) existing.remove();
+    var wrap = document.createElement('div');
+    wrap.className = 'map-picker';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Course');
+    Object.keys(MAPS).forEach(function (id) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = MAPS[id].label;
+      b.setAttribute('aria-pressed', String(id === mapId));
+      b.addEventListener('click', function () { switchMap(id); });
+      wrap.appendChild(b);
+    });
+    var options = lobby.querySelector('.options');
+    if (options && options.parentNode) options.parentNode.insertBefore(wrap, options);
+    else lobby.appendChild(wrap);
+    var place = document.getElementById('meta-place');
+    if (place) place.textContent = mapInfo.place;
+    var drop = document.getElementById('meta-drop');
+    if (drop) drop.textContent = mapInfo.drop;
+  }
+
   var FALLBACK_KEY = 'nfg.crowdFallback';
   var LOSS_KEY = 'nfg.glLoss';
   var hiddenSeen = false;
@@ -536,10 +586,11 @@
     addProfileField();
     addTiltField();
     restoreTilt();
+    addMapPicker();
     fixBoard();
     try {
-      if (sessionStorage.getItem('nfg.build') !== '22') {
-        sessionStorage.setItem('nfg.build', '22');
+      if (sessionStorage.getItem('nfg.build') !== '23') {
+        sessionStorage.setItem('nfg.build', '23');
         sessionStorage.removeItem(LOSS_KEY);
         sessionStorage.removeItem(FALLBACK_KEY);
         memLoss = 0;
