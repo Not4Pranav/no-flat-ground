@@ -45,14 +45,14 @@ const SKIPS = {
 };
 
 const PALETTE = [
-  [206, 170, 110], [188, 118, 84], [172, 94, 78], [226, 214, 186],
-  [224, 204, 150], [210, 168, 152], [166, 172, 140], [168, 160, 146],
-  [210, 146, 98], [186, 196, 174], [198, 158, 118], [218, 188, 144]
+  [194, 158, 102], [178, 110, 78], [166, 90, 74], [212, 198, 170],
+  [208, 188, 138], [196, 154, 138], [154, 160, 130], [156, 148, 134],
+  [194, 134, 92], [174, 184, 162], [184, 146, 108], [204, 174, 132]
 ];
-const FAR_PALETTE = [[176, 164, 146], [168, 156, 140], [188, 176, 158], [154, 146, 132]];
-const SHUTTERS = [[62, 82, 66], [86, 66, 48], [96, 104, 110], [122, 58, 48], [70, 88, 62]];
-const STONE_GROUND = [[112, 108, 100], [126, 120, 110], [102, 98, 92], [138, 130, 116]];
-const SPONSOR = [[226, 220, 206], [186, 52, 42], [226, 182, 66], [58, 88, 126], [236, 232, 222], [70, 112, 84]];
+const FAR_PALETTE = [[150, 140, 124], [142, 132, 118], [160, 150, 134], [132, 124, 112]];
+const SHUTTERS = [[58, 78, 62], [82, 62, 44], [90, 98, 104], [116, 54, 44], [66, 84, 58]];
+const STONE_GROUND = [[94, 90, 84], [106, 100, 92], [86, 82, 76], [116, 110, 98]];
+const SPONSOR = [[218, 212, 198], [182, 50, 40], [220, 176, 64], [56, 84, 122], [228, 224, 214], [66, 108, 80]];
 const TREE_KINDS = [0, 1, 2];
 const TREE_CELLS = [0, 1, 4];
 
@@ -167,22 +167,131 @@ export function buildCourse(baseRoute, baseCorridor) {
 }
 
 const M = {
-  road: { id: 14, scale: 0.1875, tint: [190, 192, 200] },
-  wood: { id: 5, scale: 0.35, tint: [126, 96, 68] },
-  deck: { id: 5, scale: 0.32, tint: [146, 142, 134] },
-  cobble: { id: 16, scale: 0.28, tint: [146, 140, 132] },
-  stone: { id: 1, scale: 0.28, tint: [166, 160, 150] },
-  darkStone: { id: 1, scale: 0.28, tint: [108, 103, 94] },
-  kerb: { id: 4, scale: 0.5, tint: [132, 127, 116] },
-  blocks: { id: 4, scale: 0.45, tint: [168, 158, 140] },
-  plaster: { id: 2, scale: 0.25, tint: [214, 200, 170] },
-  concrete: { id: 6, scale: 0.3, tint: [174, 168, 154] },
-  glass: { id: 13, scale: 0.35, tint: [40, 50, 62] },
-  roof: { id: 15, scale: 0.35, tint: [150, 86, 64] },
-  banner: { id: 2, scale: 0.3, tint: [226, 220, 206] },
-  iron: { id: 6, scale: 0.5, tint: [60, 62, 68] },
-  water: { id: 13, scale: 0.25, tint: [66, 108, 118] }
+  road: { id: 14, scale: 0.1875, tint: [116, 120, 128] },
+  wood: { id: 5, scale: 0.35, tint: [112, 86, 60] },
+  deck: { id: 5, scale: 0.28, tint: [118, 112, 102] },
+  cobble: { id: 16, scale: 0.28, tint: [128, 122, 114] },
+  stone: { id: 1, scale: 0.4, tint: [150, 144, 134] },
+  darkStone: { id: 1, scale: 0.4, tint: [96, 91, 84] },
+  kerb: { id: 4, scale: 0.5, tint: [112, 108, 100] },
+  blocks: { id: 4, scale: 0.48, tint: [142, 134, 120] },
+  plaster: { id: 2, scale: 0.26, tint: [190, 176, 150] },
+  concrete: { id: 6, scale: 0.3, tint: [148, 144, 134] },
+  glass: { id: 13, scale: 0.35, tint: [36, 46, 58] },
+  roof: { id: 15, scale: 0.35, tint: [136, 82, 62] },
+  banner: { id: 2, scale: 0.3, tint: [214, 208, 194] },
+  iron: { id: 6, scale: 0.5, tint: [54, 56, 60] },
+  water: { id: 13, scale: 0.25, tint: [62, 102, 112] }
 };
+
+// Per-station indirect irradiance field (501 m x 12 direction columns x 3 lanes).
+// Layout matches the shader's 12 x 3 x depth Data3DTexture: columns are
+// world-axis bands (+/- axis x low/high height), rows are lateral lanes and
+// depth is the station in metres. Bytes are written in the order _nfgLeanBake
+// permutes into that texture.
+function buildLightfield(rows) {
+  const N = 501;
+  const out = new Uint8Array(N * 144);
+  const sky = [64, 74, 92];
+  const warm = [84, 60, 38];
+  const SUNX = 0.62, SUNZ = 0.78;
+  const lanes = [-0.6, 0, 0.6];
+  function rowAt(s) {
+    const i = Math.max(0, Math.min(rows.length - 1, Math.round(s * 4)));
+    return rows[i];
+  }
+  function heights(s) {
+    let hl = 13.5, hr = 13.5;
+    if (skipAt(-1, s)) {
+      if (s >= 10 && s <= 58) hl = 5.5;
+      else if (s >= BRIDGE[0] && s <= BRIDGE[1]) hl = 11;
+      else if (s >= 360 && s <= 388) hl = 12.5;
+      else hl = 11;
+    }
+    if (skipAt(1, s)) {
+      if (s <= 28) hr = 1.0;
+      else if (s >= 184 && s <= 256) hr = 1.0;
+      else if (s >= 270 && s <= 295) hr = 2.6;
+      else if (s >= BRIDGE[0] && s <= BRIDGE[1]) hr = 11;
+      else if (s >= 385 && s <= 399) hr = 11.5;
+      else if (s >= 450 && s <= 486) hr = 1.0;
+      else hr = 11;
+    }
+    if (s >= BRIDGE[0] && s <= BRIDGE[1]) { hl = 11; hr = 11; }
+    return [hl, hr];
+  }
+  function zoneBoost(s) {
+    if (s < 28) return 1.72;
+    if (s >= 321.5 && s <= 332.5) return 0.3;
+    if (s >= 129 && s <= 152) return 1.22;
+    if (s >= 270 && s <= 296) return 1.22;
+    if (s >= 399 && s <= 425) return 1.16;
+    if (s >= 184 && s <= 253) return 1.1;
+    if (s >= 436) return 1.16;
+    if (s >= 294 && s <= 350) return 0.88;
+    return 1;
+  }
+  for (let st = 0; st < N; st++) {
+    const r = rowAt(st);
+    const L = r.L, R = r.R;
+    const apL = apronAt(st, -1), apR = apronAt(st, 1);
+    const hs = heights(st);
+    const W = L + R + apL + apR;
+    const open = Math.max(0.08, Math.min(0.92, 1 - (hs[0] + hs[1]) / (hs[0] + hs[1] + 2.2 * W + 4)));
+    const zb = zoneBoost(st);
+    const ch = Math.cos(r.h), sh = Math.sin(r.h);
+    for (let laneI = 0; laneI < 3; laneI++) {
+      const lane = lanes[laneI];
+      const laneSky = 1 - Math.abs(lane) * 0.12 * (0.4 + 0.6 * (1 - open));
+      for (let bh = 0; bh < 2; bh++) {
+        const hSky = bh ? 1.08 : 0.85;
+        const hWarm = bh ? 0.9 : 1.14;
+        for (let axis = 0; axis < 3; axis++) {
+          for (let sign = 0; sign < 2; sign++) {
+            const sgn = sign === 0 ? 1 : -1;
+            const nx = axis === 0 ? sgn : 0;
+            const nz = axis === 2 ? sgn : 0;
+            let rgb;
+            const visBase = open * laneSky * zb * hSky;
+            if (axis === 1) {
+              if (sign === 0) {
+                const v = visBase;
+                const w = warm[0] * zb * hWarm * laneSky * (0.18 + 0.22 * (1 - open));
+                const w2 = warm[1] * zb * hWarm * laneSky * (0.18 + 0.22 * (1 - open));
+                const w3 = warm[2] * zb * hWarm * laneSky * (0.18 + 0.22 * (1 - open));
+                rgb = [sky[0] * v, sky[1] * v, sky[2] * v];
+                rgb[0] += w; rgb[1] += w2; rgb[2] += w3;
+              } else {
+                const w = warm[0] * zb * hWarm * (0.22 + 0.2 * (1 - open));
+                const w2 = warm[1] * zb * hWarm * (0.22 + 0.2 * (1 - open));
+                const w3 = warm[2] * zb * hWarm * (0.22 + 0.2 * (1 - open));
+                rgb = [sky[0] * visBase * 0.16 + w, sky[1] * visBase * 0.16 + w2, sky[2] * visBase * 0.16 + w3];
+              }
+            } else {
+              const al = Math.abs(nx * ch + nz * sh);
+              const along = 1 - al;
+              const dotSun = nx * SUNX + nz * SUNZ;
+              const sunMul = 0.9 + 0.24 * Math.max(0, dotSun) - 0.11 * Math.max(0, -dotSun);
+              const v = visBase * (0.2 + 0.58 * along) * sunMul;
+              const wf = warm[0] * zb * hWarm * sunMul * (0.2 + 0.26 * al + 0.14 * (1 - open));
+              const wf2 = warm[1] * zb * hWarm * sunMul * (0.2 + 0.26 * al + 0.14 * (1 - open));
+              const wf3 = warm[2] * zb * hWarm * sunMul * (0.2 + 0.26 * al + 0.14 * (1 - open));
+              rgb = [sky[0] * v + wf, sky[1] * v + wf2, sky[2] * v + wf3];
+            }
+            const col = axis * 4 + (sign === 0 ? 0 : 2) + bh;
+            const srcCol = (col >> 1) + (col & 1 ? 6 : 0);
+            const o = (st * 36 + laneI * 12 + srcCol) * 4;
+            out[o] = Math.max(8, Math.min(190, Math.round(rgb[0])));
+            out[o + 1] = Math.max(8, Math.min(190, Math.round(rgb[1])));
+            out[o + 2] = Math.max(8, Math.min(190, Math.round(rgb[2])));
+            out[o + 3] = 255;
+          }
+        }
+      }
+    }
+  }
+  return out.buffer;
+}
 
 export function buildGeometry(route, walls, surface) {
   const n = route.length;
@@ -1591,7 +1700,7 @@ export function buildGeometry(route, walls, surface) {
           [[u0, 0], [u1, 0], [u1, depth * 0.28], [u0, depth * 0.28]], roofTint, [0, 1, 0], 1.03);
       }
 
-      // end walls
+      // end walls with party-wall facade detail
       for (const se of [s0 + 0.008, s1 - 0.008]) {
         const fe = frame(se);
         const le = latAt(se);
@@ -1601,6 +1710,44 @@ export function buildGeometry(route, walls, surface) {
           [e0, e1, pAbs(se, le + side * depth, topY), pAbs(se, le, topY)],
           [[0, 0], [depth * 0.24, 0], [depth * 0.24, (topY - baseY) * 0.24], [0, (topY - baseY) * 0.24]],
           wallTint.map(function (c) { return Math.round(c * 0.86); }), fw, 0.86);
+        if (depth >= 2.1) {
+          const upSide = se < (s0 + s1) * 0.5;
+          const so = upSide ? se - 0.03 : se + 0.03;
+          const bandTint = groundTint.map(function (c) { return Math.round(c * 0.82); });
+          const eLatA = le + side * 0.05, eLatB = le + side * Math.min(depth - 0.2, depth * 0.72);
+          addQuad(M.stone.id, se,
+            [pAbs(so, eLatA, groundTop - 0.05), pAbs(so, eLatB, groundTop - 0.05), pAbs(so, eLatB, groundTop + 0.16), pAbs(so, eLatA, groundTop + 0.16)],
+            [[0, 0], [1.2, 0], [1.2, 0.08], [0, 0.08]], bandTint, fw, 0.9);
+          addQuad(wallMat.id, se,
+            [pAbs(so, eLatA, topY - 0.28), pAbs(so, eLatB, topY - 0.28), pAbs(so, eLatB, topY), pAbs(so, eLatA, topY)],
+            [[0, 0], [1.2, 0], [1.2, 0.1], [0, 0.1]], wallTint.map(function (c) { return Math.round(c * 0.7); }), fw, 0.9);
+          const wC = le + side * Math.min(depth * 0.44, 1.9);
+          const wW = Math.min(0.82, depth * 0.28), wH = 1.35;
+          const colsE = depth >= 4.6 ? [-0.7, 0.7] : [0];
+          for (const dc of colsE) {
+            const cLat = wC + side * dc * 0.6;
+            for (let fl = 1; fl <= Math.min(2, floors); fl++) {
+              const yBot = groundTop + (fl - 0.5) * floorH, yTop = yBot + wH;
+              const a = pAbs(so, cLat - wW / 2, yBot), b = pAbs(so, cLat + wW / 2, yBot);
+              addQuad(M.glass.id, se,
+                [[a[0], yBot, a[2]], [b[0], yBot, b[2]], [b[0], yTop, b[2]], [a[0], yTop, a[2]]],
+                [[0, 0], [0.3, 0], [0.3, 0.4], [0, 0.4]], glassTint, fw, 0.76);
+              const so2 = so + (upSide ? -0.015 : 0.015);
+              const sa = pAbs(so2, cLat - wW / 2 - 0.09, yBot - 0.08);
+              const sb2 = pAbs(so2, cLat + wW / 2 + 0.09, yBot - 0.08);
+              addQuad(M.plaster.id, se,
+                [[sa[0], yBot - 0.08, sa[2]], [sb2[0], yBot - 0.08, sb2[2]], [sb2[0], yBot, sb2[2]], [sa[0], yBot, sa[2]]],
+                [[0, 0], [0.4, 0], [0.4, 0.05], [0, 0.05]], [182, 174, 158], fw, 0.9);
+              for (const sd of [-1, 1]) {
+                const cx = cLat + sd * (wW / 2 + 0.16);
+                const ca = pAbs(so, cx - 0.13, yBot), cb = pAbs(so, cx + 0.13, yBot);
+                addQuad(M.wood.id, se,
+                  [[ca[0], yBot, ca[2]], [cb[0], yBot, cb[2]], [cb[0], yTop, cb[2]], [ca[0], yTop, ca[2]]],
+                  [[0, 0], [0.1, 0], [0.1, 0.8], [0, 0.8]], shutterTint, fw, 0.82);
+              }
+            }
+          }
+        }
       }
 
       // windows, shutters, balconies
@@ -1719,20 +1866,32 @@ export function buildGeometry(route, walls, surface) {
         }
         if (farOk) {
           const bLow = minY - 6;
-          const bTop = maxY + 11 + rng() * 9;
+          const bTop = maxY + 9.5 + rng() * 7;
           const bcol = FAR_PALETTE[Math.floor(rng() * FAR_PALETTE.length)];
           const p0 = pAbs(s0 - 0.5, facLat(s0, side, farOff), bLow);
           const p1 = pAbs(s1 + 0.5, facLat(s1, side, farOff), bLow);
           addQuad(M.plaster.id, sm,
             [[p0[0], bLow, p0[2]], [p1[0], bLow, p1[2]], [p1[0], bTop, p1[2]], [p0[0], bTop, p0[2]]],
-            [[0, 0], [(s1 - s0) * 0.22, 0], [(s1 - s0) * 0.22, (bTop - bLow) * 0.22], [0, (bTop - bLow) * 0.22]],
+            [[0, 0], [(s1 - s0) * 0.24, 0], [(s1 - s0) * 0.24, (bTop - bLow) * 0.24], [0, (bTop - bLow) * 0.24]],
             bcol, nRoad(fm, side), 1.02);
-          const p2 = pAbs(s1 + 0.5, facLat(s1, side, farOff - 0.06), 0);
-          const bandY = maxY + 12 + rng() * 4;
-          const ba = pAbs(s0 - 0.4, facLat(s0, side, farOff - 0.06), bandY), bb = pAbs(s1 + 0.4, facLat(s1, side, farOff - 0.06), bandY);
-          addQuad(M.banner.id, sm,
-            [[ba[0], bandY, ba[2]], [bb[0], bandY, bb[2]], [bb[0], bandY + 4.2, bb[2]], [ba[0], bandY + 4.2, ba[2]]],
-            [[0, 0], [1.2, 0], [1.2, 0.5], [0, 0.5]], bcol.map(function (c) { return Math.round(c * 0.62); }), nRoad(fm, side), 0.9);
+          // roof slope and ridge
+          const q0 = pAbs(s0 - 0.8, facLat(s0, side, farOff - 0.12), bTop + 0.02);
+          const q1 = pAbs(s1 + 0.8, facLat(s1, side, farOff - 0.12), bTop + 0.02);
+          const q2 = pAbs(s1 + 0.8, facLat(s1, side, farOff + 2.4), bTop + 1.1);
+          const q3 = pAbs(s0 - 0.8, facLat(s0, side, farOff + 2.4), bTop + 1.1);
+          addQuad(M.roof.id, sm, [q0, q1, q2, q3],
+            [[0, 0], [(s1 - s0) * 0.25, 0], [(s1 - s0) * 0.25, 0.8], [0, 0.8]],
+            [128 + Math.round(rng() * 20), 74 + Math.round(rng() * 12), 56], [0, 1, 0], 1.03);
+          // two recessed window bands
+          for (let bi = 0; bi < 2; bi++) {
+            const bandY = maxY + 11.5 + bi * 3.6 + rng() * 0.8;
+            if (bandY + 3.2 > bTop - 0.4) continue;
+            const ba = pAbs(s0 - 0.35, facLat(s0, side, farOff - 0.05), bandY);
+            const bb = pAbs(s1 + 0.35, facLat(s1, side, farOff - 0.05), bandY);
+            addQuad(M.glass.id, sm,
+              [[ba[0], bandY, ba[2]], [bb[0], bandY, bb[2]], [bb[0], bandY + 3.1, bb[2]], [ba[0], bandY + 3.1, ba[2]]],
+              [[0, 0], [1.2, 0], [1.2, 0.55], [0, 0.55]], bcol.map(function (c) { return Math.max(12, Math.round(c * 0.26)); }), nRoad(fm, side), 0.86);
+          }
         }
       }
 
@@ -1828,7 +1987,7 @@ export function buildGeometry(route, walls, surface) {
     }
   }
 
-  const lightfield = new Uint8Array(463 * 144).fill(128).buffer;
+  const lightfield = buildLightfield(rows);
   return {
     streets: buffer,
     trees: [],
