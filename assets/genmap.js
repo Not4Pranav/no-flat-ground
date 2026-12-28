@@ -23,7 +23,7 @@ const BENDS = [
   [363, 383, 1.50], [383, 397, -0.65]
 ];
 
-const RAMP_ZONES = [[129, 150], [270, 294], [399, 423]];
+const RAMP_ZONES = [[129, 150], [181, 194.5], [270, 294], [399, 423]];
 const STAIR_ZONES = [[30, 58], [253, 270], [294, 350]];
 const COBBLE_ZONE = [184, 253];
 const START_DECK = [5.2, 20];
@@ -35,11 +35,21 @@ const FINISH = 434;
 const J1 = { start: 129, lip: 134.76, landing: 141.24, end: 150, take: 0.84, recv: 1.62 };
 const J2 = { start: 270, lip: 277.68, landing: 286.32, end: 294, take: 1.37, recv: 1.45 };
 const FJ = { start: 399, lip: 404, crest: 404.5, end: 423, half: 1.3, openA: 407, openB: 414, shift: -0.58 };
+const J3 = { start: 181, lip: 185.5, landing: 190, end: 194.5, take: 1.0, recv: 1.25 };
+export const EXTRA_JUMPS = [{
+  start: 181, lip: 185.5, landing: 190, end: 194.5,
+  speed: 13.5, designSpeed: 13.0, takeWidth: 1.0, receiveWidth: 1.25,
+  ramp: 0.55
+}];
+if (globalThis.NFG && globalThis.NFG.gen) {
+  globalThis.NFG.genJumps = EXTRA_JUMPS;
+  globalThis.NFG.genNoSpec = [[129, 150], [270, 294], [399, 423], [181, 194.5]];
+}
 
 // Building rows skipped because a custom set piece owns that frontage.
 const SKIPS = {
-  '-1': [[10, 58], [BRIDGE[0], BRIDGE[1]], [360, 388]],
-  '1': [[-6, 28], [184, 256], [270, 295], [BRIDGE[0], BRIDGE[1]], [385, 399], [450, 486]]
+  '-1': [[10, 58], [BRIDGE[0], BRIDGE[1]], [354.5, 361.5], [360, 388]],
+  '1': [[-6, 28], [184, 256], [270, 295], [BRIDGE[0], BRIDGE[1]], [346.5, 355], [385, 399], [450, 486]]
 };
 
 const PALETTE = [
@@ -117,6 +127,37 @@ function finishSideHalf(s, edge, side, a0, a1) {
   const hw = finishHalf(s) + 0.10, sh = finishShift(s);
   return Math.max(0.3, side < 0 ? hw - sh : hw + sh);
 }
+function slalomSideHalf(s, edge, side) {
+  let h = edge;
+  if (side > 0) {
+    if (s > 152.2 && s < 157.2) {
+      const tgt = Math.min(edge, 0.62);
+      h = Math.min(h, edge + (tgt - edge) * env(s, 152.6, 153.8, 155.1, 156.4));
+    }
+    if (s > 346 && s < 355) {
+      const tgt = Math.min(edge, 0.98);
+      h = Math.min(h, edge + (tgt - edge) * env(s, 348.4, 349.2, 352.8, 353.8));
+    }
+  } else {
+    if (s > 157.2 && s < 162.5) {
+      const tgt = Math.min(edge, 0.62);
+      h = Math.min(h, edge + (tgt - edge) * env(s, 157.8, 158.8, 160.1, 161.4));
+    }
+    if (s > 354 && s < 362) {
+      const tgt = Math.min(edge, 0.98);
+      h = Math.min(h, edge + (tgt - edge) * env(s, 355.6, 356.4, 359.2, 360.2));
+    }
+  }
+  return Math.max(0.5, h);
+}
+function extraRampHeight(s) {
+  for (const j of EXTRA_JUMPS) {
+    if (s > j.start && s < j.end) {
+      return (j.ramp || 0.55) * Math.sin(Math.PI * (s - j.start) / (j.end - j.start));
+    }
+  }
+  return 0;
+}
 
 // Re-seats spectators that the Genova catalog puts on top of ramp decks onto
 // the Spianata and finish aprons, using the generated corridor geometry.
@@ -187,9 +228,11 @@ function apronAt(s, side) {
     if (s <= 30) return 3.4 * smoothstep(-4, 0, s) * (1 - smoothstep(24, 28, s));
     if (s >= 182 && s <= 258) return 4.6 * env(s, 184, 190, 246, 252);
     if (s >= 268 && s <= 297) return 2.4 * env(s, 270, 273, 290, 293);
+    if (s >= 345 && s <= 356) return 2.2 * env(s, 346.8, 347.8, 353.4, 354.4);
     if (s >= 383 && s <= 401) return 2.45 * env(s, 385, 387, 397, 399.5);
     if (s >= 434 && s <= 500) return 3.4 * env(s, 436, 441, 491, 497);
   } else {
+    if (s >= 353 && s <= 362) return 2.2 * env(s, 354.8, 355.8, 359.8, 360.8);
     if (s >= 358 && s <= 390) return 2.5 * env(s, 360, 362, 386, 388);
     if (s >= 434 && s <= 500) return 3.4 * env(s, 436, 441, 491, 497);
   }
@@ -256,11 +299,32 @@ export function buildCourse(baseRoute, baseCorridor) {
       z += Math.cos(hm) * STEP;
     }
     const b = baseRoute[i];
-    const e = widenExtra(i * STEP);
+    const s = i * STEP;
+    const e = widenExtra(s);
     const w = baseCorridor[i];
-    route[i] = [x, z, b[2], h, widenWidth(i * STEP, b[4]), b[5], b[6]];
-    arch[i] = [w[0] + e, w[1] + e];
-    walls[i] = [w[0] + e, w[1] + e];
+    route[i] = [x, z, b[2], h, widenWidth(s, b[4]), b[5] + extraRampHeight(s), b[6]];
+    const aL = w[0] + e, aR = w[1] + e;
+    arch[i] = [aL, aR];
+    let L = aL, R = aR;
+    if (s > 124 && s < J1.end + 2.2) {
+      L = jumpSideHalf(s, aL, J1, 124, J1.end + 2.2);
+      R = jumpSideHalf(s, aR, J1, 124, J1.end + 2.2);
+    }
+    if (s > 180 && s < J3.end + 1.4) {
+      L = jumpSideHalf(s, aL, J3, 180, J3.end + 1.4);
+      R = jumpSideHalf(s, aR, J3, 180, J3.end + 1.4);
+    }
+    if (s > 267.4 && s < J2.end + 2.4) {
+      L = jumpSideHalf(s, aL, J2, 267.4, J2.end + 2.4);
+      R = jumpSideHalf(s, aR, J2, 267.4, J2.end + 2.4);
+    }
+    if (s > 394.8 && s < FJ.end + 4.2) {
+      L = finishSideHalf(s, aL, -1, 394.8, FJ.end + 4.2);
+      R = finishSideHalf(s, aR, 1, 394.8, FJ.end + 4.2);
+    }
+    L = Math.min(L, slalomSideHalf(s, aL, -1));
+    R = Math.min(R, slalomSideHalf(s, aR, 1));
+    walls[i] = [L, R];
   }
   return { route: route, walls: walls, arch: arch };
 }
@@ -304,6 +368,7 @@ function buildLightfield(rows) {
     if (skipAt(-1, s)) {
       if (s >= 10 && s <= 58) hl = 5.5;
       else if (s >= BRIDGE[0] && s <= BRIDGE[1]) hl = 11;
+      else if (s >= 354.5 && s <= 361.5) hl = 2.8;
       else if (s >= 360 && s <= 388) hl = 12.5;
       else hl = 11;
     }
@@ -311,6 +376,7 @@ function buildLightfield(rows) {
       if (s <= 28) hr = 1.0;
       else if (s >= 184 && s <= 256) hr = 1.0;
       else if (s >= 270 && s <= 295) hr = 2.6;
+      else if (s >= 346.5 && s <= 355) hr = 2.8;
       else if (s >= BRIDGE[0] && s <= BRIDGE[1]) hr = 11;
       else if (s >= 385 && s <= 399) hr = 11.5;
       else if (s >= 450 && s <= 486) hr = 1.0;
@@ -325,6 +391,7 @@ function buildLightfield(rows) {
     if (s >= 129 && s <= 152) return 1.32;
     if (s >= 270 && s <= 296) return 1.32;
     if (s >= 399 && s <= 425) return 1.25;
+    if (s >= 181 && s <= 196) return 1.24;
     if (s >= 184 && s <= 253) return 1.28;
     if (s >= 436) return 1.32;
     if (s >= 294 && s <= 350) return 0.9;
@@ -1623,12 +1690,60 @@ export function buildGeometry(route, walls, surface, archWalls) {
     }
   }
 
+  // ------------------------------------------------- events: slalom gates & containers
+  for (const side of [-1, 1]) {
+    barrierRun(152.2, 163.8, side, function (s) { return physEdge(s, side, 0.16); }, { step: 1.0, h: 0.9, postEvery: 2, cols: [[232, 228, 216], [226, 182, 66], [182, 52, 42]] });
+    barrierRun(346.5, 361.5, side, function (s) { return physEdge(s, side, 0.16); }, { step: 1.0, h: 0.9, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42]] });
+  }
+  // paline gate bollards on the wall line
+  for (const st of [154.6, 159.4]) {
+    for (const side of [-1, 1]) {
+      const fl3 = frame(st), latB = physEdge(st, side, 0.05), yb = fl3.y;
+      const a = pAbs(st - 0.09, latB, yb), b = pAbs(st + 0.09, latB, yb);
+      addQuad(M.banner.id, st,
+        [[a[0], yb, a[2]], [b[0], yb, b[2]], [b[0], yb + 1.0, b[2]], [a[0], yb + 1.0, a[2]]],
+        [[0, 0], [0.18, 0], [0.18, 1], [0, 1]], [232, 186, 68], nRoad(fl3, side), 0.95, 1);
+      addQuad(M.banner.id, st,
+        [[a[0], yb + 0.62, a[2]], [b[0], yb + 0.62, b[2]], [b[0], yb + 0.86, b[2]], [a[0], yb + 0.86, a[2]]],
+        [[0, 0], [0.18, 0], [0.18, 0.24], [0, 0.24]], [42, 44, 48], nRoad(fl3, side), 0.95, 1);
+    }
+  }
+  // container squeeze boxes
+  for (const cfg of [[351.0, 1, 4.4, 2.5, [52, 88, 138]], [357.8, -1, 3.6, 2.35, [166, 102, 52]]]) {
+    const cs = cfg[0], sd = cfg[1], len = cfg[2], hgt = cfg[3], col = cfg[4];
+    const fc = frame(cs), yc = fc.y;
+    const edge = (sd < 0 ? fc.L : fc.R) + 0.45;
+    const latC = sd * edge;
+    const sA = cs - len / 2, sB = cs + len / 2;
+    const nR = nRoad(fc, sd);
+    const innerLat = latC - sd * 0.92;
+    addQuad(M.banner.id, cs,
+      [pAbs(sA, innerLat, yc + 0.1), pAbs(sB, innerLat, yc + 0.1), pAbs(sB, innerLat, yc + hgt), pAbs(sA, innerLat, yc + hgt)],
+      [[0, 0], [len * 0.42, 0], [len * 0.42, hgt * 0.42], [0, hgt * 0.42]], col, nR, 0.92, 1);
+    for (let rb = 0; rb < 3; rb++) {
+      const rs = sA + len * (rb + 0.5) / 3;
+      const ra = pAbs(rs - 0.06, innerLat - sd * 0.025, yc + 0.16), rbb = pAbs(rs + 0.06, innerLat - sd * 0.025, yc + 0.16);
+      addQuad(M.iron.id, rs,
+        [[ra[0], yc + 0.16, ra[2]], [rbb[0], yc + 0.16, rbb[2]], [rbb[0], yc + hgt - 0.12, rbb[2]], [ra[0], yc + hgt - 0.12, ra[2]]],
+        [[0, 0], [0.12, 0], [0.12, hgt], [0, hgt]], col.map(function (c) { return Math.round(c * 0.72); }), nR, 0.86, 1);
+    }
+    addQuad(M.banner.id, sA,
+      [pAbs(sA, innerLat, yc + 0.1), pAbs(sA, latC + sd * 0.92, yc + 0.1), pAbs(sA, latC + sd * 0.92, yc + hgt), pAbs(sA, innerLat, yc + hgt)],
+      [[0, 0], [1.8, 0], [1.8, hgt * 0.8], [0, hgt * 0.8]], col.map(function (c) { return Math.round(c * 0.82); }), nBack(fc), 0.85, 1);
+    addQuad(M.banner.id, sB,
+      [pAbs(sB, innerLat, yc + 0.1), pAbs(sB, latC + sd * 0.92, yc + 0.1), pAbs(sB, latC + sd * 0.92, yc + hgt), pAbs(sB, innerLat, yc + hgt)],
+      [[0, 0], [1.8, 0], [1.8, hgt * 0.8], [0, hgt * 0.8]], col.map(function (c) { return Math.round(c * 0.82); }), nFwd(fc), 0.85, 1);
+    addQuad(M.iron.id, cs,
+      [pAbs(sA, innerLat - sd * 0.05, yc + hgt + 0.02), pAbs(sB, innerLat - sd * 0.05, yc + hgt + 0.02),
+       pAbs(sB, latC + sd * 0.95, yc + hgt + 0.02), pAbs(sA, latC + sd * 0.95, yc + hgt + 0.02)],
+      [[0, 0], [len * 0.4, 0], [len * 0.4, 0.8], [0, 0.8]], [110, 112, 118], [0, 1, 0], 0.94, 1);
+  }
+
   // --------------------------------------------------------- pass barriers
   for (const side of [-1, 1]) {
     barrierRun(6.5, 21.5, side, function (s) { return physEdge(s, side, 0.16); }, { step: 1.05, h: 0.82, cols: [[232, 228, 216], [182, 52, 42]], postEvery: 2 });
     barrierRun(86, 124, side, function (s) { return physEdge(s, side, 0.16); }, { step: 1.3, h: 0.86 });
-    barrierRun(152.4, 166, side, function (s) { return physEdge(s, side, 0.16); }, { h: 0.86 });
-    barrierRun(180, 186.5, side, function (s) { return physEdge(s, side, 0.16); }, { h: 0.86 });
+    barrierRun(163.8, 180, side, function (s) { return physEdge(s, side, 0.16); }, { h: 0.86 });
   }
   // start terrace hoarding boards on the ramp are the barrier run above
 
@@ -1660,10 +1775,27 @@ export function buildGeometry(route, walls, surface, archWalls) {
     addTri(M.banner.id, J1.lip, [pa, pb, pc], [[0, 0], [0.4, 0], [0, 0.3]], [186, 52, 42], nBack(f), 1);
   }
 
+  // ------------------------------------------------ Spianata kicker set piece
+  rampFascia(J3.start, J3.end, [[108, 86, 64], [190, 182, 166], [96, 76, 56], [56, 84, 122]]);
+  paintFeature(J3, 180, J3.end + 1.4, false);
+  for (const side of [-1, 1]) {
+    barrierRun(180, J3.end + 1.4, side, function (s) { return physEdge(s, side, 0.16); }, { step: 1.05, h: 0.9, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [58, 88, 126]] });
+  }
+  trussArch(187.75, 5.0, 7);
+  for (const side of [-1, 1]) {
+    const f = frame(J3.lip);
+    const lat = physEdge(J3.lip, side, 0.2);
+    const a = pAbs(J3.lip, lat - 0.03, f.y + 0.94), b = pAbs(J3.lip, lat + 0.03, f.y + 0.94);
+    addQuad(M.wood.id, J3.lip, [[a[0], f.y + 0.94, a[2]], [b[0], f.y + 0.94, b[2]], [b[0], f.y + 3.4, b[2]], [a[0], f.y + 3.4, a[2]]],
+      [[0, 0], [0.06, 0], [0.06, 1.2], [0, 1.2]], [82, 62, 42], nBack(f), 0.9);
+    const pa = pAbs(J3.lip, lat, f.y + 3.35), pb = pAbs(J3.lip, lat + side * 0.85, f.y + 3.0), pc = pAbs(J3.lip, lat, f.y + 2.7);
+    addTri(M.banner.id, J3.lip, [pa, pb, pc], [[0, 0], [0.4, 0], [0, 0.3]], [58, 88, 126], nBack(f), 1);
+  }
+
   // ------------------------------------------------ Spianata Castelletto
   balustradeRun(188, 250, 1, function (s) { return apronAt(s, 1) + 0.08; }, 1.05, [170, 164, 152]);
   for (const side of [-1, 1]) {
-    barrierRun(186.5, 251.5, side, function (s) { return physEdge(s, side, 0.16); }, { step: 1.5, h: 0.86, postEvery: 2 });
+    barrierRun(196.2, 251.5, side, function (s) { return physEdge(s, side, 0.16); }, { step: 1.5, h: 0.86, postEvery: 2 });
   }
   // piazza props on the open right apron
   stallAt(200, frame(200).R + 2.6);
@@ -1767,9 +1899,6 @@ export function buildGeometry(route, walls, surface, archWalls) {
   backdropBlock(360, 388, -1, 2.55, 13.5, [204, 176, 132]);
   backdropBlock(385, 399, 1, 2.5, 12.5, [190, 154, 118]);
   hoardingRun(386.5, 397.5, 1, 0.14, 2.05, SPONSOR, 2.6);
-  for (const side of [-1, 1]) {
-    barrierRun(356, 360.5, side, function (s) { return physEdge(s, side, 0.16); }, { h: 0.86 });
-  }
   barrierRun(357, 387, 1, function (s) { return physEdge(s, 1, 0.16); }, { h: 0.86 });
   barrierRun(386, 399, -1, function (s) { return physEdge(s, -1, 0.16); }, { h: 0.86 });
 
@@ -1930,7 +2059,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
             [pAbs(se - 0.16, lq, groundTop + 0.12), pAbs(se + 0.16, lq, groundTop + 0.12),
              pAbs(se + 0.16, lq, topY - 0.34), pAbs(se - 0.16, lq, topY - 0.34)],
             [[0, 0], [0.32, 0], [0.32, (topY - groundTop) * 0.42], [0, (topY - groundTop) * 0.42]],
-            frameTint.map(function (c) { return Math.round(c * 0.93); }), nRoad(fm, side), 0.9);
+            [174, 166, 150], nRoad(fm, side), 0.9);
         }
       }
       // wall lantern
