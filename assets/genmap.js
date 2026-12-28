@@ -14,15 +14,13 @@ const ROWS_PER_M = 4;
 const STEP = 0.25;
 const BLOCK_MAX = 20;
 
-// Real urban turns aligned to the banked-turn stations. Straights are kept
-// at 0-58 (start + stairs A), 124-164 (jump 1), 250-302 (jump 2 + stairs B),
-// 344-358, 397-425 (finish jump + finish straight). Peak curvature <= 0.121.
+// Real urban turns aligned to the engine's banked-turn stations. Straights are
+// kept at 0-58 (start + stairs A), 124-164 (jump 1), 180-198, 250-363 (jump 2
+// + stairs B/C) and 397-500 (finish feature and finish straight).
 const BENDS = [
-  [58, 76, 1.45], [88, 106, -1.40], [108, 124, 1.00],
-  [164, 180, -0.95], [198, 224, 0.45], [224, 250, -0.45],
-  [302, 323, -0.50], [323, 344, 0.50],
-  [358, 382, 1.90], [383, 397, -0.95],
-  [425, 443, -0.30], [443, 461, 0.30]
+  [58, 76, 1.15], [88, 106, -0.95], [108, 124, 0.95],
+  [164, 180, -0.75], [198, 224, 0.30], [224, 250, -0.30],
+  [363, 383, 1.50], [383, 397, -0.65]
 ];
 
 const RAMP_ZONES = [[129, 150], [270, 294], [399, 423]];
@@ -82,6 +80,105 @@ function widenExtra(s) {
 
 function widenWidth(s, base) {
   return base + widenExtra(s);
+}
+
+// Shared feature bounds: used by the physical corridor walls, the painted
+// deck guides and the barriers so every visible edge is also the real limit.
+function jumpSideHalf(s, edge, j, a0, a1) {
+  if (s <= a0 || s >= a1) return Math.max(0.3, edge);
+  const takeH = j.take + 0.10, recvH = j.recv + 0.12;
+  if (s <= j.lip) {
+    return Math.max(0.3, edge + (takeH - edge) * smoothstep(a0, j.lip - 0.2, s));
+  }
+  if (s <= j.landing) {
+    return Math.max(0.3, takeH + (recvH - takeH) * smoothstep(j.lip, j.landing, s));
+  }
+  return Math.max(0.3, recvH + (edge - recvH) * smoothstep(j.landing, a1, s));
+}
+function finishShift(s) {
+  return FJ.shift * smoothstep(FJ.openA, FJ.openB, s);
+}
+function finishHalf(s) {
+  return FJ.half + 0.82 * smoothstep(FJ.openA, FJ.openB, s);
+}
+function finishSideHalf(s, edge, side, a0, a1) {
+  if (s <= a0 || s >= a1) return Math.max(0.3, edge);
+  if (s < FJ.start) {
+    const t = smoothstep(a0, FJ.start, s);
+    const hw = FJ.half + 0.10;
+    return Math.max(0.3, edge + (hw - edge) * t);
+  }
+  if (s > FJ.end) {
+    const t = smoothstep(FJ.end, a1, s);
+    const hw = finishHalf(FJ.end) + 0.10, sh = finishShift(FJ.end);
+    const L = hw - sh, R = hw + sh;
+    return Math.max(0.3, side < 0 ? L + (edge - L) * t : R + (edge - R) * t);
+  }
+  const hw = finishHalf(s) + 0.10, sh = finishShift(s);
+  return Math.max(0.3, side < 0 ? hw - sh : hw + sh);
+}
+
+// Re-seats spectators that the Genova catalog puts on top of ramp decks onto
+// the Spianata and finish aprons, using the generated corridor geometry.
+export function genFixCrowd(list, route) {
+  const zones = globalThis.NFG?.genNoSpec || [[129, 150], [270, 294], [399, 423]];
+  const slots = [
+    [191, 1], [197, 1], [203, 1], [209, 1], [215, 1], [221, 1], [227, 1],
+    [233, 1], [239, 1], [245, 1], [250, 1],
+    [440, 1], [447, 1], [454, 1], [461, 1], [468, 1], [475, 1], [482, 1],
+    [489, 1], [443, -1], [452, -1], [461, -1], [472, -1], [485, -1]
+  ];
+  let si = 0;
+  const ws = globalThis.NFG?.genWalls, arch = globalThis.NFG?.genArch || ws;
+  if (!ws || !arch) return list;
+  const rowOf = function (st) {
+    const n = route.length;
+    const f = Math.max(0, Math.min(n - 1, st * 4));
+    const i = Math.min(n - 2, Math.floor(f));
+    const t = f - i;
+    const a = route[i], b = route[i + 1];
+    let dh = b[3] - a[3];
+    if (dh > Math.PI) dh -= 2 * Math.PI;
+    if (dh < -Math.PI) dh += 2 * Math.PI;
+    return {
+      x: a[0] + (b[0] - a[0]) * t,
+      z: a[1] + (b[1] - a[1]) * t,
+      y: a[2] + (b[2] - a[2]) * t + a[5] + (b[5] - a[5]) * t,
+      h: a[3] + dh * t,
+      L: arch[i][0] + (arch[i + 1][0] - arch[i][0]) * t,
+      R: arch[i][1] + (arch[i + 1][1] - arch[i][1]) * t,
+      wL: ws[i][0] + (ws[i + 1][0] - ws[i][0]) * t,
+      wR: ws[i][1] + (ws[i + 1][1] - ws[i][1]) * t
+    };
+  };
+  for (const e of list) {
+    if (!zones.some(function (z) { return e.s >= z[0] && e.s <= z[1]; })) continue;
+    const slot = slots[si % slots.length];
+    si++;
+    const s0 = slot[0], sd = slot[1];
+    const oldR = rowOf(e.s);
+    const rw = rowOf(s0);
+    const half = sd < 0 ? rw.wL : rw.wR;
+    const ah = sd < 0 ? rw.L : rw.R;
+    const ap = apronAt(s0, sd);
+    let lat;
+    if (ap >= 1.2) lat = Math.min(ah + ap - 0.3, half + 0.42 + ((si * 0.37) % 1) * Math.min(1.05, Math.max(0.3, ap - 0.8)));
+    else lat = Math.min(ah - 0.05, half + 0.06);
+    lat = Math.max(0.28, lat) * sd;
+    const oldYG = oldR.y;
+    e.s = s0;
+    e.side = sd;
+    e.x = rw.x + Math.cos(rw.h) * lat;
+    e.z = -rw.z + Math.sin(rw.h) * lat;
+    e.y = rw.y + (e.y - oldYG);
+    e.yaw = e.yaw + (oldR.h - rw.h);
+    e.section = 'course';
+    e.below = false;
+    e.frontRow = false;
+    e.reacts = false;
+    e.onStep = false;
+  }
+  return list;
 }
 
 // Extra pedestrian ground built outside the corridor (never ridable).
@@ -149,6 +246,7 @@ export function buildCourse(baseRoute, baseCorridor) {
   if (baseCorridor.length !== n) throw new Error('Corridor length mismatch');
   const route = new Array(n);
   const walls = new Array(n);
+  const arch = new Array(n);
   let x = 0, z = 0, h = 0;
   for (let i = 0; i < n; i++) {
     if (i > 0) {
@@ -161,9 +259,10 @@ export function buildCourse(baseRoute, baseCorridor) {
     const e = widenExtra(i * STEP);
     const w = baseCorridor[i];
     route[i] = [x, z, b[2], h, widenWidth(i * STEP, b[4]), b[5], b[6]];
+    arch[i] = [w[0] + e, w[1] + e];
     walls[i] = [w[0] + e, w[1] + e];
   }
-  return { route: route, walls: walls };
+  return { route: route, walls: walls, arch: arch };
 }
 
 const M = {
@@ -192,8 +291,8 @@ const M = {
 function buildLightfield(rows) {
   const N = 501;
   const out = new Uint8Array(N * 144);
-  const sky = [64, 74, 92];
-  const warm = [84, 60, 38];
+  const sky = [72, 83, 103];
+  const warm = [92, 66, 42];
   const SUNX = 0.62, SUNZ = 0.78;
   const lanes = [-0.6, 0, 0.6];
   function rowAt(s) {
@@ -221,14 +320,14 @@ function buildLightfield(rows) {
     return [hl, hr];
   }
   function zoneBoost(s) {
-    if (s < 28) return 1.72;
+    if (s < 28) return 2.0;
     if (s >= 321.5 && s <= 332.5) return 0.3;
-    if (s >= 129 && s <= 152) return 1.22;
-    if (s >= 270 && s <= 296) return 1.22;
-    if (s >= 399 && s <= 425) return 1.16;
-    if (s >= 184 && s <= 253) return 1.1;
-    if (s >= 436) return 1.16;
-    if (s >= 294 && s <= 350) return 0.88;
+    if (s >= 129 && s <= 152) return 1.32;
+    if (s >= 270 && s <= 296) return 1.32;
+    if (s >= 399 && s <= 425) return 1.25;
+    if (s >= 184 && s <= 253) return 1.28;
+    if (s >= 436) return 1.32;
+    if (s >= 294 && s <= 350) return 0.9;
     return 1;
   }
   for (let st = 0; st < N; st++) {
@@ -237,7 +336,7 @@ function buildLightfield(rows) {
     const apL = apronAt(st, -1), apR = apronAt(st, 1);
     const hs = heights(st);
     const W = L + R + apL + apR;
-    const open = Math.max(0.08, Math.min(0.92, 1 - (hs[0] + hs[1]) / (hs[0] + hs[1] + 2.2 * W + 4)));
+    const open = Math.max(0.08, Math.min(0.92, 1 - (hs[0] + hs[1]) / (hs[0] + hs[1] + 2.5 * W + 4)));
     const zb = zoneBoost(st);
     const ch = Math.cos(r.h), sh = Math.sin(r.h);
     for (let laneI = 0; laneI < 3; laneI++) {
@@ -293,18 +392,20 @@ function buildLightfield(rows) {
   return out.buffer;
 }
 
-export function buildGeometry(route, walls, surface) {
+export function buildGeometry(route, walls, surface, archWalls) {
   const n = route.length;
   const rows = new Array(n);
   for (let i = 0; i < n; i++) {
-    const a = route[i], w = walls[i], s = i * STEP;
+    const a = route[i], w = walls[i], aw = (archWalls && archWalls[i]) || walls[i], s = i * STEP;
     rows[i] = {
       s: s,
       cx: a[0],
       cz: -a[1],
       h: a[3],
-      L: w[0],
-      R: w[1],
+      L: aw[0],
+      R: aw[1],
+      pL: w[0],
+      pR: w[1],
       y: surface(s)
     };
   }
@@ -324,7 +425,9 @@ export function buildGeometry(route, walls, surface) {
       y: a.y + (b.y - a.y) * t,
       h: h,
       L: a.L + (b.L - a.L) * t,
-      R: a.R + (b.R - a.R) * t
+      R: a.R + (b.R - a.R) * t,
+      pL: a.pL + (b.pL - a.pL) * t,
+      pR: a.pR + (b.pR - a.pR) * t
     };
   }
 
@@ -347,6 +450,11 @@ export function buildGeometry(route, walls, surface) {
   function edgeLat(s, side, off) {
     const f = frame(s);
     return side * ((side < 0 ? f.L : f.R) + (off || 0));
+  }
+
+  function physEdge(s, side, off) {
+    const f = frame(s);
+    return side * ((side < 0 ? f.pL : f.pR) + (off || 0));
   }
 
   function nRoad(f, side) {
@@ -546,18 +654,53 @@ export function buildGeometry(route, walls, surface) {
         const baseA = yA + (yB - yA) * ((sa - sA) / (sB - sA)) - 0.06;
         const baseB = yA + (yB - yA) * ((sb - sA) / (sB - sA)) - 0.06;
         if (fa.y - baseA < 0.04 && fb.y - baseB < 0.04) continue;
-        const la = edgeLat(sa, side, 0.07), lb = edgeLat(sb, side, 0.07);
+        const la = physEdge(sa, side, 0.07), lb = physEdge(sb, side, 0.07);
         const tint = cols[g % cols.length];
         addQuad(M.wood.id, (sa + sb) * 0.5,
           [pAbs(sa, la, baseA), pAbs(sb, lb, baseB), pAbs(sb, lb, fb.y + 0.02), pAbs(sa, la, fa.y + 0.02)],
           [[sa * 0.5, 0], [sb * 0.5, 0], [sb * 0.5, (fa.y - baseA) * 0.55 + 0.25], [sa * 0.5, (fa.y - baseA) * 0.55 + 0.25]],
           tint, nRoad(frame((sa + sb) * 0.5), side), 0.78, 0.55);
         if (g % 2 === 0 && fa.y - baseA > 0.35) {
-          const l2 = edgeLat(sa, side, 0.04), l2b = edgeLat(sb, side, 0.04);
+          const l2 = physEdge(sa, side, 0.04), l2b = physEdge(sb, side, 0.04);
           addQuad(M.wood.id, (sa + sb) * 0.5,
             [pAbs(sa, l2, baseA + 0.04), pAbs(sb, l2b, baseB + 0.04), pAbs(sb, l2b, baseB + 0.16), pAbs(sa, l2, baseA + 0.16)],
             [[0, 0], [0.8, 0], [0.8, 0.08], [0, 0.08]], [86, 68, 48], nRoad(frame((sa + sb) * 0.5), side), 0.75, 0.5);
         }
+      }
+    }
+  }
+
+  function paintFeature(j, a0, a1, finish) {
+    const white = [230, 226, 212], amber = [222, 184, 66];
+    const end = Math.min(500, a1);
+    for (let s = Math.max(0, a0); s < end - 0.05; s += 1) {
+      const s1 = Math.min(end, s + 1), sm = (s + s1) * 0.5;
+      const fa = frame(s), fb = frame(s1);
+      const latOf = function (ss, side) {
+        const edge = side < 0 ? frame(ss).L : frame(ss).R;
+        const hw = finish ? finishSideHalf(ss, edge, side, a0, a1) : jumpSideHalf(ss, edge, j, a0, a1);
+        return side * Math.max(0.22, hw - 0.2);
+      };
+      for (const side of [-1, 1]) {
+        const l0 = latOf(s, side), l1 = latOf(s1, side);
+        const y0 = fa.y + 0.02, y1 = fb.y + 0.02;
+        addQuad(M.banner.id, sm,
+          [pAbs(s, l0 - 0.055, y0), pAbs(s, l0 + 0.055, y0), pAbs(s1, l1 + 0.055, y1), pAbs(s1, l1 - 0.055, y1)],
+          [[0, 0], [0.11, 0], [0.11, 1], [0, 1]], white, [0, 1, 0], 1, 1);
+      }
+      if (Math.floor((s - a0) / 2) % 2 === 0) {
+        const cs0 = finish ? finishShift(s) : 0, cs1 = finish ? finishShift(s1) : 0;
+        const y0 = fa.y + 0.02, y1 = fb.y + 0.02;
+        addQuad(M.banner.id, sm,
+          [pAbs(s, cs0 - 0.07, y0), pAbs(s, cs0 + 0.07, y0), pAbs(s1, cs1 + 0.07, y1), pAbs(s1, cs1 - 0.07, y1)],
+          [[0, 0], [0.14, 0], [0.14, 1], [0, 1]], amber, [0, 1, 0], 1, 1);
+      }
+      if (Math.floor((s - a0) / 5) !== Math.floor((s + 1 - a0) / 5)) {
+        const cc = finish ? finishShift(s1) : 0;
+        const yC = fb.y + 0.025;
+        const tip = pAbs(s1 + 0.55, cc, yC);
+        const bl = pAbs(s1 - 0.35, cc - 0.42, yC), br = pAbs(s1 - 0.35, cc + 0.42, yC);
+        addTri(M.banner.id, s1, [bl, br, tip], [[0, 0], [0.8, 0], [0.4, 0.8]], white, [0, 1, 0], 1, 1);
       }
     }
   }
@@ -1398,10 +1541,10 @@ export function buildGeometry(route, walls, surface) {
 
   // --------------------------------------------------------- pass barriers
   for (const side of [-1, 1]) {
-    barrierRun(6.5, 21.5, side, function (s) { return edgeLat(s, side, 0.16); }, { step: 1.05, h: 0.82, cols: [[232, 228, 216], [182, 52, 42]], postEvery: 2 });
-    barrierRun(86, 124, side, function (s) { return edgeLat(s, side, 0.16); }, { step: 1.3, h: 0.86 });
-    barrierRun(152.4, 166, side, function (s) { return edgeLat(s, side, 0.16); }, { h: 0.86 });
-    barrierRun(180, 186.5, side, function (s) { return edgeLat(s, side, 0.16); }, { h: 0.86 });
+    barrierRun(6.5, 21.5, side, function (s) { return physEdge(s, side, 0.16); }, { step: 1.05, h: 0.82, cols: [[232, 228, 216], [182, 52, 42]], postEvery: 2 });
+    barrierRun(86, 124, side, function (s) { return physEdge(s, side, 0.16); }, { step: 1.3, h: 0.86 });
+    barrierRun(152.4, 166, side, function (s) { return physEdge(s, side, 0.16); }, { h: 0.86 });
+    barrierRun(180, 186.5, side, function (s) { return physEdge(s, side, 0.16); }, { h: 0.86 });
   }
   // start terrace hoarding boards on the ramp are the barrier run above
 
@@ -1416,28 +1559,15 @@ export function buildGeometry(route, walls, surface) {
 
   // ------------------------------------------------------- jump 1 set piece
   rampFascia(J1.start, J1.end, [[112, 90, 66], [196, 188, 172], [98, 78, 58], [176, 64, 52]]);
+  paintFeature(J1, 124, J1.end + 2.2, false);
   for (const side of [-1, 1]) {
-    const latFn = function (s) {
-      const edge = (side < 0 ? frame(s).L : frame(s).R) + 0.16;
-      const takeH = J1.take + 0.11, recvH = J1.recv + 0.13;
-      if (s <= J1.lip) {
-        const t = smoothstep(124, J1.lip - 0.2, s);
-        return side * (edge + (takeH - edge) * t);
-      }
-      if (s <= J1.landing) {
-        const t = smoothstep(J1.lip, J1.landing, s);
-        return side * (takeH + (recvH - takeH) * t);
-      }
-      const t = smoothstep(J1.landing, J1.end + 2.2, s);
-      return side * (recvH + (edge - recvH) * t);
-    };
-    barrierRun(124, J1.end + 2.2, side, latFn, { step: 1.1, h: 0.92, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [226, 182, 66]] });
+    barrierRun(124, J1.end + 2.2, side, function (s) { return physEdge(s, side, 0.16); }, { step: 1.1, h: 0.92, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [226, 182, 66]] });
   }
   trussArch(137.4, 5.35, 7);
   // lip flags
   for (const side of [-1, 1]) {
     const f = frame(J1.lip);
-    const lat = side * (J1.take + 0.28);
+    const lat = physEdge(J1.lip, side, 0.2);
     const a = pAbs(J1.lip, lat - 0.03, f.y + 0.92), b = pAbs(J1.lip, lat + 0.03, f.y + 0.92);
     addQuad(M.wood.id, J1.lip, [[a[0], f.y + 0.92, a[2]], [b[0], f.y + 0.92, b[2]], [b[0], f.y + 3.5, b[2]], [a[0], f.y + 3.5, a[2]]],
       [[0, 0], [0.06, 0], [0.06, 1.2], [0, 1.2]], [82, 62, 42], nBack(f), 0.9);
@@ -1448,7 +1578,7 @@ export function buildGeometry(route, walls, surface) {
   // ------------------------------------------------ Spianata Castelletto
   balustradeRun(188, 250, 1, function (s) { return apronAt(s, 1) + 0.08; }, 1.05, [170, 164, 152]);
   for (const side of [-1, 1]) {
-    barrierRun(186.5, 251.5, side, function (s) { return edgeLat(s, side, 0.16); }, { step: 1.5, h: 0.86, postEvery: 2 });
+    barrierRun(186.5, 251.5, side, function (s) { return physEdge(s, side, 0.16); }, { step: 1.5, h: 0.86, postEvery: 2 });
   }
   // piazza props on the open right apron
   stallAt(200, frame(200).R + 2.6);
@@ -1469,22 +1599,9 @@ export function buildGeometry(route, walls, surface) {
 
   // ------------------------------------------------ jump 2 set piece
   rampFascia(J2.start, J2.end, [[104, 84, 62], [176, 168, 152], [92, 74, 54], [58, 88, 126], [112, 90, 66]]);
+  paintFeature(J2, 267.4, J2.end + 2.4, false);
   for (const side of [-1, 1]) {
-    const latFn = function (s) {
-      const edge = (side < 0 ? frame(s).L : frame(s).R) + 0.16;
-      const takeH = J2.take + 0.11, recvH = J2.recv + 0.13;
-      if (s <= J2.lip) {
-        const t = smoothstep(267.4, J2.lip - 0.2, s);
-        return side * (edge + (takeH - edge) * t);
-      }
-      if (s <= J2.landing) {
-        const t = smoothstep(J2.lip, J2.landing, s);
-        return side * (takeH + (recvH - takeH) * t);
-      }
-      const t = smoothstep(J2.landing, J2.end + 2.4, s);
-      return side * (recvH + (edge - recvH) * t);
-    };
-    barrierRun(267.4, J2.end + 2.4, side, latFn, { step: 1.1, h: 0.94, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [58, 88, 126]] });
+    barrierRun(267.4, J2.end + 2.4, side, function (s) { return physEdge(s, side, 0.16); }, { step: 1.1, h: 0.94, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [58, 88, 126]] });
   }
   trussArch(281.4, 6.15, 9);
   // container and service van on the right-hand apron bay
@@ -1532,7 +1649,7 @@ export function buildGeometry(route, walls, surface) {
   // lip flags jump 2
   for (const side of [-1, 1]) {
     const f = frame(J2.lip);
-    const lat = side * (J2.take + 0.26);
+    const lat = physEdge(J2.lip, side, 0.2);
     const a = pAbs(J2.lip, lat - 0.03, f.y + 0.94), b = pAbs(J2.lip, lat + 0.03, f.y + 0.94);
     addQuad(M.wood.id, J2.lip, [[a[0], f.y + 0.94, a[2]], [b[0], f.y + 0.94, b[2]], [b[0], f.y + 3.6, b[2]], [a[0], f.y + 3.6, a[2]]],
       [[0, 0], [0.06, 0], [0.06, 1.2], [0, 1.2]], [82, 62, 42], nBack(f), 0.9);
@@ -1554,42 +1671,26 @@ export function buildGeometry(route, walls, surface) {
   backdropBlock(385, 399, 1, 2.5, 12.5, [190, 154, 118]);
   hoardingRun(386.5, 397.5, 1, 0.14, 2.05, SPONSOR, 2.6);
   for (const side of [-1, 1]) {
-    barrierRun(356, 360.5, side, function (s) { return edgeLat(s, side, 0.16); }, { h: 0.86 });
+    barrierRun(356, 360.5, side, function (s) { return physEdge(s, side, 0.16); }, { h: 0.86 });
   }
-  barrierRun(357, 387, 1, function (s) { return edgeLat(s, 1, 0.16); }, { h: 0.86 });
-  barrierRun(386, 399, -1, function (s) { return edgeLat(s, -1, 0.16); }, { h: 0.86 });
+  barrierRun(357, 387, 1, function (s) { return physEdge(s, 1, 0.16); }, { h: 0.86 });
+  barrierRun(386, 399, -1, function (s) { return physEdge(s, -1, 0.16); }, { h: 0.86 });
 
   // ------------------------------------------------ pergola finish jump
   rampFascia(FJ.start, FJ.end, [[100, 80, 58], [186, 178, 162], [88, 70, 52], [150, 52, 44]]);
+  paintFeature(FJ, 394.8, FJ.end + 4.2, true);
   for (const side of [-1, 1]) {
-    const latFn = function (s) {
-      const edge = (side < 0 ? frame(s).L : frame(s).R) + 0.16;
-      const baseHalf = FJ.half + 0.13;
-      if (s <= FJ.start) {
-        const t = smoothstep(394.8, FJ.start, s);
-        return side * (edge + (baseHalf - edge) * t);
-      }
-      if (s <= FJ.end) {
-        const shift = FJ.shift * smoothstep(FJ.openA, FJ.openB, s);
-        const half = FJ.half + 0.82 * smoothstep(FJ.openA, FJ.openB, s);
-        return shift + side * (half + 0.13);
-      }
-      const t = smoothstep(FJ.end, FJ.end + 4.2, s);
-      const shiftEnd = FJ.shift;
-      const halfEnd = FJ.half + 0.82 + 0.13;
-      return side * edge + (shiftEnd + side * halfEnd - side * edge) * (1 - t);
-    };
-    barrierRun(394.8, FJ.end + 4.2, side, latFn, { step: 1.05, h: 0.86, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42]] });
+    barrierRun(394.8, FJ.end + 4.2, side, function (s) { return physEdge(s, side, 0.16); }, { step: 1.05, h: 0.86, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42]] });
   }
   pergola(397, 424);
   for (const side of [-1, 1]) {
-    barrierRun(FJ.end + 4.2, 431.8, side, function (s) { return edgeLat(s, side, 0.16); }, { h: 0.88 });
+    barrierRun(FJ.end + 4.2, 431.8, side, function (s) { return physEdge(s, side, 0.16); }, { h: 0.88 });
   }
 
   // ------------------------------------------------------ finish straight
   finishArch(FINISH);
   for (const side of [-1, 1]) {
-    barrierRun(436.2, 438.5, side, function (s) { return edgeLat(s, side, 0.16); }, { h: 0.88 });
+    barrierRun(436.2, 438.5, side, function (s) { return physEdge(s, side, 0.16); }, { h: 0.88 });
     hoardingRun(438.5, 494, side, 0.14, 1.18, SPONSOR, 3.3);
   }
   // festival aprons: grandstands, team tents, podium, balustrade and sea view
