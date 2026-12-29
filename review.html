@@ -53,7 +53,7 @@
   <table id="audit"></table>
 </section>
 <script type="module">
-import { buildCourse, buildGeometry, genFixCrowd, CASTELLETTO_SKIN } from './assets/genmap.js';
+import { buildCourse, buildGeometry, genFixCrowd, CASTELLETTO_SKIN, COURSE } from './assets/genmap.js';
 
 const meta = document.getElementById('meta');
 try {
@@ -78,7 +78,7 @@ try {
   };
   const t0 = performance.now();
   const c = buildCourse(route, corridor);
-  const g = buildGeometry(c.route, c.walls, surface, c.arch);
+  const g = buildGeometry(c.route, c.walls, genSurface, c.arch);
   const ms = Math.round(performance.now() - t0);
   const rep = g.report || {};
   const F = g.faceCount;
@@ -253,7 +253,8 @@ try {
   add('faces', F, F > 0 && F <= 45000, '<= 45000');
   add('buffer bytes', totalBytes, totalBytes <= 4500000, '<= 4.5 MB');
   add('NaN faces', rep.nan, rep.nan === 0, '0');
-  add('max curvature', rep.maxCurvature, rep.maxCurvature <= 0.12, '<= 0.12');
+  const maxCurv = rep.maxCurvature;
+  add('max curvature', maxCurv, maxCurv <= 0.12, '<= 0.12');
   const st = rep.straights || {};
   for (const k of Object.keys(st)) add('straight ' + k, st[k], st[k] === 0, '0');
   const lfr = rep.lightfield || {};
