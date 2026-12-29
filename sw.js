@@ -1,15 +1,15 @@
 /* No Flat Ground — offline cache */
 'use strict';
 
-const VERSION = 'nfg-v35';
+const VERSION = 'nfg-v36';
 const APP = [
   './',
   './index.html',
   './manifest.webmanifest',
   './review.html',
-  './assets/style.css?v=35',
-  './assets/mobile.js?v=35',
-  './assets/game.js?v=35',
+  './assets/style.css?v=36',
+  './assets/mobile.js?v=36',
+  './assets/game.js?v=36',
   './assets/genmap.js',
   './assets/no-flat-ground.svg',
   './assets/brush.svg',
