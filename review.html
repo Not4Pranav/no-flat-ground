@@ -82,25 +82,30 @@ try {
   const ms = Math.round(performance.now() - t0);
   const rep = g.report || {};
   const F = g.faceCount;
-  const dv = new DataView(g.streets);
+  const buffers = [g.streets].concat((g.festival || []).map(function (grp) { return grp.buffer; }));
+  const totalBytes = buffers.reduce(function (a, b) { return a + b.byteLength; }, 0);
 
   // ---------------------------------------------------------------- plan
   const plan = document.getElementById('plan');
   const pc = plan.getContext('2d');
   let minx = 1e9, maxx = -1e9, minz = 1e9, maxz = -1e9;
   const quads = [];
-  for (let q = 0; q < F; q++) {
-    const o = q * 88;
-    const pts = [];
-    for (let v = 0; v < 4; v++) {
-      const x = dv.getFloat32(o + v * 12, true);
-      const z = -dv.getFloat32(o + v * 12 + 4, true);
-      const y = dv.getFloat32(o + v * 12 + 8, true);
-      pts.push([x, z, y]);
-      if (x < minx) minx = x; if (x > maxx) maxx = x;
-      if (z < minz) minz = z; if (z > maxz) maxz = z;
+  for (const buf of buffers) {
+    const dv = new DataView(buf);
+    const nq = buf.byteLength / 100;
+    for (let q = 0; q < nq; q++) {
+      const o = q * 88;
+      const pts = [];
+      for (let v = 0; v < 4; v++) {
+        const x = dv.getFloat32(o + v * 12, true);
+        const z = -dv.getFloat32(o + v * 12 + 4, true);
+        const y = dv.getFloat32(o + v * 12 + 8, true);
+        pts.push([x, z, y]);
+        if (x < minx) minx = x; if (x > maxx) maxx = x;
+        if (z < minz) minz = z; if (z > maxz) maxz = z;
+      }
+      quads.push({ pts: pts, m: dv.getUint8(o + 83), n: dv.getUint16(o + 86, true) });
     }
-    quads.push({ pts: pts, m: dv.getUint8(o + 83), n: dv.getUint16(o + 86, true) });
   }
   const pad = 12;
   const scale = Math.min((plan.width - pad * 2) / Math.max(1, maxx - minx), (plan.height - pad * 2) / Math.max(1, maxz - minz));
@@ -246,7 +251,7 @@ try {
   const checks = [];
   const add = function (name, value, ok, expect) { checks.push([name, value, ok, expect]); };
   add('faces', F, F > 0 && F <= 45000, '<= 45000');
-  add('buffer bytes', g.streets.byteLength, g.streets.byteLength <= 4500000, '<= 4.5 MB');
+  add('buffer bytes', totalBytes, totalBytes <= 4500000, '<= 4.5 MB');
   add('NaN faces', rep.nan, rep.nan === 0, '0');
   add('max curvature', rep.maxCurvature, rep.maxCurvature <= 0.12, '<= 0.12');
   const st = rep.straights || {};
@@ -334,6 +339,9 @@ try {
   const spec = rep.spectacles || {};
   add('spectacles', spec.count, spec.count >= 18, '>= 18');
   add('spectacle clearance', spec.clearance, spec.clearance >= 6, '>= 6 m');
+  const fest = rep.festival || {};
+  add('festival groups', fest.groups, fest.groups >= 18, '>= 18');
+  add('festival bursts', fest.bursts, fest.bursts === 8, '8');
   add('generation time', ms + ' ms', ms < 500, '< 500 ms');
   let bad = 0;
   const table = document.getElementById('audit');
@@ -343,7 +351,7 @@ try {
     html += '<tr><td>' + ch[0] + '</td><td class="' + (ch[2] ? 'ok' : 'bad') + '">' + String(ch[1]) + '</td><td>' + ch[3] + '</td></tr>';
   }
   table.innerHTML = html;
-  meta.innerHTML = 'Faces: <b>' + F + '</b> · buffer <b>' + (g.streets.byteLength / 1024).toFixed(0) + ' KB</b> · generated in <b>' + ms + ' ms</b> · checks: <b class="' + (bad ? 'bad' : 'ok') + '">' + (bad ? bad + ' failed' : 'all passed') + '</b>';
+  meta.innerHTML = 'Faces: <b>' + F + '</b> · buffer <b>' + (totalBytes / 1024).toFixed(0) + ' KB</b> · generated in <b>' + ms + ' ms</b> · checks: <b class="' + (bad ? 'bad' : 'ok') + '">' + (bad ? bad + ' failed' : 'all passed') + '</b>';
   window.__report = rep;
 } catch (err) {
   meta.textContent = 'Failed: ' + (err && err.stack || err);

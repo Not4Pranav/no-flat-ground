@@ -661,6 +661,21 @@ export function buildGeometry(route, walls, surface, archWalls) {
   const trees = [];
   const propRects = [];
   const buildStats = { masts: 0, facadeGaps: 0, anchorsMissing: 0 };
+  let faceGroup = null;
+  const festivalMeta = new Map();
+
+  function beginFestival(id, pivot, mode, extra) {
+    faceGroup = id;
+    festivalMeta.set(id, Object.assign({
+      id: id,
+      pivot: [pivot[0], pivot[1], pivot[2]],
+      mode: mode
+    }, extra || {}));
+  }
+
+  function endFestival() {
+    faceGroup = null;
+  }
 
   function addRect(s0, s1, lat0, lat1) {
     propRects.push({
@@ -869,8 +884,9 @@ export function buildGeometry(route, walls, surface, archWalls) {
     return width;
   }
 
-  function fireworkBurst(s, lat, yRel, R, palette, seed) {
+  function fireworkBurst(s, lat, yRel, R, palette, seed, triggerS, id) {
     const c = pAbs(s, lat, surface(s) + yRel);
+    beginFestival(id, c, 'burst', { triggerS: triggerS });
     const rng = makeRng(seed >>> 0);
     for (let k = 0; k < 15; k++) {
       const u = rng() * 2 - 1;
@@ -898,10 +914,12 @@ export function buildGeometry(route, walls, surface, archWalls) {
     }
     addTri(M.banner.id, s, [[c[0] - 0.7, c[1], c[2]], [c[0] + 0.7, c[1], c[2]], [c[0], c[1] + 0.8, c[2]]], [[0, 0], [0.3, 0], [0.15, 0.2]], [255, 248, 222], null, 1.3, 1);
     addTri(M.banner.id, s, [[c[0], c[1] - 0.7, c[2]], [c[0], c[1] + 0.7, c[2]], [c[0] + 0.2, c[1], c[2] + 0.7]], [[0, 0], [0.3, 0], [0.15, 0.2]], [255, 248, 222], null, 1.3, 1);
+    endFestival();
     noteSpec();
   }
 
-  function flameCrown(s, latA, latB, yBase, count, scale) {
+  function flameCrown(s, latA, latB, yBase, count, scale, id) {
+    beginFestival(id, pAbs(s, (latA + latB) * 0.5, yBase), 'flicker', { phase: s * 0.37 });
     const rng = makeRng(((s * 99177) + 17) >>> 0);
     const cols = [[232, 72, 32], [248, 150, 36], [252, 204, 66], [255, 234, 148]];
     for (let k = 0; k < count; k++) {
@@ -916,13 +934,17 @@ export function buildGeometry(route, walls, surface, archWalls) {
         [pAbs(s - 0.05, lat - w * 0.55, yBase + 0.05), pAbs(s - 0.05, lat + w * 0.55, yBase + 0.05), pAbs(s - 0.05, lat + sway * 0.7, yBase + h * 0.62)],
         [[0, 0], [0.2, 0], [0.1, 0.4]], cols[2 + (k % 2)], null, 1.28, 1);
     }
+    endFestival();
     noteSpec();
   }
 
   function balloonAt(s, lat, yRel, R, colors, opts) {
     opts = opts || {};
+    const groupId = opts.group;
+    const phase = opts.phase || 0;
     const yC = surface(s) + yRel;
     const H = R * 2.2;
+    beginFestival(groupId, pAbs(s, lat, yC), 'bob', { phase: phase });
     const pts = [];
     for (let i = 0; i <= 6; i++) pts.push(pAbs(s, lat, yC - H * 0.5 + H * i / 6));
     sphereAlong(pts, R, 10, M.banner.id, function (i, j) { return colors[j % colors.length]; }, { s: s, amb: 1.02, open: 1 });
@@ -934,10 +956,14 @@ export function buildGeometry(route, walls, surface, archWalls) {
           function () { return 0.035; }, 4, M.iron.id, [58, 56, 52], { s: s, amb: 0.85, open: 1 });
       }
     }
+    const yD = yBot - 6.6;
+    if (opts.disco) {
+      tube([pAbs(s, lat, yBot - 2.32), pAbs(s, lat, yD + 2.9)], function () { return 0.055; }, 4, M.iron.id, [58, 56, 52], { s: s, amb: 0.82, open: 1 });
+    }
+    endFestival();
     noteSpec();
     if (opts.disco) {
-      const yD = yBot - 6.6;
-      tube([pAbs(s, lat, yBot - 2.32), pAbs(s, lat, yD + 2.9)], function () { return 0.055; }, 4, M.iron.id, [58, 56, 52], { s: s, amb: 0.82, open: 1 });
+      beginFestival('disco', pAbs(s, lat, yD), 'spin', { parent: groupId, phase: phase });
       const dp = [];
       for (let i = 0; i <= 8; i++) dp.push(pAbs(s, lat, yD - 2.9 + 5.8 * i / 8));
       sphereAlong(dp, 2.9, 10, M.glass.id, function (i, j) { return SPARKLE[(i * 3 + j) % SPARKLE.length]; }, { s: s, amb: 1.08, open: 1 });
@@ -949,6 +975,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
           [[c[0] + cx - 0.25, c[1] + sy, c[2] - 0.4], [c[0] + cx + 0.25, c[1] + sy, c[2] - 0.4], [c[0] + cx, c[1] + sy + 0.2, c[2] + 0.35]],
           [[0, 0], [0.2, 0], [0.1, 0.2]], [255, 246, 196], null, 1.3, 1);
       }
+      endFestival();
       noteSpec();
     }
   }
@@ -956,6 +983,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
   function blimpAt(s, lat, yRel) {
     const f = frame(s);
     const yC = surface(s) + yRel;
+    beginFestival('blimp', pAbs(s, lat, yC), 'blimp', { phase: 0.6 });
     const pts = [];
     for (let i = 0; i <= 8; i++) pts.push(pAbs(s, lat - 11 + 22 * i / 8, yC));
     sphereAlong(pts, 3.5, 10, M.banner.id, function (i, j) {
@@ -980,6 +1008,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
           function () { return 0.04; }, 4, M.iron.id, [58, 56, 52], { s: s, amb: 0.82, open: 1 });
       }
     }
+    endFestival();
     noteSpec();
   }
 
@@ -1110,6 +1139,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
     // whale tail
     {
       const ws = 486, wC = seaLat(ws, 20, 1);
+      beginFestival('whale', pAbs(ws, wC, SEA_Y), 'sway', { phase: 1.1 });
       const stemRel = [[0, 0, 0], [0.1, 0.05, 3], [0.25, 0.1, 6.8], [0.42, 0.08, 10.5], [0.55, -0.03, 13.8], [0.62, -0.12, 16.4]];
       const stemPts = stemRel.map(function (o) { return pAbs(ws + o[0], wC + o[1], SEA_Y + o[2]); });
       tube(stemPts, function (t) { return 2.25 - 1.15 * t; }, 6, M.banner.id, function (i) {
@@ -1122,23 +1152,26 @@ export function buildGeometry(route, walls, surface, archWalls) {
           return i % 2 === 0 ? [40, 72, 98] : [96, 132, 156];
         }, { s: ws, amb: 0.98, open: 1, scaleN: 0.2, scaleB: 1 });
       }
+      endFestival();
       foamRing(ws, wC, 7.2, 0x7a11);
       noteSpec();
     }
     // kraken
     {
       const teal = [30, 100, 104], mint = [152, 214, 196];
-      const tentacle = function (s0, dLat, offs, r0, r1, baseCol, bandCol, seed) {
+      const tentacle = function (s0, dLat, offs, r0, r1, baseCol, bandCol, seed, id) {
         const lat0 = seaLat(s0, dLat, 1);
         const pts = offs.map(function (o) { return pAbs(s0 + o[0], lat0 + o[1], SEA_Y + o[2]); });
+        beginFestival(id, pAbs(s0, lat0, SEA_Y), 'sway', { phase: s0 * 0.13 + dLat * 0.04 });
         tube(pts, function (t) { return r0 + (r1 - r0) * t; }, 6, M.banner.id, function (i) {
           return i % 2 === 0 ? baseCol : bandCol;
         }, { s: s0, amb: 0.98, open: 1 });
+        endFestival();
         foamRing(s0, lat0, 4.5 + r0 * 1.8, seed);
         return { s0: s0, lat0: lat0, offs: offs, r0: r0, r1: r1 };
       };
-      tentacle(450, 10, [[0, 0, 0], [0.1, 0.9, 2.5], [0.3, 1.8, 6], [0.7, 2.4, 9.5], [1.3, 2.2, 12], [2.0, 1.0, 13.6], [2.6, -0.6, 14], [3.0, -2.2, 12.2]], 1.55, 0.22, teal, mint, 0x7e1);
-      const arch = tentacle(458, 8, [[0, 0, 0], [0.2, -0.4, 4.5], [0.5, -1.8, 9.5], [0.8, -4.2, 14.5], [1.1, -7.2, 19.5], [1.35, -10.4, 23.6], [1.55, -13.4, 26], [1.7, -15.6, 25.2], [1.8, -17.2, 22.5]], 1.7, 0.26, [46, 104, 116], [164, 222, 204], 0x7e2);
+      tentacle(450, 10, [[0, 0, 0], [0.1, 0.9, 2.5], [0.3, 1.8, 6], [0.7, 2.4, 9.5], [1.3, 2.2, 12], [2.0, 1.0, 13.6], [2.6, -0.6, 14], [3.0, -2.2, 12.2]], 1.55, 0.22, teal, mint, 0x7e1, 'kraken1');
+      const arch = tentacle(458, 8, [[0, 0, 0], [0.2, -0.4, 4.5], [0.5, -1.8, 9.5], [0.8, -4.2, 14.5], [1.1, -7.2, 19.5], [1.35, -10.4, 23.6], [1.55, -13.4, 26], [1.7, -15.6, 25.2], [1.8, -17.2, 22.5]], 1.7, 0.26, [46, 104, 116], [164, 222, 204], 0x7e2, 'kraken2');
       let minClear = 99;
       for (let i = 0; i < arch.offs.length; i++) {
         const o = arch.offs[i];
@@ -1153,22 +1186,23 @@ export function buildGeometry(route, walls, surface, archWalls) {
         }
       }
       if (minClear === 99) minClear = 16;
-      tentacle(470, 22, [[0, 0, 0], [0.2, 0.8, 4], [0.6, 1.4, 9], [1.2, 0.8, 13], [1.8, -0.8, 15.5], [2.4, -2.4, 14.2]], 1.25, 0.2, teal, mint, 0x7e3);
-      tentacle(480, 12, [[0, 0, 0], [0.1, 1.0, 4], [0.4, 1.8, 9], [0.8, 1.4, 13.5], [1.3, 0.2, 16.5], [1.9, -1.4, 17.6], [2.5, -2.8, 15.6]], 1.35, 0.22, [46, 104, 116], [164, 222, 204], 0x7e4);
+      tentacle(470, 22, [[0, 0, 0], [0.2, 0.8, 4], [0.6, 1.4, 9], [1.2, 0.8, 13], [1.8, -0.8, 15.5], [2.4, -2.4, 14.2]], 1.25, 0.2, teal, mint, 0x7e3, 'kraken3');
+      tentacle(480, 12, [[0, 0, 0], [0.1, 1.0, 4], [0.4, 1.8, 9], [0.8, 1.4, 13.5], [1.3, 0.2, 16.5], [1.9, -1.4, 17.6], [2.5, -2.8, 15.6]], 1.35, 0.22, [46, 104, 116], [164, 222, 204], 0x7e4, 'kraken4');
       noteSpec(minClear);
     }
     // sky parade
-    balloonAt(18, seaLat(18, 7, 1), 28, 4.2, [[56, 128, 82], [240, 236, 224], [194, 54, 46]]);
-    balloonAt(224, seaLat(224, 16, 1), 24, 4.6, [[54, 126, 80], [242, 238, 226], [192, 52, 44]], { disco: true });
-    balloonAt(488, seaLat(488, 26, 1), 26, 4.4, [[58, 120, 176], [244, 198, 78], [242, 238, 228]]);
+    balloonAt(18, seaLat(18, 7, 1), 28, 4.2, [[56, 128, 82], [240, 236, 224], [194, 54, 46]], { group: 'balloonStart', phase: 0.3 });
+    balloonAt(224, seaLat(224, 16, 1), 24, 4.6, [[54, 126, 80], [242, 238, 226], [192, 52, 44]], { group: 'balloonPiazza', phase: 1.7, disco: true });
+    balloonAt(488, seaLat(488, 26, 1), 26, 4.4, [[58, 120, 176], [244, 198, 78], [242, 238, 228]], { group: 'balloonFinish', phase: 3.1 });
     blimpAt(462, 0, 40);
-    fireworkBurst(92, -6, 44, 5.5, [[255, 90, 140], [255, 214, 86], [255, 255, 240]], 0x921);
-    fireworkBurst(140, 18, 46, 6.2, [[92, 220, 255], [255, 214, 86], [180, 255, 150]], 0x922);
-    fireworkBurst(204, 26, 48, 6.8, [[255, 96, 150], [126, 224, 255], [255, 232, 120]], 0x923);
-    fireworkBurst(238, -14, 50, 6.4, [[255, 214, 86], [255, 120, 92], [160, 255, 190]], 0x924);
-    fireworkBurst(452, -16, 44, 6.5, [[255, 96, 150], [255, 232, 120], [140, 220, 255]], 0x925);
-    fireworkBurst(472, 16, 48, 7.2, [[255, 232, 120], [255, 110, 92], [160, 255, 190]], 0x926);
-    fireworkBurst(492, -8, 42, 5.8, [[150, 220, 255], [255, 120, 180], [255, 240, 180]], 0x927);
+    fireworkBurst(92, -6, 44, 5.5, [[255, 90, 140], [255, 214, 86], [255, 255, 240]], 0x921, 92, 'burst0');
+    fireworkBurst(140, 16, 46, 6.2, [[92, 220, 255], [255, 214, 86], [180, 255, 150]], 0x922, 134.76, 'burst1');
+    fireworkBurst(188, 16, 46, 6.0, [[255, 96, 150], [126, 224, 255], [255, 232, 120]], 0x923, 185.5, 'burst2');
+    fireworkBurst(204, 20, 48, 6.8, [[255, 96, 150], [126, 224, 255], [255, 232, 120]], 0x924, 204, 'burst3');
+    fireworkBurst(281, 16, 46, 6.4, [[255, 232, 120], [255, 110, 92], [160, 255, 190]], 0x925, 277.68, 'burst4');
+    fireworkBurst(314, -6, 44, 5.8, [[150, 220, 255], [255, 120, 180], [255, 240, 180]], 0x926, 314, 'burst5');
+    fireworkBurst(404, 12, 44, 6.0, [[255, 96, 150], [255, 232, 120], [140, 220, 255]], 0x927, 404, 'burst6');
+    fireworkBurst(440, -10, 46, 7.0, [[255, 232, 120], [255, 110, 92], [160, 255, 190]], 0x928, 434, 'burst7');
     // force banner and masts
     {
       const bs = 446;
@@ -1200,10 +1234,10 @@ export function buildGeometry(route, walls, surface, archWalls) {
       noteSpec(7.2);
     }
     trophyAt(474, 1);
-    const fA = frame(137.4); flameCrown(137.4, -(fA.L - 0.05), fA.R - 0.05, fA.y + 5.35 - 0.02, 6, 1.25);
-    const fB = frame(187.75); flameCrown(187.75, -(fB.L - 0.05), fB.R - 0.05, fB.y + 5.0 - 0.02, 6, 1.25);
-    const fC = frame(281.4); flameCrown(281.4, -(fC.L - 0.05), fC.R - 0.05, fC.y + 6.15 - 0.02, 6, 1.35);
-    const fD = frame(434); flameCrown(434, -(fD.L + 0.02), fD.R + 0.02, fD.y + 5.03, 7, 1.45);
+    const fA = frame(137.4); flameCrown(137.4, -(fA.L - 0.05), fA.R - 0.05, fA.y + 5.35 - 0.02, 6, 1.25, 'flame137');
+    const fB = frame(187.75); flameCrown(187.75, -(fB.L - 0.05), fB.R - 0.05, fB.y + 5.0 - 0.02, 6, 1.25, 'flame188');
+    const fC = frame(281.4); flameCrown(281.4, -(fC.L - 0.05), fC.R - 0.05, fC.y + 6.15 - 0.02, 6, 1.35, 'flame281');
+    const fD = frame(434); flameCrown(434, -(fD.L + 0.02), fD.R + 0.02, fD.y + 5.03, 7, 1.45, 'flame434');
   }
 
   function blockOf(s) {
@@ -1224,7 +1258,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
       m: mat, b: blockOf(s), pts: pts, uvs: uvs, tint: tint,
       nrm: nrm || null, amb: amb === undefined ? 1 : amb,
       open: open === undefined ? openAt(s) : open,
-      quad: true
+      g: faceGroup, quad: true
     });
   }
 
@@ -1233,7 +1267,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
       m: mat, b: blockOf(s), pts: pts, uvs: uvs, tint: tint,
       nrm: nrm || null, amb: amb === undefined ? 1 : amb,
       open: open === undefined ? openAt(s) : open,
-      quad: false
+      g: faceGroup, quad: false
     });
   }
 
@@ -3106,13 +3140,6 @@ export function buildGeometry(route, walls, surface, archWalls) {
   }
 
   // --------------------------------------------------------------- finalize
-  faces.sort(function (a, b) { return a.b - b.b || a.m - b.m; });
-  const F = faces.length;
-  const buffer = new ArrayBuffer(F * 88 + F * 12);
-  const dv = new DataView(buffer);
-  const u8 = new Uint8Array(buffer);
-  const BOUNCE_BASE = F * 88;
-
   function subv(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
   function crossv(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
   function dotv(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
@@ -3123,58 +3150,98 @@ export function buildGeometry(route, walls, surface, archWalls) {
 
   const sky = [66, 72, 84], ground = [40, 38, 36];
   let nanCount = 0, degenCount = 0;
-  for (let q = 0; q < F; q++) {
-    const face = faces[q];
-    let pts = face.pts, uvs = face.uvs;
-    let cr = crossv(subv(pts[1], pts[0]), subv(pts[2], pts[0]));
-    const mag = Math.hypot(cr[0], cr[1], cr[2]);
-    if (!(mag > 1e-6)) degenCount++;
-    let n = normv(cr);
-    for (let v = 0; v < pts.length; v++) {
-      if (!isFinite(pts[v][0] + pts[v][1] + pts[v][2])) { nanCount++; break; }
-    }
-    if (face.nrm) {
-      const t = face.nrm;
-      if (dotv(n, t) < 0) {
-        pts = pts.slice().reverse();
-        uvs = uvs.slice().reverse();
-        n = [-n[0], -n[1], -n[2]];
+  function encodeFaces(list) {
+    list.sort(function (a, b) { return a.b - b.b || a.m - b.m; });
+    const count = list.length;
+    const buf = new ArrayBuffer(count * 88 + count * 12);
+    const dv = new DataView(buf);
+    const u8 = new Uint8Array(buf);
+    const bounceBase = count * 88;
+    for (let q = 0; q < count; q++) {
+      const face = list[q];
+      let pts = face.pts, uvs = face.uvs;
+      let cr = crossv(subv(pts[1], pts[0]), subv(pts[2], pts[0]));
+      const mag = Math.hypot(cr[0], cr[1], cr[2]);
+      if (!(mag > 1e-6)) degenCount++;
+      let n = normv(cr);
+      for (let v = 0; v < pts.length; v++) {
+        if (!isFinite(pts[v][0] + pts[v][1] + pts[v][2])) { nanCount++; break; }
+      }
+      if (face.nrm) {
+        const t = face.nrm;
+        if (dotv(n, t) < 0) {
+          pts = pts.slice().reverse();
+          uvs = uvs.slice().reverse();
+          n = [-n[0], -n[1], -n[2]];
+        }
+      }
+      if (!isFinite(n[0]) || Math.abs(n[0]) + Math.abs(n[1]) + Math.abs(n[2]) < 0.001) n = [0, 1, 0];
+      const o = q * 88;
+      const vcount = face.quad ? 4 : 3;
+      for (let v = 0; v < 4; v++) {
+        const idx = v < vcount ? v : vcount - 1;
+        const p = pts[idx];
+        dv.setFloat32(o + v * 12, p[0], true);
+        dv.setFloat32(o + v * 12 + 4, -p[2], true);
+        dv.setFloat32(o + v * 12 + 8, p[1], true);
+        const uv = uvs[idx] || [0, 0];
+        dv.setFloat32(o + 48 + v * 8, uv[0], true);
+        dv.setFloat32(o + 48 + v * 8 + 4, uv[1], true);
+      }
+      u8[o + 80] = Math.max(0, Math.min(255, Math.round(face.tint[0])));
+      u8[o + 81] = Math.max(0, Math.min(255, Math.round(face.tint[1])));
+      u8[o + 82] = Math.max(0, Math.min(255, Math.round(face.tint[2])));
+      u8[o + 83] = face.m;
+      dv.setUint16(o + 84, face.b, true);
+      dv.setUint16(o + 86, face.quad ? 4 : 3, true);
+
+      const tB = Math.max(0, Math.min(1, (n[1] + 1) * 0.5));
+      const sh = face.amb * face.open;
+      const bc = [
+        Math.max(0, Math.min(255, Math.round((ground[0] + (sky[0] - ground[0]) * tB) * sh))),
+        Math.max(0, Math.min(255, Math.round((ground[1] + (sky[1] - ground[1]) * tB) * sh))),
+        Math.max(0, Math.min(255, Math.round((ground[2] + (sky[2] - ground[2]) * tB) * sh)))
+      ];
+      const bo = bounceBase + q * 12;
+      for (let v = 0; v < 4; v++) {
+        u8[bo + v * 3] = bc[0];
+        u8[bo + v * 3 + 1] = bc[1];
+        u8[bo + v * 3 + 2] = bc[2];
       }
     }
-    if (!isFinite(n[0]) || Math.abs(n[0]) + Math.abs(n[1]) + Math.abs(n[2]) < 0.001) n = [0, 1, 0];
-    const o = q * 88;
-    const count = face.quad ? 4 : 3;
-    for (let v = 0; v < 4; v++) {
-      const idx = v < count ? v : count - 1;
-      const p = pts[idx];
-      dv.setFloat32(o + v * 12, p[0], true);
-      dv.setFloat32(o + v * 12 + 4, -p[2], true);
-      dv.setFloat32(o + v * 12 + 8, p[1], true);
-      const uv = uvs[idx] || [0, 0];
-      dv.setFloat32(o + 48 + v * 8, uv[0], true);
-      dv.setFloat32(o + 48 + v * 8 + 4, uv[1], true);
-    }
-    u8[o + 80] = Math.max(0, Math.min(255, Math.round(face.tint[0])));
-    u8[o + 81] = Math.max(0, Math.min(255, Math.round(face.tint[1])));
-    u8[o + 82] = Math.max(0, Math.min(255, Math.round(face.tint[2])));
-    u8[o + 83] = face.m;
-    dv.setUint16(o + 84, face.b, true);
-    dv.setUint16(o + 86, face.quad ? 4 : 3, true);
-
-    const tB = Math.max(0, Math.min(1, (n[1] + 1) * 0.5));
-    const sh = face.amb * face.open;
-    const bc = [
-      Math.max(0, Math.min(255, Math.round((ground[0] + (sky[0] - ground[0]) * tB) * sh))),
-      Math.max(0, Math.min(255, Math.round((ground[1] + (sky[1] - ground[1]) * tB) * sh))),
-      Math.max(0, Math.min(255, Math.round((ground[2] + (sky[2] - ground[2]) * tB) * sh)))
-    ];
-    const bo = BOUNCE_BASE + q * 12;
-    for (let v = 0; v < 4; v++) {
-      u8[bo + v * 3] = bc[0];
-      u8[bo + v * 3 + 1] = bc[1];
-      u8[bo + v * 3 + 2] = bc[2];
-    }
+    return buf;
   }
+
+  const groupMap = new Map();
+  for (const face of faces) {
+    if (!face.g) continue;
+    let arr = groupMap.get(face.g);
+    if (!arr) { arr = []; groupMap.set(face.g, arr); }
+    arr.push(face);
+  }
+  const mainFaces = faces.filter(function (f) { return !f.g; });
+  const buffer = encodeFaces(mainFaces);
+  const festival = [];
+  let festivalFaces = 0, festivalBytes = 0;
+  for (const [id, meta] of festivalMeta) {
+    const list = groupMap.get(id);
+    if (!list || !list.length) continue;
+    const buf = encodeFaces(list);
+    festivalFaces += list.length;
+    festivalBytes += buf.byteLength;
+    festival.push({
+      id: id,
+      parent: meta.parent || null,
+      pivot: meta.pivot,
+      mode: meta.mode,
+      triggerS: meta.triggerS === undefined ? null : meta.triggerS,
+      phase: meta.phase === undefined ? 0 : meta.phase,
+      faces: list.length,
+      buffer: buf
+    });
+  }
+  const F = mainFaces.length + festivalFaces;
+  const totalBytes = buffer.byteLength + festivalBytes;
 
   const lightfield = buildLightfield(rows);
   const lfu = new Uint8Array(lightfield);
@@ -3225,7 +3292,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
   if (globalThis.NFG) globalThis.NFG.genPropRects = propRects;
   const report = {
     faceCount: F,
-    bytes: buffer.byteLength,
+    bytes: totalBytes,
     nan: nanCount,
     degenerate: degenCount,
     maxCurvature: +maxCurv.toFixed(4),
@@ -3252,6 +3319,12 @@ export function buildGeometry(route, walls, surface, archWalls) {
       count: specStats.count,
       clearance: +specStats.clearance.toFixed(2)
     },
+    festival: {
+      groups: festival.length,
+      faces: festivalFaces,
+      bytes: festivalBytes,
+      bursts: festival.filter(function (g) { return g.mode === 'burst'; }).length
+    },
     checks: {
       finishArchClear: finishArchClear,
       trussClear: +trussClear.toFixed(3),
@@ -3261,11 +3334,13 @@ export function buildGeometry(route, walls, surface, archWalls) {
       handrailOffset: 0.06,
       barrierOffset: 0.07,
       hoardingOffset: 0.06,
-      spectacleClearance: +specStats.clearance.toFixed(2)
+      spectacleClearance: +specStats.clearance.toFixed(2),
+      festivalGroups: festival.length
     }
   };
   return {
     streets: buffer,
+    festival: festival,
     trees: [],
     paint: [],
     lightfield: lightfield,
