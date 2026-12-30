@@ -4,10 +4,10 @@
 /* No Flat Ground — offline edition additions */
 html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{background:#121416}
-#race .regions,#race [data-board] ol,#race #publish{display:none!important}
-#race .board-note{display:block}
-#race .board-note span:not(:empty){margin-top:1em;color:#d4d7d9;font-weight:600;letter-spacing:.015em}
-#race [data-board]{margin-top:.85em}
+html.nfg-local-only #race .regions,html.nfg-local-only #race [data-board] ol,html.nfg-local-only #race #publish{display:none!important}
+html.nfg-local-only #race .board-note{display:block}
+html.nfg-local-only #race .board-note span:not(:empty){margin-top:1em;color:#d4d7d9;font-weight:600;letter-spacing:.015em}
+html.nfg-local-only #race [data-board]{margin-top:.85em}
 #graphics .profile-field small{display:block;clear:both;padding-top:.7em;color:#d4d7db;letter-spacing:.035em;font:600 .81em/1.35 Arial,sans-serif;text-transform:none}
 #graphics .profile-field div{transform:none}
 html.nfg-standalone #expand{display:none}

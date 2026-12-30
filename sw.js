@@ -1,15 +1,15 @@
 /* No Flat Ground — offline cache */
 'use strict';
 
-const VERSION = 'nfg-v45';
+const VERSION = 'nfg-v46';
 const APP = [
   './',
   './index.html',
   './manifest.webmanifest',
   './review.html',
-  './assets/style.css?v=45',
-  './assets/mobile.js?v=45',
-  './assets/game.js?v=45',
+  './assets/style.css?v=46',
+  './assets/mobile.js?v=46',
+  './assets/game.js?v=46',
   './assets/genmap.js',
   './assets/no-flat-ground.svg',
   './assets/brush.svg',
@@ -154,6 +154,7 @@ self.addEventListener('fetch', function (event) {
   let url;
   try { url = new URL(request.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.indexOf('/api/') === 0) return;
   if (url.href.indexOf('no-flat-ground-scores') !== -1) return;
 
   // Page loads: try the network so updates arrive, fall back to the shell offline.

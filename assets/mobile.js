@@ -36,7 +36,7 @@
   var LITE_KEYS = ['rectilinear', 'cleanLens', 'highlights', 'localLighting'];
   var LITE_DEFAULTS = { rectilinear: '1', cleanLens: '1', highlights: '0' };
   var MARK = 'nfg';
-  var OFFLINE_NOTE = 'Offline edition — best times are saved on this device.';
+  var OFFLINE_NOTE = 'Local only — best times are saved on this device.';
   var SCORE_HOST = 'no-flat-ground-scores';
 
   var where = new URL(location.href);
@@ -70,6 +70,14 @@
     try { mood = localStorage.getItem(MOOD_KEY) === 'golden' ? 'golden' : 'day'; } catch (e) { mood = 'day'; }
   }
   var goldenMood = mood === 'golden';
+  var ONLINE_KEY = 'nfg.online';
+  var requestedOnline = q.get('online');
+  var online = requestedOnline === '0' || requestedOnline === 'off' ? false :
+    requestedOnline === '1' || requestedOnline === 'on' ? true : null;
+  if (online === null) {
+    try { online = localStorage.getItem(ONLINE_KEY) !== '0'; } catch (e) { online = true; }
+  }
+  try { document.documentElement.classList.toggle('nfg-local-only', !online); } catch (e) {}
 
   // Remember which Lite parameters were supplied by the player, never treating
   // the ones this script adds as permanent.
@@ -105,7 +113,7 @@
   }
   writeUrl(profile);
 
-  window.NFG = { profile: profile, lite: lite, safe: safe, lean: lean, coarse: coarse, tilt: false, tiltSteer: 0, touchSteer: false, mapId: mapId, gen: mapId === 'castelletto', genMood: mood, mapLabel: mapInfo.label, mapSplits: mapInfo.splits };
+  window.NFG = { profile: profile, lite: lite, safe: safe, lean: lean, coarse: coarse, tilt: false, tiltSteer: 0, touchSteer: false, mapId: mapId, gen: mapId === 'castelletto', genMood: mood, online: online, mapLabel: mapInfo.label, mapSplits: mapInfo.splits };
 
   try {
     if (localStorage.getItem('nfg.gfxDefaults') !== '19') {
@@ -114,14 +122,43 @@
     }
   } catch (e) {}
 
-  // The original public score worker has no CORS headers and this edition is
-  // local-only. Refuse its requests before the engine can make them.
+  // The original score worker has no CORS headers. When online best times are
+  // enabled, route its requests through this site's same-origin leaderboard API;
+  // local-only mode rejects them before the engine can reach the network.
   var rawFetch = window.fetch ? window.fetch.bind(window) : null;
   if (rawFetch) {
     window.fetch = function (input, init) {
       var target = typeof input === 'string' ? input : (input && input.url) || '';
-      if (target.indexOf(SCORE_HOST) !== -1) return Promise.reject(new TypeError('Offline edition'));
-      return rawFetch(input, init);
+      if (target.indexOf(SCORE_HOST) === -1) return rawFetch(input, init);
+      if (!online) return Promise.reject(new TypeError('Local only'));
+      try {
+        var src = new URL(target, location.href);
+        var dest = new URL('/api/scores', location.origin);
+        var keep = ['mode', 'limit', 'scope'];
+        for (var i = 0; i < keep.length; i++) {
+          var val = src.searchParams.get(keep[i]);
+          if (val !== null) dest.searchParams.set(keep[i], val);
+        }
+        dest.searchParams.set('map', mapId);
+        var opts = {};
+        if (init) {
+          for (var key in init) {
+            if (Object.prototype.hasOwnProperty.call(init, key)) opts[key] = init[key];
+          }
+        }
+        if (opts.body && typeof opts.body === 'string') {
+          try {
+            var payload = JSON.parse(opts.body);
+            if (payload && typeof payload === 'object') {
+              payload.map = mapId;
+              opts.body = JSON.stringify(payload);
+            }
+          } catch (e) {}
+        }
+        return rawFetch(dest.href, opts);
+      } catch (e) {
+        return Promise.reject(e);
+      }
     };
   }
 
@@ -150,6 +187,7 @@
   }
 
   function fixBoard() {
+    if (online) return;
     var note = document.querySelector('#rankings .board-note');
     if (!note) return;
     var span = note.querySelector('span');
@@ -436,6 +474,40 @@
     });
   }
 
+  function addOnlineField() {
+    var form = document.querySelector('#graphics form');
+    if (!form || form.querySelector('input[name="online"]')) return;
+    var field = document.createElement('fieldset');
+    field.className = 'profile-field online-field';
+    field.innerHTML =
+      '<legend>Best times</legend><div>' +
+      '<label><input type="radio" name="online" value="1"' + (online ? ' checked' : '') + '><span>Online</span></label>' +
+      '<label><input type="radio" name="online" value="0"' + (!online ? ' checked' : '') + '><span>Local only</span></label>' +
+      '</div><small class="online-note">Online shows Worldwide and country top ten lists and lets you post a rider name, time and country. Local only keeps best times on this device. Offline play works either way. Changing this reloads the game.</small>';
+    var footer = form.querySelector('footer');
+    if (footer) footer.before(field); else form.append(field);
+    form.addEventListener('submit', function () {
+      var picked = form.querySelector('input[name="online"]:checked');
+      if (!picked) return;
+      var nextOnline = picked.value === '1';
+      if (nextOnline === online) return;
+      window.setTimeout(function () { switchOnline(nextOnline); }, 80);
+    });
+  }
+
+  function switchOnline(nextOnline) {
+    try { localStorage.setItem(ONLINE_KEY, nextOnline ? '1' : '0'); } catch (e) {}
+    try {
+      var next = new URL(location.href);
+      if (nextOnline) next.searchParams.delete('online');
+      else next.searchParams.set('online', '0');
+      next.searchParams.delete('fresh');
+      location.href = next.href;
+    } catch (e) {
+      location.reload();
+    }
+  }
+
   function addMapPicker() {
     var lobby = document.querySelector('.lobby');
     if (!lobby) return;
@@ -632,14 +704,15 @@
     } catch (e) {}
 
     addProfileField();
+    addOnlineField();
     addMoodField();
     addTiltField();
     restoreTilt();
     addMapPicker();
     fixBoard();
     try {
-      if (sessionStorage.getItem('nfg.build') !== '45') {
-        sessionStorage.setItem('nfg.build', '45');
+      if (sessionStorage.getItem('nfg.build') !== '46') {
+        sessionStorage.setItem('nfg.build', '46');
         sessionStorage.removeItem(LOSS_KEY);
         sessionStorage.removeItem(FALLBACK_KEY);
         memLoss = 0;
