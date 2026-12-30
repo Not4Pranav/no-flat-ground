@@ -145,6 +145,8 @@ const TREE_CELLS = [0, 1, 4];
 
 const LINE_STATIONS = [70, 82, 94, 106, 142, 148, 230, 242, 300, 310, 332, 410, 426, 444];
 const BUNTING_STATIONS = [20, 78, 110, 124, 142, 150, 160, 178, 194, 210, 222, 236, 264, 296, 312, 330, 344, 350, 388, 404, 434, 444, 450, 457, 464, 472, 480, 488, 494];
+const LIFE_BUNTING = [78, 194, 350, 457];
+const LIFE_LAUNDRY = [70, 106, 142, 444];
 
 function smoothstep(e0, e1, x) {
   if (e0 === e1) return x < e0 ? 0 : 1;
@@ -814,6 +816,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
   }
 
   const landmarkMap = new Map();
+  const lifeStats = { seaClearance: 99 };
   const raceStats = {
     splitGantries: 0,
     splitNames: [],
@@ -1922,6 +1925,210 @@ export function buildGeometry(route, walls, surface, archWalls) {
     noteLandmark('harbourCranes', 190, 1, 'sea', 30, null);
   }
 
+  function buildLife() {
+    function noteLife(clear) {
+      if (clear < lifeStats.seaClearance) lifeStats.seaClearance = clear;
+    }
+    function lifeBox(pAt, sTag, nF, nB, nOut, nIn, cs, cl, y0, hLat, hS, h, matId, tint) {
+      const amb = 0.93;
+      const uv = [[0, 0], [1, 0], [1, 1], [0, 1]];
+      addQuad(matId, sTag,
+        [pAt(cs - hS, cl - hLat, y0), pAt(cs - hS, cl + hLat, y0), pAt(cs - hS, cl + hLat, y0 + h), pAt(cs - hS, cl - hLat, y0 + h)],
+        uv, tint, nB, amb, 1);
+      addQuad(matId, sTag,
+        [pAt(cs + hS, cl - hLat, y0), pAt(cs + hS, cl + hLat, y0), pAt(cs + hS, cl + hLat, y0 + h), pAt(cs + hS, cl - hLat, y0 + h)],
+        uv, tint, nF, amb, 1);
+      addQuad(matId, sTag,
+        [pAt(cs - hS, cl - hLat, y0), pAt(cs + hS, cl - hLat, y0), pAt(cs + hS, cl - hLat, y0 + h), pAt(cs - hS, cl - hLat, y0 + h)],
+        uv, tint, nIn, amb, 1);
+      addQuad(matId, sTag,
+        [pAt(cs - hS, cl + hLat, y0), pAt(cs + hS, cl + hLat, y0), pAt(cs + hS, cl + hLat, y0 + h), pAt(cs - hS, cl + hLat, y0 + h)],
+        uv, tint, nOut, amb, 1);
+      addQuad(matId, sTag,
+        [pAt(cs - hS, cl - hLat, y0 + h), pAt(cs - hS, cl + hLat, y0 + h), pAt(cs + hS, cl + hLat, y0 + h), pAt(cs + hS, cl - hLat, y0 + h)],
+        uv, tint.map(function (c) { return Math.round(c * 0.9); }), [0, 1, 0], 0.95, 1);
+    }
+    function boatAt(s, d, idx) {
+      const lat0 = seaLat(s, d, 1), f = frame(s);
+      const back = nBack(f), fwd = nFwd(f), nOut = nRoad(f, -1), nIn = nRoad(f, 1);
+      const pAt = function (ds, dl, dy) { return pAbs(s + ds, lat0 + dl, SEA_Y + dy); };
+      beginFestival('boat' + idx, pAbs(s, lat0, SEA_Y + 0.3), 'loop', {
+        kind: 'life', phase: idx * 1.9,
+        loop: { turn: 0, heave: 0.22, sway: 0.10, roll: 0.06, pitch: 0.035, freq: 0.8 + idx * 0.11, pulse: 0 }
+      });
+      const hullCol = [[190, 58, 46], [58, 92, 130], [72, 116, 86]][idx % 3];
+      const hullDark = hullCol.map(function (c) { return Math.round(c * 0.8); });
+      const sec = [[-2.7, 0.78], [-1.4, 0.95], [1.15, 0.88], [2.7, 0.16]];
+      const yBot = -0.35, yDeck = 0.78;
+      for (let k = 0; k < sec.length - 1; k++) {
+        const a0 = sec[k], a1 = sec[k + 1];
+        for (const side of [-1, 1]) {
+          addQuad(M.banner.id, s,
+            [pAt(a0[0], side * a0[1], yBot), pAt(a1[0], side * a1[1], yBot),
+             pAt(a1[0], side * a1[1], yDeck), pAt(a0[0], side * a0[1], yDeck)],
+            [[0, 0], [0.9, 0], [0.9, 0.45], [0, 0.45]], hullCol, side > 0 ? nOut : nIn, 0.95, 1);
+        }
+        addQuad(M.wood.id, s,
+          [pAt(a0[0], -a0[1], yDeck), pAt(a1[0], -a1[1], yDeck), pAt(a1[0], a1[1], yDeck), pAt(a0[0], a0[1], yDeck)],
+          [[0, 0], [0.6, 0], [0.6, 0.4], [0, 0.4]], [154, 118, 78], [0, 1, 0], 0.9, 1);
+      }
+      addQuad(M.banner.id, s,
+        [pAt(-2.7, -0.78, yBot), pAt(-2.7, 0.78, yBot), pAt(-2.7, 0.78, yDeck), pAt(-2.7, -0.78, yDeck)],
+        [[0, 0], [0.6, 0], [0.6, 0.5], [0, 0.5]], hullDark, back, 0.9, 1);
+      for (const side of [-1, 1]) {
+        addQuad(M.banner.id, s,
+          [pAt(-1.4, side * 0.96, 0.52), pAt(1.15, side * 0.89, 0.52), pAt(1.15, side * 0.89, yDeck), pAt(-1.4, side * 0.96, yDeck)],
+          [[0, 0], [1.2, 0], [1.2, 0.16], [0, 0.16]], [236, 232, 220], side > 0 ? nOut : nIn, 0.98, 1);
+      }
+      lifeBox(pAt, s, fwd, back, nOut, nIn, -0.55, 0, yDeck, 0.52, 0.72, 0.86, M.banner.id, [232, 228, 214]);
+      lifeBox(pAt, s, fwd, back, nOut, nIn, -0.55, 0, yDeck + 0.86, 0.58, 0.78, 0.1, M.banner.id, hullCol);
+      for (const side of [-1, 1]) {
+        addQuad(M.glass.id, s,
+          [pAt(-1.0, side * 1.04, yDeck + 0.34), pAt(-0.1, side * 1.04, yDeck + 0.34),
+           pAt(-0.1, side * 1.04, yDeck + 0.66), pAt(-1.0, side * 1.04, yDeck + 0.66)],
+          [[0, 0], [0.5, 0], [0.5, 0.22], [0, 0.22]], [26, 34, 44], side > 0 ? nOut : nIn, 0.85, 1);
+      }
+      lifeBox(pAt, s, fwd, back, nOut, nIn, 0.35, 0, yDeck, 0.045, 0.045, 3.2, M.iron.id, [168, 164, 154]);
+      addTri(M.banner.id, s,
+        [pAt(0.35, 0, yDeck + 3.12), pAt(1.1, 0, yDeck + 2.86), pAt(0.35, 0, yDeck + 2.68)],
+        [[0, 0], [0.4, 0], [0, 0.24]], idx === 1 ? [58, 88, 126] : [190, 52, 42], nOut, 1, 1);
+      addTri(M.banner.id, s,
+        [pAt(0.35, 0, yDeck + 3.12), pAt(1.1, 0, yDeck + 2.86), pAt(0.35, 0, yDeck + 2.68)],
+        [[0, 0], [0.4, 0], [0, 0.24]], idx === 1 ? [58, 88, 126] : [190, 52, 42], nIn, 1, 1);
+      endFestival();
+      noteLife(d - 1.25);
+    }
+    function gullFlock(s, d, idx) {
+      const latC = seaLat(s, d, 1);
+      const yFly = SEA_Y + 16.5 + idx * 1.6;
+      const dir = idx % 2 ? -1 : 1;
+      beginFestival('gulls' + idx, pAbs(s, latC, yFly), 'loop', {
+        kind: 'life', phase: idx * 1.7,
+        loop: { turn: dir * (0.22 + idx * 0.03), heave: 0.35, sway: 0.25, roll: 0.03, pitch: 0.025, freq: 0.55, pulse: 0 }
+      });
+      const pAt = function (ds, dl, dy) { return pAbs(s + ds, latC + dl, yFly + dy); };
+      const birdCols = [[242, 242, 236], [226, 228, 224], [250, 246, 234]];
+      for (let i = 0; i < 5; i++) {
+        const ang = i * Math.PI * 2 / 5 + idx * 0.8;
+        const rad = 5.6 + ((i * 3 + idx) % 3) * 1.1;
+        const cx = Math.cos(ang) * rad, cz = Math.sin(ang) * rad;
+        const tx = -Math.sin(ang) * dir, tz = Math.cos(ang) * dir;
+        const rx = Math.cos(ang), rz = Math.sin(ang);
+        const cy = ((i * 7 + idx * 3) % 5) * 0.32 - 0.55;
+        const nose = pAt(cx + tx * 0.42, cz + tz * 0.42, cy + 0.06);
+        const tail = pAt(cx - tx * 0.42, cz - tz * 0.42, cy);
+        const wingIn = pAt(cx + rx * 0.78 + tx * 0.02, cz + rz * 0.78 + tz * 0.02, cy + 0.1);
+        const wingOut = pAt(cx - rx * 0.78 + tx * 0.02, cz - rz * 0.78 + tz * 0.02, cy + 0.1);
+        const col = birdCols[i % birdCols.length];
+        for (const sd of [1, -1]) {
+          addTri(M.banner.id, s, [nose, wingIn, tail], [[0, 0], [0.5, 0], [0.15, 0.28]], col, [0, sd, 0], 1.08, 1);
+          addTri(M.banner.id, s, [nose, tail, wingOut], [[0, 0], [0.15, 0.28], [0.5, 0]], col, [0, sd, 0], 1.08, 1);
+        }
+      }
+      endFestival();
+      noteLife(d - 8.8);
+    }
+    function ferry() {
+      const s0 = 120, d0 = 92;
+      const lat0 = seaLat(s0, d0, 1);
+      const yW = SEA_Y + 0.8;
+      const P = pAbs(s0, lat0, yW);
+      const pF = pAbs(s0 + 1, lat0, yW), pL = pAbs(s0, lat0 + 1, yW);
+      let fx = pF[0] - P[0], fz = pF[2] - P[2];
+      const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl;
+      let rx = pL[0] - P[0], rz = pL[2] - P[2];
+      const rl = Math.hypot(rx, rz) || 1; rx /= rl; rz /= rl;
+      const nF = [fx, 0, fz], nB = [-fx, 0, -fz], nOut = [rx, 0, rz], nIn = [-rx, 0, -rz];
+      const pts = [];
+      const addP = function (ss, dd) { pts.push(pAbs(ss, seaLat(ss, dd, 1), yW)); };
+      for (let k = 0; k <= 18; k++) addP(120 + (450 - 120) * k / 18, 92);
+      addP(458, 86); addP(466, 74); addP(470, 64);
+      for (let k = 1; k <= 18; k++) addP(470 - (470 - 132) * k / 18, 64);
+      addP(126, 72); addP(120, 82); addP(120, 92);
+      beginFestival('ferry', P, 'path', {
+        kind: 'life',
+        path: { pts: pts, speed: 5.2, pingPong: false, progress0: 0, align: true, yaw0: Math.atan2(fx, fz) }
+      });
+      const pAt = function (ds, dl, dy) { return pAbs(s0 + ds, lat0 + dl, yW + dy); };
+      const sec = [[-9.0, 2.0], [-6.2, 2.35], [-0.5, 2.45], [4.2, 2.3], [7.4, 1.45], [9.4, 0.12]];
+      const yLow = -1.65, yMid = -0.25, yDeck = 0.65;
+      const cols = [[32, 56, 84], [236, 232, 220], [188, 52, 42]];
+      const ys = [[yLow, yMid], [yMid, yDeck - 0.22], [yDeck - 0.22, yDeck]];
+      for (let k = 0; k < sec.length - 1; k++) {
+        const a0 = sec[k], a1 = sec[k + 1];
+        for (const side of [-1, 1]) {
+          const nrm = side > 0 ? nOut : nIn;
+          for (let b = 0; b < ys.length; b++) {
+            addQuad(M.banner.id, s0,
+              [pAt(a0[0], side * a0[1], ys[b][0]), pAt(a1[0], side * a1[1], ys[b][0]),
+               pAt(a1[0], side * a1[1], ys[b][1]), pAt(a0[0], side * a0[1], ys[b][1])],
+              [[0, 0], [1.4, 0], [1.4, 0.24], [0, 0.24]], cols[b], nrm, 0.96, 1);
+          }
+        }
+        addQuad(M.wood.id, s0,
+          [pAt(a0[0], -a0[1], yDeck), pAt(a1[0], -a1[1], yDeck), pAt(a1[0], a1[1], yDeck), pAt(a0[0], a0[1], yDeck)],
+          [[0, 0], [1.2, 0], [1.2, 1.2], [0, 1.2]], [142, 136, 120], [0, 1, 0], 0.92, 1);
+      }
+      for (let b = 0; b < ys.length; b++) {
+        addQuad(M.banner.id, s0,
+          [pAt(-9.0, -2.0, ys[b][0]), pAt(-9.0, 2.0, ys[b][0]), pAt(-9.0, 2.0, ys[b][1]), pAt(-9.0, -2.0, ys[b][1])],
+          [[0, 0], [1.4, 0], [1.4, 0.3], [0, 0.3]], cols[b], nB, 0.94, 1);
+      }
+      addQuad(M.banner.id, s0,
+        [pAt(9.4, -0.12, yLow), pAt(9.4, 0.12, yLow), pAt(9.4, 0.12, yDeck), pAt(9.4, -0.12, yDeck)],
+        [[0, 0], [0.12, 0], [0.12, 0.8], [0, 0.8]], [236, 232, 220], nF, 0.98, 1);
+      lifeBox(pAt, s0, nF, nB, nOut, nIn, -2.0, 0, yDeck, 1.6, 3.6, 1.55, M.banner.id, [238, 234, 222]);
+      lifeBox(pAt, s0, nF, nB, nOut, nIn, 2.6, 0, yDeck + 1.55, 1.78, 1.35, 1.15, M.banner.id, [226, 222, 210]);
+      lifeBox(pAt, s0, nF, nB, nOut, nIn, -3.1, 0, yDeck + 1.55, 0.55, 0.72, 1.35, M.banner.id, [196, 56, 44]);
+      lifeBox(pAt, s0, nF, nB, nOut, nIn, -3.1, 0, yDeck + 2.78, 0.58, 0.75, 0.32, M.banner.id, [238, 190, 66]);
+      lifeBox(pAt, s0, nF, nB, nOut, nIn, -3.1, 0, yDeck + 3.1, 0.48, 0.65, 0.18, M.iron.id, [54, 56, 62]);
+      for (const side of [-1, 1]) {
+        const nrm = side > 0 ? nOut : nIn;
+        for (let k = 0; k < 3; k++) {
+          const ds = -4.3 + k * 1.55;
+          addQuad(M.glass.id, s0,
+            [pAt(ds - 0.45, side * 1.61, yDeck + 0.55), pAt(ds + 0.45, side * 1.61, yDeck + 0.55),
+             pAt(ds + 0.45, side * 1.61, yDeck + 1.15), pAt(ds - 0.45, side * 1.61, yDeck + 1.15)],
+            [[0, 0], [0.5, 0], [0.5, 0.34], [0, 0.34]], [28, 42, 56], nrm, 0.9, 1);
+        }
+      }
+      for (let k = -1; k <= 1; k++) {
+        const dl = k * 0.95;
+        addQuad(M.glass.id, s0,
+          [pAt(3.97, dl - 0.38, yDeck + 1.95), pAt(3.97, dl + 0.38, yDeck + 1.95),
+           pAt(3.97, dl + 0.38, yDeck + 2.45), pAt(3.97, dl - 0.38, yDeck + 2.45)],
+          [[0, 0], [0.4, 0], [0.4, 0.28], [0, 0.28]], [26, 44, 58], nF, 0.95, 1);
+      }
+      lifeBox(pAt, s0, nF, nB, nOut, nIn, 2.2, 0, yDeck + 2.7, 0.05, 0.05, 1.85, M.iron.id, [170, 166, 156]);
+      endFestival();
+      noteLife(64 - 2.6);
+      const wakePivot = pAbs(s0 - 20, lat0, SEA_Y + 0.14);
+      beginFestival('ferryWake', wakePivot, 'loop', {
+        kind: 'life', parent: 'ferry', phase: 0.4,
+        loop: { turn: 0, heave: 0, sway: 0.04, roll: 0, pitch: 0, freq: 1.7, pulse: 0.14 }
+      });
+      for (let k = 0; k < 7; k++) {
+        const ds = -10.5 - k * 3.4;
+        for (const sgn of [-1, 1]) {
+          const off0 = sgn * (0.7 + k * 0.32);
+          const a = pAt(ds + 0.9, off0 * 0.8, -0.67);
+          const b = pAt(ds - 0.9, off0 * 1.1, -0.67);
+          const c = pAt(ds + 0.1, off0 + sgn * 0.38, -0.67);
+          addTri(M.banner.id, s0 + ds,
+            [a, b, c], [[0, 0], [0.3, 0], [0.15, 0.2]],
+            k % 2 === 0 ? [232, 242, 242] : [172, 214, 220], [0, 1, 0], 1.08, 1);
+        }
+      }
+      endFestival();
+    }
+    boatAt(138, 33, 0);
+    boatAt(252, 36, 1);
+    boatAt(372, 34, 2);
+    gullFlock(165, 32, 0);
+    gullFlock(320, 34, 1);
+    ferry();
+  }
+
   function blockOf(s) {
     return Math.max(0, Math.min(BLOCK_MAX, Math.floor(s / 24)));
   }
@@ -2470,6 +2677,18 @@ export function buildGeometry(route, walls, surface, archWalls) {
     addQuad(M.banner.id, s,
       [pAbs(sA, frontLat, y + 2.12), pAbs(sB, frontLat, y + 2.12), pAbs(sB, frontLat, y + 2.28), pAbs(sA, frontLat, y + 2.28)],
       [[0, 0], [1.2, 0], [1.2, 0.12], [0, 0.12]], [196, 56, 46], nRoad(f, side), 0.98, 1);
+    beginFestival('awning' + s, pAbs(s, frontLat, y + 2.28), 'flutter', {
+      kind: 'life', phase: s * 0.19,
+      flutter: { axis: [Math.sin(f.h), 0, -Math.cos(f.h)], amp: 0.12, speed: 1.7, twist: 0.05 }
+    });
+    for (let k = 0; k < 6; k++) {
+      const sa0 = sA + (sB - sA) * k / 6, sa1 = sA + (sB - sA) * (k + 1) / 6;
+      const tint = k % 2 === 0 ? [196, 56, 46] : [232, 226, 208];
+      addQuad(M.banner.id, s,
+        [pAbs(sa0, frontLat, y + 2.26), pAbs(sa1, frontLat, y + 2.26), pAbs(sa1, frontLat, y + 1.82), pAbs(sa0, frontLat, y + 1.82)],
+        [[0, 0], [0.24, 0], [0.24, 0.44], [0, 0.44]], tint, nRoad(f, side), 0.96, 1);
+    }
+    endFestival();
   }
 
   function umbrellaAt(s, latC, colA, colB) {
@@ -2866,26 +3085,39 @@ export function buildGeometry(route, walls, surface, archWalls) {
     const sA = s - 1.75, sB = s + 1.75;
     const back = nBack(f), fwd = nFwd(f), nR = nRoad(f, 1);
     const latRoad = latC - 0.78, latOut = latC + 0.78;
+    // station canopy roof stays fixed over the lower stop
     addQuad(M.iron.id, s,
       [pAbs(sA, latRoad - 0.1, y + 2.38), pAbs(sB, latRoad - 0.1, y + 2.38), pAbs(sB, latOut, y + 2.38), pAbs(sA, latOut, y + 2.38)],
       [[0, 0], [1.4, 0], [1.4, 0.8], [0, 0.8]], [70, 72, 78], [0, 1, 0], 0.95, 1);
-    addQuad(M.banner.id, s,
-      [pAbs(sA, latRoad, y + 0.25), pAbs(sB, latRoad, y + 0.25), pAbs(sB, latRoad, y + 2.35), pAbs(sA, latRoad, y + 2.35)],
-      [[0, 0], [1.4, 0], [1.4, 1.05], [0, 1.05]], [186, 52, 42], nR, 0.95, 1);
-    addQuad(M.banner.id, s,
-      [pAbs(sA, latRoad, y + 0.25), pAbs(sB, latRoad, y + 0.25), pAbs(sB, latRoad, y + 0.82), pAbs(sA, latRoad, y + 0.82)],
-      [[0, 0], [1.4, 0], [1.4, 0.28], [0, 0.28]], [232, 224, 202], nR, 0.95, 1);
+    // moving cabin waits at the lower stop and shuttles along the rails
+    const sC = 12.15;
+    const fC = frame(sC);
+    const sCA = sC - 1.75, sCB = sC + 1.75;
+    const backC = nBack(fC), fwdC = nFwd(fC), nRC = nRoad(fC, 1);
+    beginFestival('funicularCabin', pAbs(sC, latC, y + 1.2), 'path', {
+      kind: 'life',
+      path: {
+        pts: [pAbs(12.15, latC, y + 1.2), pAbs(13.85, latC, y + 1.2)],
+        speed: 0.55, pingPong: true, progress0: 0, align: false
+      }
+    });
+    addQuad(M.banner.id, sC,
+      [pAbs(sCA, latRoad, y + 0.25), pAbs(sCB, latRoad, y + 0.25), pAbs(sCB, latRoad, y + 2.35), pAbs(sCA, latRoad, y + 2.35)],
+      [[0, 0], [1.4, 0], [1.4, 1.05], [0, 1.05]], [186, 52, 42], nRC, 0.95, 1);
+    addQuad(M.banner.id, sC,
+      [pAbs(sCA, latRoad, y + 0.25), pAbs(sCB, latRoad, y + 0.25), pAbs(sCB, latRoad, y + 0.82), pAbs(sCA, latRoad, y + 0.82)],
+      [[0, 0], [1.4, 0], [1.4, 0.28], [0, 0.28]], [232, 224, 202], nRC, 0.95, 1);
     for (const ds of [-0.95, 0, 0.95]) {
-      const a = pAbs(s + ds - 0.34, latRoad - 0.012, y + 0.98), b = pAbs(s + ds + 0.34, latRoad - 0.012, y + 0.98);
-      addQuad(M.glass.id, s,
-        [a, b, pAbs(s + ds + 0.34, latRoad - 0.012, y + 1.9), pAbs(s + ds - 0.34, latRoad - 0.012, y + 1.9)],
-        [[0, 0], [0.5, 0], [0.5, 0.45], [0, 0.45]], [28, 36, 46], nR, 0.8, 1);
+      const a = pAbs(sC + ds - 0.34, latRoad - 0.012, y + 0.98), b = pAbs(sC + ds + 0.34, latRoad - 0.012, y + 0.98);
+      addQuad(M.glass.id, sC,
+        [a, b, pAbs(sC + ds + 0.34, latRoad - 0.012, y + 1.9), pAbs(sC + ds - 0.34, latRoad - 0.012, y + 1.9)],
+        [[0, 0], [0.5, 0], [0.5, 0.45], [0, 0.45]], [28, 36, 46], nRC, 0.8, 1);
     }
-    addQuad(M.banner.id, s,
-      [pAbs(sA, latOut, y + 0.25), pAbs(sB, latOut, y + 0.25), pAbs(sB, latOut, y + 2.35), pAbs(sA, latOut, y + 2.35)],
-      [[0, 0], [1.4, 0], [1.4, 1.05], [0, 1.05]], [160, 44, 36], nRoad(f, -1), 0.9, 1);
-    for (const ss of [sA, sB]) {
-      const nn = ss === sA ? back : fwd;
+    addQuad(M.banner.id, sC,
+      [pAbs(sCA, latOut, y + 0.25), pAbs(sCB, latOut, y + 0.25), pAbs(sCB, latOut, y + 2.35), pAbs(sCA, latOut, y + 2.35)],
+      [[0, 0], [1.4, 0], [1.4, 1.05], [0, 1.05]], [160, 44, 36], nRoad(fC, -1), 0.9, 1);
+    for (const ss of [sCA, sCB]) {
+      const nn = ss === sCA ? backC : fwdC;
       addQuad(M.banner.id, ss,
         [pAbs(ss, latRoad, y + 0.25), pAbs(ss, latOut, y + 0.25), pAbs(ss, latOut, y + 2.3), pAbs(ss, latRoad, y + 2.3)],
         [[0, 0], [1.0, 0], [1.0, 1.1], [0, 1.1]], [186, 52, 42], nn, 0.95, 1);
@@ -2896,6 +3128,11 @@ export function buildGeometry(route, walls, surface, archWalls) {
         [pAbs(ss, latRoad, y), pAbs(ss, latOut, y), pAbs(ss, latOut, y + 0.25), pAbs(ss, latRoad, y + 0.25)],
         [[0, 0], [0.9, 0], [0.9, 0.15], [0, 0.15]], [58, 60, 64], nn, 0.85, 1);
     }
+    addQuad(M.banner.id, sC,
+      [pAbs(sCA + 0.6, latC - 0.04, y + 0.06), pAbs(sCB - 0.6, latC - 0.04, y + 0.06),
+       pAbs(sCB - 0.6, latC - 0.04, y + 0.30), pAbs(sCA + 0.6, latC - 0.04, y + 0.30)],
+      [[0, 0], [2.4, 0], [2.4, 0.2], [0, 0.2]], [24, 26, 32], nRC, 0.9, 0.85);
+    endFestival();
     for (let ss = 10.55; ss <= 15.5; ss += 0.62) {
       addQuad(M.wood.id, ss,
         [pAbs(ss - 0.07, latC - 0.66, y + 0.025), pAbs(ss + 0.07, latC - 0.66, y + 0.025),
@@ -3424,8 +3661,15 @@ export function buildGeometry(route, walls, surface, archWalls) {
         [[0, 0], [1.5, 0], [1.5, 0.04], [0, 0.04]], [42, 42, 46], n, 0.82);
     }
     const cols = [[232, 226, 212], [196, 72, 60], [68, 96, 132], [222, 190, 110], [90, 120, 92], [210, 160, 170]];
+    const life = LIFE_LAUNDRY.indexOf(s) !== -1;
+    if (life) {
+      beginFestival('laundry' + s, pAbs(s, 0, ym - 0.15), 'flutter', {
+        kind: 'life', phase: s * 0.17,
+        flutter: { axis: [Math.cos(f.h), 0, Math.sin(f.h)], amp: 0.10, speed: 1.55 + (s % 7) * 0.04, twist: 0.04 }
+      });
+    }
     for (const side of [-1, 1]) {
-      if (rng() < 0.18) continue;
+      if (!life && rng() < 0.18) continue;
       const bound = side < 0 ? f.L : f.R;
       const lat = side * (0.35 + rng() * Math.max(0.3, bound - 0.9));
       const frac = Math.abs(lat) / Math.max(0.1, bound);
@@ -3437,6 +3681,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
         [[a[0], wy - 0.02, a[2]], [b[0], wy - 0.02, b[2]], [b[0], wy - hgt, b[2]], [a[0], wy - hgt, a[2]]],
         [[0, 0], [0.4, 0], [0.4, 0.5], [0, 0.5]], tint, n, 0.95);
     }
+    if (life) endFestival();
   }
 
   function buntingLine(s, index) {
@@ -3473,6 +3718,13 @@ export function buildGeometry(route, walls, surface, archWalls) {
     addQuad(M.banner.id, s,
       [[a[0], y, a[2]], [b[0], y, b[2]], [b[0], y + 0.05, b[2]], [a[0], y + 0.05, a[2]]],
       [[0, 0], [3, 0], [3, 0.05], [0, 0.05]], [54, 52, 48], n, 0.9);
+    const life = LIFE_BUNTING.indexOf(s) !== -1;
+    if (life) {
+      beginFestival('bunting' + s, pAbs(s, 0, y), 'flutter', {
+        kind: 'life', phase: index * 0.77,
+        flutter: { axis: [Math.cos(f.h), 0, Math.sin(f.h)], amp: 0.11, speed: 1.65 + (index % 5) * 0.05, twist: 0.04 }
+      });
+    }
     const cols = [[214, 60, 48], [238, 206, 86], [70, 128, 186], [236, 232, 222], [86, 156, 102]];
     const span = extL + extR;
     const count = Math.max(6, Math.min(26, Math.round(span / 1.15)));
@@ -3492,6 +3744,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
         [[a2[0], y - 0.25, a2[2]], [b2[0], y - 0.25, b2[2]], [b2[0], y - 0.03, b2[2]], [a2[0], y - 0.03, a2[2]]],
         [[0, 0], [0.09, 0], [0.09, 0.14], [0, 0.14]], [255, 230, 156], n, 1.12, 1);
     }
+    if (life) endFestival();
   }
 
   function addTree(s, side, latAbs, scale, kind) {
@@ -3980,14 +4233,20 @@ export function buildGeometry(route, walls, surface, archWalls) {
   planterAt(465.5, frame(465.5).R + apronAt(465.5, 1) - 0.55, [64, 94, 60]);
   planterAt(479.5, frame(479.5).R + apronAt(479.5, 1) - 0.55, [178, 78, 118]);
   // flag poles along the sea-view balustrade
-  for (const ss of [457, 470, 484]) {
+  for (let fi = 0; fi < 3; fi++) {
+    const ss = [457, 470, 484][fi];
     const f = frame(ss), lat = frame(ss).R + apronAt(ss, 1) - 0.25;
     addRect(ss - 0.14, ss + 0.14, lat - 0.14, lat + 0.14);
     const a = pAbs(ss - 0.03, lat, f.y), b = pAbs(ss + 0.03, lat, f.y);
     addQuad(M.iron.id, ss, [[a[0], f.y, a[2]], [b[0], f.y, b[2]], [b[0], f.y + 6.2, b[2]], [a[0], f.y + 6.2, a[2]]],
       [[0, 0], [0.06, 0], [0.06, 2.0], [0, 2.0]], [170, 170, 176], nBack(f), 0.95, 1);
     const pa = pAbs(ss, lat, f.y + 6.15), pb = pAbs(ss, lat - 1.15, f.y + 5.75), pc = pAbs(ss, lat, f.y + 5.35);
+    beginFestival('flag' + ss, pa, 'flutter', {
+      kind: 'life', phase: ss * 0.13,
+      flutter: { axis: [0, 1, 0], amp: 0.26, speed: 2.2 + fi * 0.08, twist: 0.05 }
+    });
     addTri(M.banner.id, ss, [pa, pb, pc], [[0, 0], [0.5, 0], [0, 0.35]], ss === 470 ? [58, 88, 126] : [190, 52, 42], nBack(f), 1, 1);
+    endFestival();
   }
 
   // ------------------------------------------- race-day infrastructure
@@ -4036,6 +4295,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
   // ------------------------------------------------------- freak festival
   buildSpectacles();
   buildHarbourWorks();
+  buildLife();
 
   // ------------------------------------------------------------- buildings
   for (const side of [-1, 1]) {
@@ -4743,7 +5003,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
     const buf = encodeFaces(list);
     festivalFaces += list.length;
     festivalBytes += buf.byteLength;
-    festival.push({
+    const g = {
       id: id,
       parent: meta.parent || null,
       pivot: meta.pivot,
@@ -4751,9 +5011,49 @@ export function buildGeometry(route, walls, surface, archWalls) {
       triggerS: meta.triggerS === undefined ? null : meta.triggerS,
       phase: meta.phase === undefined ? 0 : meta.phase,
       faces: list.length,
-      buffer: buf
-    });
+      buffer: buf,
+      kind: meta.kind || 'festival'
+    };
+    if (meta.loop !== undefined) g.loop = meta.loop;
+    if (meta.path !== undefined) g.path = meta.path;
+    if (meta.flutter !== undefined) g.flutter = meta.flutter;
+    festival.push(g);
   }
+  const festivalGroupList = festival.filter(function (g) { return g.kind !== 'life'; });
+  const lifeGroups = festival.filter(function (g) { return g.kind === 'life'; });
+  let lifeMotionValid = 0, lifeMotionInvalid = 0;
+  const lifeInvalidIds = [];
+  for (const g of lifeGroups) {
+    let ok = false;
+    if (g.mode === 'loop') {
+      const lp = g.loop;
+      ok = !!lp && ['turn', 'heave', 'sway', 'roll', 'pitch', 'freq', 'pulse'].every(function (k) {
+        return typeof lp[k] === 'number' && isFinite(lp[k]);
+      });
+    } else if (g.mode === 'path') {
+      const p = g.path;
+      ok = !!p && Array.isArray(p.pts) && p.pts.length >= 2 &&
+        p.pts.every(function (pt) {
+          return Array.isArray(pt) && pt.length === 3 && pt.every(function (v) { return typeof v === 'number' && isFinite(v); });
+        }) &&
+        typeof p.speed === 'number' && isFinite(p.speed) && p.speed > 0 &&
+        typeof p.pingPong === 'boolean' && typeof p.align === 'boolean' &&
+        (p.yaw0 === undefined || (typeof p.yaw0 === 'number' && isFinite(p.yaw0)));
+    } else if (g.mode === 'flutter') {
+      const f = g.flutter;
+      ok = !!f && Array.isArray(f.axis) && f.axis.length === 3 &&
+        f.axis.every(function (v) { return typeof v === 'number' && isFinite(v); }) &&
+        Math.hypot(f.axis[0], f.axis[1], f.axis[2]) > 0.001 &&
+        ['amp', 'speed', 'twist'].every(function (k) { return typeof f[k] === 'number' && isFinite(f[k]); });
+    }
+    if (ok) lifeMotionValid++; else { lifeMotionInvalid++; lifeInvalidIds.push(g.id); }
+  }
+  const lifeLoops = lifeGroups.filter(function (g) { return g.mode === 'loop'; }).length;
+  const lifePaths = lifeGroups.filter(function (g) { return g.mode === 'path'; }).length;
+  const lifeFlutters = lifeGroups.filter(function (g) { return g.mode === 'flutter'; }).length;
+  const lifeFaces = lifeGroups.reduce(function (a, g) { return a + g.faces; }, 0);
+  const lifeBytes = lifeGroups.reduce(function (a, g) { return a + g.buffer.byteLength; }, 0);
+  const lifeSea = lifeStats.seaClearance === 99 ? 0 : +lifeStats.seaClearance.toFixed(2);
   const F = mainFaces.length + festivalFaces;
   const totalBytes = buffer.byteLength + festivalBytes;
 
@@ -4899,10 +5199,22 @@ export function buildGeometry(route, walls, surface, archWalls) {
       clearance: +specStats.clearance.toFixed(2)
     },
     festival: {
-      groups: festival.length,
-      faces: festivalFaces,
-      bytes: festivalBytes,
+      groups: festivalGroupList.length,
+      faces: festivalFaces - lifeFaces,
+      bytes: festivalBytes - lifeBytes,
       bursts: festival.filter(function (g) { return g.mode === 'burst'; }).length
+    },
+    life: {
+      groups: lifeGroups.length,
+      loop: lifeLoops,
+      path: lifePaths,
+      flutter: lifeFlutters,
+      faces: lifeFaces,
+      bytes: lifeBytes,
+      motionValid: lifeMotionValid,
+      motionInvalid: lifeMotionInvalid,
+      invalidIds: lifeInvalidIds,
+      seaClearance: lifeSea
     },
     landmarks: {
       count: landmarkItems.length,
@@ -4956,7 +5268,13 @@ export function buildGeometry(route, walls, surface, archWalls) {
       barrierOffset: 0.07,
       hoardingOffset: 0.06,
       spectacleClearance: +specStats.clearance.toFixed(2),
-      festivalGroups: festival.length
+      festivalGroups: festivalGroupList.length,
+      lifeGroups: lifeGroups.length,
+      lifeLoopGroups: lifeLoops,
+      lifePathGroups: lifePaths,
+      lifeFlutterGroups: lifeFlutters,
+      lifeMotionInvalid: lifeMotionInvalid,
+      lifeSeaClearance: lifeSea
     }
   };
   return {

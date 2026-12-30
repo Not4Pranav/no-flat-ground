@@ -407,6 +407,14 @@ try {
   const fest = rep.festival || {};
   add('festival groups', fest.groups, fest.groups >= 18, '>= 18');
   add('festival bursts', fest.bursts, fest.bursts === 8, '8');
+  const life = rep.life || {};
+  add('life groups', life.groups, life.groups >= 20, '>= 20');
+  add('life loop groups', life.loop, life.loop >= 6, '>= 6');
+  add('life path groups', life.path, life.path >= 2, '>= 2');
+  add('life flutter groups', life.flutter, life.flutter >= 14, '>= 14');
+  add('life motion data', (life.motionValid || 0) + ' / ' + (life.groups || 0),
+    life.groups > 0 && life.motionInvalid === 0 && life.motionValid === life.groups, 'all valid');
+  add('sea life clearance', life.seaClearance, life.seaClearance >= 20, '>= 20 m');
   add('generation time', ms + ' ms', ms < 500, '< 500 ms');
   let bad = 0;
   const table = document.getElementById('audit');

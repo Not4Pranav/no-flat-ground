@@ -8029,10 +8029,36 @@ async function _nfgGenFestival(fest,O,mats,paint,D,lean,route){
       catch(err){console.warn('Festival group failed',def.id,err);continue;}
       const px=def.pivot[0],py=def.pivot[1],pz=def.pivot[2];
       const entry={
-        id:def.id,parent:def.parent||null,mode:def.mode,
+        id:def.id,parent:def.parent||null,mode:def.mode,kind:def.kind||'festival',
         pivot:[px,py,pz],phase:def.phase||0,triggerS:def.triggerS,
+        loop:def.loop||null,flutter:def.flutter||null,path:null,
         meshes:[],local:new Y(),world:new Y(),used:false,age:99
       };
+      if(def.path&&Array.isArray(def.path.pts)&&def.path.pts.length>=2){
+        const pts=def.path.pts.map(function(p){return [+p[0],+p[1],+p[2]];});
+        const seg=[],lens=[];
+        let total=0;
+        for(let i=0;i<pts.length-1;i++){
+          const a=pts[i],b=pts[i+1];
+          const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];
+          const d=Math.hypot(dx,dy,dz);
+          if(!(d>1e-6))continue;
+          seg.push({a:a,b:b,d:d,yaw:Math.atan2(dx,dz)});
+          lens.push(total);
+          total+=d;
+        }
+        if(seg.length&&total>1e-6){
+          const progress0=Number.isFinite(def.path.progress0)?def.path.progress0:0;
+          entry.path={
+            seg:seg,lens:lens,total:total,
+            speed:Number.isFinite(def.path.speed)&&def.path.speed>0?def.path.speed:1,
+            pingPong:!!def.path.pingPong,progress0:progress0,
+            align:!!def.path.align,
+            yaw0:Number.isFinite(def.path.yaw0)?def.path.yaw0:seg[0].yaw,
+            offset:progress0*total
+          };
+        }
+      }
       while(pg.children.length){
         const m=pg.children[0];
         pg.remove(m);
@@ -8052,7 +8078,7 @@ async function _nfgGenFestival(fest,O,mats,paint,D,lean,route){
     lean.faces=savedFaces;
   }
   if(!entries.length)return null;
-  const tmpPos=new J(),tmpScale=new J(),tmpQuat=new Dt(),tmpEuler=new cn(0,0,0,'XYZ'),tmpOff=new Y();
+  const tmpPos=new J(),tmpScale=new J(),tmpQuat=new Dt(),tmpEuler=new cn(0,0,0,'XYZ'),tmpOff=new Y(),tmpAxis=new J();
   function pivotMatrix(out,P,tx,ty,tz,rx,ry,rz,sx,sy,sz){
     tmpPos.set(P[0]+tx,P[1]+ty,P[2]+tz);
     tmpEuler.set(rx,ry,rz,'XYZ');
@@ -8072,8 +8098,29 @@ async function _nfgGenFestival(fest,O,mats,paint,D,lean,route){
       m.visible=!api.motion||e.mode!=='burst';
     }
   }
+  const pathTmp={x:0,y:0,z:0,yaw:0};
+  function samplePath(lp,u,out){
+    const segs=lp.seg;
+    if(u<0)u=0;else if(u>lp.total)u=lp.total;
+    let i=segs.length-1;
+    for(let k=0;k<segs.length;k++){
+      if(u<=lp.lens[k]+segs[k].d){i=k;break;}
+    }
+    const s=segs[i];
+    const t=Math.max(0,Math.min(1,(u-lp.lens[i])/s.d));
+    out.x=s.a[0]+(s.b[0]-s.a[0])*t;
+    out.y=s.a[1]+(s.b[1]-s.a[1])*t;
+    out.z=s.a[2]+(s.b[2]-s.a[2])*t;
+    out.yaw=s.yaw;
+    return out;
+  }
   const api={
     groups:entries.length,
+    festivalGroups:entries.filter(function(e){return e.kind!=='life';}).length,
+    lifeGroups:entries.filter(function(e){return e.kind==='life';}).length,
+    loopGroups:entries.filter(function(e){return e.mode==='loop';}).length,
+    pathGroups:entries.filter(function(e){return e.mode==='path';}).length,
+    flutterGroups:entries.filter(function(e){return e.mode==='flutter';}).length,
     bursts:entries.filter(function(e){return e.mode==='burst';}).length,
     motion:_nfgFestivalMotionOK(),update:null,setMotion:null
   };
@@ -8122,6 +8169,64 @@ async function _nfgGenFestival(fest,O,mats,paint,D,lean,route){
           1+Math.sin(time*13+ph)*0.05,
           1+Math.sin(time*11+ph)*0.16+Math.sin(time*17.7+ph*2)*0.07,
           1+Math.cos(time*12+ph)*0.05);
+        setVisible(e,true);
+      }else if(e.mode==='loop'){
+        if(e.loop){
+          const lp=e.loop,f=lp.freq||1,t=time*f+ph;
+          const turn=lp.turn||0;
+          const ry=turn?turn*time+ph:0;
+          const sc=1+Math.sin(time*f*2.2+ph)*(lp.pulse||0);
+          pivotMatrix(e.local,e.pivot,
+            Math.sin(t*0.71+1.1)*(lp.sway||0),
+            Math.sin(t+ph*0.4)*(lp.heave||0),
+            Math.cos(t*0.63+0.4)*(lp.sway||0)*0.75,
+            Math.sin(t*0.9+ph)*(lp.pitch||0),
+            ry,
+            Math.sin(t*0.73+0.8+ph)*(lp.roll||0),
+            sc,sc,sc);
+        }else{
+          pivotMatrix(e.local,e.pivot,0,0,0,0,0,0,1,1,1);
+        }
+        setVisible(e,true);
+      }else if(e.mode==='path'){
+        if(e.path){
+          const lp=e.path;
+          let u=lp.offset+time*lp.speed;
+          if(lp.pingPong){
+            const cyc=lp.total*2;
+            u=((u%cyc)+cyc)%cyc;
+            if(u>lp.total)u=cyc-u;
+          }else{
+            u=((u%lp.total)+lp.total)%lp.total;
+          }
+          samplePath(lp,u,pathTmp);
+          const tx=pathTmp.x-e.pivot[0],ty=pathTmp.y-e.pivot[1],tz=pathTmp.z-e.pivot[2];
+          let yaw=0;
+          if(lp.align){
+            yaw=pathTmp.yaw-lp.yaw0;
+            while(yaw>Math.PI)yaw-=2*Math.PI;
+            while(yaw<-Math.PI)yaw+=2*Math.PI;
+          }
+          pivotMatrix(e.local,e.pivot,tx,ty,tz,0,yaw,0,1,1,1);
+        }else{
+          e.local.identity();
+        }
+        setVisible(e,true);
+      }else if(e.mode==='flutter'){
+        if(e.flutter){
+          const fl=e.flutter,spd=fl.speed||1;
+          const a=Math.sin(time*spd+ph)*(fl.amp||0)+Math.sin(time*spd*2.17+ph*1.6)*(fl.twist||0);
+          tmpPos.set(e.pivot[0],e.pivot[1],e.pivot[2]);
+          tmpScale.set(1,1,1);
+          tmpAxis.set(fl.axis[0],fl.axis[1],fl.axis[2]);
+          if(tmpAxis.lengthSq()<1e-8)tmpAxis.set(0,1,0);else tmpAxis.normalize();
+          tmpQuat.setFromAxisAngle(tmpAxis,a);
+          e.local.compose(tmpPos,tmpQuat,tmpScale);
+          tmpOff.makeTranslation(-e.pivot[0],-e.pivot[1],-e.pivot[2]);
+          e.local.multiply(tmpOff);
+        }else{
+          e.local.identity();
+        }
         setVisible(e,true);
       }else if(e.mode==='burst'){
         if(hasS&&!e.used&&e.triggerS!==null&&lastS<e.triggerS&&s>=e.triggerS){
