@@ -410,6 +410,7 @@ try {
   add('crowd ground offset', +maxDy.toFixed(4), maxDy < 0.001, '< 0.001');
   add('crowd ground flags', flagsLeft, flagsLeft === 0, '0');
   const skyUrls = [CASTELLETTO_SKIN.pano, CASTELLETTO_SKIN.goldenPano].filter(Boolean);
+  const skyStats = {};
   const skinUrls = skyUrls
     .concat(Object.values(CASTELLETTO_SKIN.tex).flat(), Object.values(CASTELLETTO_SKIN.worn).flat());
   let skinOk = 0, skinBytes = 0, skinManifest = 0, manifest = {};
@@ -423,7 +424,30 @@ try {
       const res = await fetch('./assets/phone/' + url);
       if (!res.ok) return null;
       const buf = await res.arrayBuffer();
-      return { url: url, size: buf.byteLength };
+      const hit = { url: url, size: buf.byteLength };
+      if (skyUrls.indexOf(url) !== -1) {
+        try {
+          const bmp = await createImageBitmap(new Blob([buf], { type: 'image/webp' }));
+          const cv = document.createElement('canvas');
+          cv.width = 192; cv.height = 96;
+          const ctx = cv.getContext('2d');
+          ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
+          const dd = ctx.getImageData(0, 0, cv.width, cv.height).data;
+          let lumSum = 0, clip = 0, cnt = 0;
+          for (let y = 0; y < 52; y++) {
+            for (let x = 0; x < cv.width; x++) {
+              const i = (y * cv.width + x) * 4;
+              const l = 0.2126 * dd[i] + 0.7152 * dd[i + 1] + 0.0722 * dd[i + 2];
+              lumSum += l;
+              if (l > 250) clip++;
+              cnt++;
+            }
+          }
+          hit.sky = { lum: lumSum / cnt, clip: clip / cnt };
+        } catch (e) {}
+        skyStats[url] = hit.sky || null;
+      }
+      return hit;
     } catch (e) {
       return null;
     }
@@ -443,6 +467,29 @@ try {
     return skinByUrl[url] && manifest['phone/' + url] === skinByUrl[url].size;
   }).length;
   add('mood skies', skyLoaded + ' / ' + skyUrls.length, skyUrls.length === 2 && skyLoaded === 2, 'day + golden loaded');
+  const daySky = skyStats[CASTELLETTO_SKIN.pano] || null;
+  const goldSky = skyStats[CASTELLETTO_SKIN.goldenPano] || null;
+  const skyToneOk = !!daySky && !!goldSky &&
+    daySky.lum >= 80 && daySky.lum <= 215 && daySky.clip <= 0.12 &&
+    goldSky.lum >= 80 && goldSky.lum <= 215 && goldSky.clip <= 0.12;
+  add('sky pano tone', daySky && goldSky
+    ? 'day ' + Math.round(daySky.lum) + ' / ' + Math.round(daySky.clip * 100) + '% clip · golden ' +
+      Math.round(goldSky.lum) + ' / ' + Math.round(goldSky.clip * 100) + '% clip'
+    : 'unread', skyToneOk, 'luma 80..215 · clipped <= 12%');
+  const mainBuf = new Uint8Array(g.streets);
+  const mainCount = Math.floor(g.streets.byteLength / 100);
+  const bounceBase = mainCount * 88;
+  let bSum = 0, bDark = 0;
+  for (let q = 0; q < mainCount; q++) {
+    const o = bounceBase + q * 12;
+    const l = 0.2126 * mainBuf[o] + 0.7152 * mainBuf[o + 1] + 0.0722 * mainBuf[o + 2];
+    bSum += l;
+    if (l < 35) bDark++;
+  }
+  const bounceMean = +(bSum / Math.max(1, mainCount)).toFixed(1);
+  const bounceDark = +(bDark / Math.max(1, mainCount)).toFixed(3);
+  add('ground bounce mean', bounceMean, bounceMean >= 45, '>= 45');
+  add('dark bounce faces', (bounceDark * 100).toFixed(1) + '%', bounceDark <= 0.25, '<= 25%');
   const spec = rep.spectacles || {};
   add('spectacles', spec.count, spec.count >= 18, '>= 18');
   add('spectacle clearance', spec.clearance, spec.clearance >= 6, '>= 6 m');
@@ -588,6 +635,9 @@ try {
   addPf('animated groups', 'festival ' + fest.groups + ' · life ' + life.groups + ' (' +
     life.loop + '/' + life.path + '/' + life.flutter + ')', animatedOk,
     'festival >=18/8 bursts · life >=20 loop/path/flutter valid');
+  const lookOk = bounceMean >= 45 && bounceDark <= 0.25 && skyToneOk;
+  addPf('generated look', 'bounce ' + bounceMean + ' · dark ' + (bounceDark * 100).toFixed(1) + '% · sky ' +
+    (skyToneOk ? 'ok' : 'bad'), lookOk, 'bounce >= 45 · dark <= 25% · sky pano tone ok');
   const moodOk = lfr.bytes === 72144 && glfr.bytes === 72144 &&
     lfr.mean && lfr.mean[0] >= 30 && lfr.mean[0] <= 95 && glfr.mean && glfr.mean[0] >= 30 && glfr.mean[0] <= 95 &&
     lfr.min >= 8 && lfr.max <= 200 && glfr.min >= 8 && glfr.max <= 200 &&

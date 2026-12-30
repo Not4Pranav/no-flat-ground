@@ -124,7 +124,7 @@ if (globalThis.NFG && globalThis.NFG.gen) {
 
 // Building rows skipped because a custom set piece owns that frontage.
 const SKIPS = {
-  '-1': [[10, 62], [BRIDGE[0], BRIDGE[1]], [340, 382]],
+  '-1': [[-6, 62], [BRIDGE[0], BRIDGE[1]], [340, 382]],
   '1': [[-6, 26], [154, 224], [250, 291], [BRIDGE[0], BRIDGE[1]], [380, 400], [454, 496]]
 };
 
@@ -606,7 +606,8 @@ function buildLightfield(rows, mood) {
   function heights(s) {
     let hl = 13.5, hr = 13.5;
     if (skipAt(-1, s)) {
-      if (s >= 10 && s <= 62) hl = 5.5;
+      if (s >= 0 && s <= 26) hl = 1.0;
+      else if (s >= 10 && s <= 62) hl = 5.5;
       else if (s >= BRIDGE[0] && s <= BRIDGE[1]) hl = 11;
       else if (s >= 340 && s <= 382) hl = 12.5;
       else hl = 11;
@@ -2188,10 +2189,10 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   function openAt(s) {
     const f = frame(s);
     const hw = (f.L + f.R) * 0.5;
-    let o = 0.55 + 0.45 * Math.max(0, Math.min(1, (hw - 1.3) / 2.2));
+    let o = 0.8 + 0.2 * Math.max(0, Math.min(1, (hw - 1.3) / 2.2));
     if ((s >= 154 && s <= 224) || s >= 442 || (s >= 0 && s <= 26)) o = Math.max(o, 0.95);
-    if (s >= 292 && s <= 344) o = Math.min(o, 0.68);
-    return Math.max(0.5, Math.min(1, o));
+    if (s >= 292 && s <= 344) o = Math.min(o, 0.86);
+    return Math.max(0.78, Math.min(1, o));
   }
 
   function addQuad(mat, s, pts, uvs, tint, nrm, amb, open) {
@@ -4073,8 +4074,8 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   }
   // start terrace hoarding boards on the ramp are the barrier run above
 
-  // Mura Nuove bastion wall (left side, 10-62) and stair gateway
-  muraWall(10, 62, -1);
+  // Mura Nuove bastion wall (left side, from the gate at 29.7 to 62)
+  muraWall(29.7, 62, -1);
   muraGate(29.7);
 
   // Start terrace: level stone platform carries the funicular cabin and canopy.
@@ -4833,7 +4834,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     for (const side of [-1, 1]) {
       const frng = makeRng(side > 0 ? 0x7a11 : 0x3c29);
       for (let sf = 6; sf < 496; sf += 10) {
-        if (frng() > 0.68 || apronAt(sf, side) > 0.08 || widenExtra(sf) > 0.28) continue;
+        if (skipAt(side, sf) || frng() > 0.68 || apronAt(sf, side) > 0.08 || widenExtra(sf) > 0.28) continue;
         const farOff = 9.5 + frng() * 3.4;
         const ok = [sf - 3, sf, sf + 3].every(function (ss) {
           const p = pAbs(ss, facLat(ss, side, farOff), 0);
@@ -5556,7 +5557,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     return [v[0] / l, v[1] / l, v[2] / l];
   }
 
-  const sky = [66, 72, 84], ground = [40, 38, 36];
+  const sky = [88, 96, 110], ground = [52, 50, 47];
   let nanCount = 0, degenCount = 0;
   function encodeFaces(list) {
     list = list.filter(function (face) {
@@ -5611,7 +5612,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       dv.setUint16(o + 86, face.quad ? 4 : 3, true);
 
       const tB = Math.max(0, Math.min(1, (n[1] + 1) * 0.5));
-      const sh = face.amb * face.open;
+      const sh = Math.min(1.12, face.amb * face.open + 0.12);
       const bc = [
         Math.max(0, Math.min(255, Math.round((ground[0] + (sky[0] - ground[0]) * tB) * sh))),
         Math.max(0, Math.min(255, Math.round((ground[1] + (sky[1] - ground[1]) * tB) * sh))),

@@ -162,9 +162,9 @@
     };
   }
 
-  function switchUrl(targetProfile) {
-    var next = new URL(location.href);
-    var p = next.searchParams;
+  function settingsUrl(next) {
+    var u = new URL(location.href);
+    var p = u.searchParams;
     p.delete(MARK);
     p.delete('profile');
     p.delete('full');
@@ -175,15 +175,22 @@
       var k = LITE_KEYS[i];
       if (origLite.indexOf(k) === -1) p.delete(k);
     }
-    if (targetProfile === 'lite') {
+    if (next.profile === 'lite') {
       for (var j = 0; j < LITE_KEYS.length; j++) {
         var key = LITE_KEYS[j];
         if (!p.has(key) && LITE_DEFAULTS[key] !== undefined) p.set(key, LITE_DEFAULTS[key]);
       }
       p.set(MARK, 'lite');
     }
+    if (next.online) p.delete('online');
+    else p.set('online', '0');
+    if (mapId === 'castelletto') {
+      if (next.mood === 'golden') p.set('mood', 'golden');
+      else p.delete('mood');
+    }
+    p.delete('fresh');
     var search = p.toString();
-    return next.pathname + (search ? '?' + search : '') + next.hash;
+    return u.pathname + (search ? '?' + search : '') + u.hash;
   }
 
   function fixBoard() {
@@ -201,26 +208,15 @@
     if (!form || form.querySelector('input[name="profile"]')) return;
     var field = document.createElement('fieldset');
     field.className = 'profile-field';
+    var note = 'Lite uses the full-detail lean world for phones: real station lighting, local street reflections, screen-space AO and GI, edge antialiasing, 30 FPS. Safe drops decorations, reflections and heavy effects. Full restores full-quality effects and 60 FPS. Changing this reloads the game.';
+    if (safe) note += ' Safe graphics is active — effects are reduced. Press Apply to restore normal graphics.';
     field.innerHTML =
       '<legend>Performance profile</legend><div>' +
       '<label><input type="radio" name="profile" value="lite"' + (lite ? ' checked' : '') + '><span>Lite</span></label>' +
       '<label><input type="radio" name="profile" value="full"' + (!lite ? ' checked' : '') + '><span>Full</span></label>' +
-      '</div><small class="profile-note">Lite uses the full-detail lean world for phones: real station lighting, local street reflections, screen-space AO and GI, edge antialiasing, 30 FPS. Safe drops decorations, reflections and heavy effects. Full restores full-quality effects and 60 FPS. Changing this reloads the game.</small>';
+      '</div><small class="profile-note">' + note + '</small>';
     var footer = form.querySelector('footer');
     if (footer) footer.before(field); else form.append(field);
-    form.addEventListener('submit', function () {
-      var picked = form.querySelector('input[name="profile"]:checked');
-      if (!picked || picked.value === profile) return;
-      var nextProfile = picked.value === 'full' ? 'full' : 'lite';
-      // Let the engine apply and close the dialog first, then switch profile.
-      window.setTimeout(function () {
-        try {
-          localStorage.setItem('nfg.profile', nextProfile);
-          localStorage.removeItem('salita.graphics');
-        } catch (e) {}
-        location.href = switchUrl(nextProfile);
-      }, 80);
-    });
   }
 
   var TILT_KEY = 'nfg.tilt';
@@ -232,6 +228,7 @@
   var tiltBase = null;
   var tiltListening = false;
   var tiltField = null;
+  var tiltReady = false;
 
   try { tiltOn = localStorage.getItem(TILT_KEY) === '1'; } catch (e) {}
   window.NFG.tilt = tiltOn;
@@ -304,11 +301,21 @@
 
   function paintTilt(note) {
     if (!tiltField) return;
-    tiltField.input.checked = tiltOn;
-    tiltField.input.defaultChecked = tiltOn;
-    tiltField.label.textContent = tiltOn ? 'On' : 'Off';
-    if (note) tiltField.note = note;
+    tiltField.note = note || TILT_NOTE;
     tiltField.small.textContent = tiltField.note;
+  }
+
+  function syncTiltForm() {
+    if (!tiltField) return;
+    tiltField.on.checked = !!tiltOn;
+    tiltField.off.checked = !tiltOn;
+    paintTilt();
+  }
+
+  function tiltFormOff() {
+    if (!tiltField) return;
+    tiltField.off.checked = true;
+    tiltField.on.checked = false;
   }
 
   function saveTilt(on) {
@@ -318,49 +325,59 @@
     if (!on) stopTilt();
   }
 
-  function tiltEnabled() {
-    startTilt();
-    saveTilt(true);
-    paintTilt();
-    if (tiltBase === null) {
-      window.setTimeout(function () {
-        if (tiltOn && tiltBase === null) {
-          paintTilt('Waiting for tilt data. Keep the phone in hand; drag the pad still steers.');
-        }
-      }, 2500);
-    }
-  }
-
-  function setTilt(on, note) {
-    saveTilt(on);
+  function denyTilt(note) {
+    tiltReady = false;
+    tiltFormOff();
     paintTilt(note);
   }
 
-  function askTilt() {
+  function requestTiltPermissionFromForm() {
     if (!hasOrientation()) {
-      setTilt(false, 'This device does not report tilt. Touch drag still steers.');
+      denyTilt('This device does not report tilt. Touch drag still steers.');
       return;
     }
-    if (needsMotionPermission()) {
-      window.DeviceOrientationEvent.requestPermission().then(function (result) {
-        if (result === 'granted') {
-          tiltBase = null;
-          tiltEnabled();
-        } else {
-          setTilt(false, 'Motion access was not allowed. Allow it in Settings, or keep using touch drag.');
-        }
-      }).catch(function () {
-        setTilt(false, 'Motion access is unavailable. Touch drag still steers.');
-      });
-    } else {
-      tiltEnabled();
+    if (!needsMotionPermission()) {
+      tiltReady = true;
+      paintTilt('Tilt steering will turn on when you press Apply.');
+      return;
     }
+    window.DeviceOrientationEvent.requestPermission().then(function (result) {
+      if (!tiltField || !tiltField.on.checked) return;
+      if (result === 'granted') {
+        tiltReady = true;
+        paintTilt('Motion access granted. Press Apply to turn on tilt steering.');
+      } else {
+        denyTilt('Motion access was not allowed. Allow it in Settings, or keep using touch drag.');
+      }
+    }).catch(function () {
+      if (!tiltField || !tiltField.on.checked) return;
+      denyTilt('Motion access is unavailable. Touch drag still steers.');
+    });
+  }
+
+  function applyTiltFromForm() {
+    if (!tiltField) return;
+    if (!tiltField.on.checked) {
+      saveTilt(false);
+      return;
+    }
+    if (!hasOrientation()) {
+      denyTilt('This device does not report tilt. Touch drag still steers.');
+      return;
+    }
+    if (needsMotionPermission() && !tiltReady && !tiltOn) {
+      denyTilt('Allow motion access to use tilt steering, then press Apply again.');
+      return;
+    }
+    if (!tiltOn) saveTilt(true);
+    startTilt();
+    tiltReady = true;
   }
 
   function restoreTilt() {
     if (!tiltOn) return;
     if (!hasOrientation()) {
-      setTilt(false, 'This device does not report tilt. Touch drag still steers.');
+      saveTilt(false);
       return;
     }
     startTilt();
@@ -374,7 +391,7 @@
             tiltBase = null;
             startTilt();
           } else {
-            setTilt(false, 'Motion access was not allowed. Allow it in Settings, or keep using touch drag.');
+            saveTilt(false);
           }
         }).catch(function () {});
       };
@@ -390,26 +407,37 @@
     field.className = 'profile-field tilt-field';
     field.innerHTML =
       '<legend>Tilt steering</legend><div>' +
-      '<label><input type="checkbox" name="tilt" value="1" aria-label="Tilt steering"><span>Off</span></label>' +
+      '<label><input type="radio" name="tilt" value="0"><span>Off</span></label>' +
+      '<label><input type="radio" name="tilt" value="1"><span>On</span></label>' +
       '</div><small class="tilt-note">' + TILT_NOTE + '</small>';
     var footer = form.querySelector('footer');
     if (footer) footer.before(field); else form.append(field);
     tiltField = {
-      input: field.querySelector('input'),
-      label: field.querySelector('span'),
+      off: field.querySelector('input[value="0"]'),
+      on: field.querySelector('input[value="1"]'),
       small: field.querySelector('.tilt-note'),
       note: TILT_NOTE
     };
-    paintTilt();
-    tiltField.input.addEventListener('click', function () {
-      if (tiltField.input.checked) askTilt();
-      else { saveTilt(false); paintTilt(); }
+    syncTiltForm();
+    tiltField.on.addEventListener('change', function () {
+      if (!tiltField.on.checked) return;
+      tiltReady = false;
+      requestTiltPermissionFromForm();
+    });
+    tiltField.off.addEventListener('change', function () {
+      if (!tiltField.off.checked) return;
+      tiltReady = false;
+      paintTilt();
     });
     form.addEventListener('reset', function () {
-      window.setTimeout(function () { paintTilt(); }, 0);
+      window.setTimeout(function () {
+        tiltFormOff();
+        tiltReady = false;
+        paintTilt();
+      }, 0);
     });
     var settings = document.getElementById('settings');
-    if (settings) settings.addEventListener('click', function () { paintTilt(); });
+    if (settings) settings.addEventListener('click', function () { syncTiltForm(); });
   }
 
   window.addEventListener('orientationchange', function () { tiltBase = null; });
@@ -443,11 +471,8 @@
     if (nextMood === mood) return;
     try { localStorage.setItem(MOOD_KEY, nextMood); } catch (e) {}
     try {
-      var next = new URL(location.href);
-      if (nextMood === 'golden') next.searchParams.set('mood', 'golden');
-      else next.searchParams.delete('mood');
-      next.searchParams.delete('fresh');
-      location.href = next.href;
+      var next = settingsUrl({ profile: profile, online: online, mood: nextMood });
+      location.href = next;
     } catch (e) {
       location.reload();
     }
@@ -466,12 +491,6 @@
       '</div><small class="mood-note">Warm golden-hour sky, dusk light and festival lanterns. Changing this reloads the map.</small>';
     var footer = form.querySelector('footer');
     if (footer) footer.before(field); else form.append(field);
-    form.addEventListener('submit', function () {
-      var picked = form.querySelector('input[name="mood"]:checked');
-      if (!picked || picked.value === mood) return;
-      var nextMood = picked.value === 'golden' ? 'golden' : 'day';
-      window.setTimeout(function () { switchMood(nextMood); }, 80);
-    });
   }
 
   function addOnlineField() {
@@ -486,23 +505,12 @@
       '</div><small class="online-note">Online shows Worldwide and country top ten lists and lets you post a rider name, time and country. Local only keeps best times on this device. Offline play works either way. Changing this reloads the game.</small>';
     var footer = form.querySelector('footer');
     if (footer) footer.before(field); else form.append(field);
-    form.addEventListener('submit', function () {
-      var picked = form.querySelector('input[name="online"]:checked');
-      if (!picked) return;
-      var nextOnline = picked.value === '1';
-      if (nextOnline === online) return;
-      window.setTimeout(function () { switchOnline(nextOnline); }, 80);
-    });
   }
 
   function switchOnline(nextOnline) {
     try { localStorage.setItem(ONLINE_KEY, nextOnline ? '1' : '0'); } catch (e) {}
     try {
-      var next = new URL(location.href);
-      if (nextOnline) next.searchParams.delete('online');
-      else next.searchParams.set('online', '0');
-      next.searchParams.delete('fresh');
-      location.href = next.href;
+      location.href = settingsUrl({ profile: profile, online: nextOnline, mood: mood });
     } catch (e) {
       location.reload();
     }
@@ -532,6 +540,32 @@
     if (place) place.textContent = mapInfo.place;
     var drop = document.getElementById('meta-drop');
     if (drop) drop.textContent = mapInfo.drop;
+  }
+
+  var settingsSubmitting = false;
+  function onSettingsSubmit() {
+    if (settingsSubmitting) return;
+    var form = document.querySelector('#graphics form');
+    if (!form) return;
+    var pPick = form.querySelector('input[name="profile"]:checked');
+    var oPick = form.querySelector('input[name="online"]:checked');
+    var mPick = form.querySelector('input[name="mood"]:checked');
+    var nextProfile = pPick ? (pPick.value === 'full' ? 'full' : 'lite') : profile;
+    var nextOnline = oPick ? oPick.value === '1' : online;
+    var nextMood = mPick ? (mPick.value === 'golden' ? 'golden' : 'day') : mood;
+    applyTiltFromForm();
+    var needsReload = safe || nextProfile !== profile || nextOnline !== online ||
+      (mapId === 'castelletto' && nextMood !== mood);
+    try {
+      localStorage.setItem('nfg.profile', nextProfile);
+      localStorage.setItem(ONLINE_KEY, nextOnline ? '1' : '0');
+      if (mapId === 'castelletto') localStorage.setItem(MOOD_KEY, nextMood);
+      if (nextProfile !== profile) localStorage.removeItem('salita.graphics');
+    } catch (e) {}
+    if (!needsReload) return;
+    settingsSubmitting = true;
+    var target = settingsUrl({ profile: nextProfile, online: nextOnline, mood: nextMood });
+    window.setTimeout(function () { location.href = target; }, 80);
   }
 
   var FALLBACK_KEY = 'nfg.crowdFallback';
@@ -575,14 +609,14 @@
     }
   }
 
-  function recoverGraphics() {
+  function recoverGraphics(backgroundLoss) {
     if (recovering) return;
     var count = readLoss();
     if (count >= 2) return;
     // A loss after the page was hidden is usually just the web view dropping
     // the idle context; assets are cached, so a short foreground reload fixes it.
     // A loss while continuously visible means memory pressure: go to Safe mode.
-    var toSafe = safe || count >= 1 || !hiddenSeen;
+    var toSafe = safe || (!backgroundLoss && (count >= 1 || !hiddenSeen));
     recovering = true;
     pendingGraphics = false;
     writeLoss(count + 1);
@@ -639,6 +673,14 @@
     if (!prep || prep.hidden) { stallSince = 0; stallLast = ''; return; }
     var box = loader.querySelector('.load-error');
     if (box && !box.hidden && (box.textContent || '').trim()) { stallSince = 0; return; }
+    try {
+      var raceEl = document.getElementById('race');
+      if (raceEl && !raceEl.hidden && raceEl.dataset.state) { stallSince = 0; stallLast = ''; return; }
+      var bars = prep.querySelectorAll('progress');
+      for (var bi = 0; bi < bars.length; bi++) {
+        if (bars[bi].value >= 100) { stallSince = 0; stallLast = ''; return; }
+      }
+    } catch (e) {}
     var key = loaderKey(loader);
     if (!stallSince || key !== stallLast) {
       stallLast = key;
@@ -649,7 +691,7 @@
     if (readLoss() >= 2) {
       showStallError();
     } else {
-      recoverGraphics();
+      recoverGraphics(false);
     }
   }
 
@@ -677,7 +719,7 @@
     if (!msg.trim()) return;
     if (/Graphics interrupted/i.test(msg)) {
       if (document.hidden) { pendingGraphics = true; return; }
-      if (!recovering) recoverGraphics();
+      if (!recovering) recoverGraphics(false);
       return;
     }
     if (/ASTC texture support|WebGL2|Loading stalled/i.test(msg)) return;
@@ -708,11 +750,16 @@
     addMoodField();
     addTiltField();
     restoreTilt();
+    var graphicsForm = document.querySelector('#graphics form');
+    if (graphicsForm && !graphicsForm.dataset.nfgSubmit) {
+      graphicsForm.dataset.nfgSubmit = '1';
+      graphicsForm.addEventListener('submit', onSettingsSubmit);
+    }
     addMapPicker();
     fixBoard();
     try {
-      if (sessionStorage.getItem('nfg.build') !== '48') {
-        sessionStorage.setItem('nfg.build', '48');
+      if (sessionStorage.getItem('nfg.build') !== '49') {
+        sessionStorage.setItem('nfg.build', '49');
         sessionStorage.removeItem(LOSS_KEY);
         sessionStorage.removeItem(FALLBACK_KEY);
         memLoss = 0;
@@ -723,7 +770,7 @@
       if (document.hidden) { hiddenSeen = true; return; }
       stallSince = Date.now();
       stallLast = '';
-      if (pendingGraphics) { pendingGraphics = false; recoverGraphics(); }
+      if (pendingGraphics) { pendingGraphics = false; recoverGraphics(true); }
     });
     window.setInterval(function () { checkStall(Date.now()); }, 1000);
     window.addEventListener('pagehide', function () { releaseGL(); });
