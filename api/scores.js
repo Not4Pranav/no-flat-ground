@@ -4,7 +4,7 @@ const BLOB_API = 'https://vercel.com/api/blob';
 const BLOB_VERSION = '13';
 const MAPS = ['genova', 'castelletto'];
 const MODES = ['manual', 'assisted'];
-const BOARD_PREFIX = 'nfg-leaderboard/v1';
+const BOARD_PREFIX = 'nfg-leaderboard/v2';
 
 function send(res, status, body) {
   res.statusCode = status;
@@ -42,93 +42,6 @@ async function fetchWithTimeout(url, options, ms0) {
   }
 }
 
-function validScore(score) {
-  return score && typeof score.player === 'string' && typeof score.name === 'string' &&
-    Number.isInteger(score.timeCs) && score.timeCs > 0;
-}
-
-async function readBoard(pathname) {
-  const auth = blobAuth();
-  const list = new URL(BLOB_API);
-  list.searchParams.set('limit', '1');
-  list.searchParams.set('prefix', pathname);
-  list.searchParams.set('mode', 'expanded');
-  const res = await fetchWithTimeout(list.href, { headers: blobHeaders(auth) });
-  if (!res.ok) throw new Error('Leaderboard storage unavailable (' + res.status + ').');
-  const data = await res.json();
-  const blob = data && Array.isArray(data.blobs)
-    ? data.blobs.find(function (b) { return b && b.pathname === pathname; }) || null
-    : null;
-  if (!blob || !blob.url) return { scores: [], etag: null };
-  const contentUrl = blob.url + (blob.url.indexOf('?') === -1 ? '?' : '&') +
-    'rev=' + encodeURIComponent(blob.etag || Date.now());
-  const content = await fetchWithTimeout(contentUrl, { cache: 'no-store' });
-  if (content.status === 404) return { scores: [], etag: null };
-  if (!content.ok) throw new Error('Leaderboard storage unavailable (' + content.status + ').');
-  let parsed = null;
-  try { parsed = await content.json(); } catch (e) {}
-  const scores = parsed && Array.isArray(parsed.scores) ? parsed.scores.filter(validScore) : [];
-  return { scores: scores, etag: blob.etag || null };
-}
-
-async function writeBoard(pathname, scores, etag) {
-  const auth = blobAuth();
-  const url = new URL(BLOB_API + '/');
-  url.searchParams.set('pathname', pathname);
-  const extra = {
-    'x-vercel-blob-access': 'public',
-    'x-add-random-suffix': '0',
-    'x-allow-overwrite': '1',
-    'x-content-type': 'application/json',
-    'x-cache-control-max-age': '60'
-  };
-  if (etag) extra['x-if-match'] = etag;
-  return fetchWithTimeout(url.href, {
-    method: 'PUT',
-    headers: blobHeaders(auth, extra),
-    body: JSON.stringify({ version: 1, scores: scores })
-  });
-}
-
-async function updateBoard(pathname, mutate) {
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const board = await readBoard(pathname);
-    const next = mutate(board.scores);
-    if (!next.changed) return next.scores;
-    const res = await writeBoard(pathname, next.scores, board.etag);
-    if (res.ok) return next.scores;
-    let code = '';
-    try {
-      const err = await res.json();
-      code = err && err.error && err.error.code ? err.error.code : '';
-    } catch (e) {}
-    if (attempt < 3 && (res.status === 412 || res.status === 409 || res.status === 400 || code === 'precondition_failed')) continue;
-    throw new Error('Leaderboard update failed (' + res.status + ').');
-  }
-  throw new Error('Leaderboard update failed.');
-}
-
-function sortedRanked(scores) {
-  const list = scores.slice().sort(function (a, b) {
-    return a.timeCs - b.timeCs || (a.updatedAt || 0) - (b.updatedAt || 0) || String(a.player).localeCompare(String(b.player));
-  });
-  let prevTime = -1, prevRank = 0;
-  for (let i = 0; i < list.length; i++) {
-    const rank = list[i].timeCs === prevTime ? prevRank : i + 1;
-    list[i]._rank = rank;
-    prevTime = list[i].timeCs;
-    prevRank = rank;
-  }
-  return list;
-}
-
-function requestCountry(req) {
-  const headers = req.headers || {};
-  const raw = headers['x-vercel-ip-country'] || headers['cf-ipcountry'] || headers['x-country'];
-  const code = typeof raw === 'string' ? raw.trim().toUpperCase() : '';
-  return /^[A-Z]{2}$/.test(code) ? code : '';
-}
-
 function cleanName(raw) {
   if (typeof raw !== 'string') return '';
   const clean = raw.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -153,8 +66,133 @@ async function readJsonBody(req) {
   return raw ? JSON.parse(raw) : {};
 }
 
+function requestCountry(req) {
+  const headers = req.headers || {};
+  const raw = headers['x-vercel-ip-country'] || headers['cf-ipcountry'] || headers['x-country'];
+  const code = typeof raw === 'string' ? raw.trim().toUpperCase() : '';
+  return /^[A-Z]{2}$/.test(code) ? code : '';
+}
+
 function boardPath(map, mode) {
-  return BOARD_PREFIX + '/' + map + '/' + mode + '.json';
+  return BOARD_PREFIX + '/' + map + '/' + mode + '/';
+}
+
+async function listBlobs(prefix) {
+  const auth = blobAuth();
+  const blobs = [];
+  let cursor = '';
+  for (let page = 0; page < 50; page++) {
+    const url = new URL(BLOB_API);
+    url.searchParams.set('limit', '1000');
+    url.searchParams.set('prefix', prefix);
+    url.searchParams.set('mode', 'expanded');
+    if (cursor) url.searchParams.set('cursor', cursor);
+    const res = await fetchWithTimeout(url.href, { headers: blobHeaders(auth) });
+    if (!res.ok) throw new Error('Leaderboard storage unavailable (' + res.status + ').');
+    const data = await res.json();
+    if (!data || !Array.isArray(data.blobs)) throw new Error('Leaderboard storage unavailable.');
+    for (const blob of data.blobs) if (blob && blob.url) blobs.push(blob);
+    if (!data.hasMore || !data.cursor || data.cursor === cursor) break;
+    cursor = data.cursor;
+  }
+  return blobs;
+}
+
+function blobTime(blob) {
+  const value = blob && blob.uploadedAt;
+  if (typeof value === 'number') return value;
+  const parsed = Date.parse(value);
+  return isFinite(parsed) ? parsed : 0;
+}
+
+function decodeRecord(blob, prefix) {
+  if (!blob || typeof blob.pathname !== 'string' || blob.pathname.indexOf(prefix) !== 0) return null;
+  const rest = blob.pathname.slice(prefix.length);
+  const slash = rest.indexOf('/');
+  if (slash <= 0 || rest.indexOf('/', slash + 1) !== -1) return null;
+  const player = validPlayer(rest.slice(0, slash));
+  if (!player) return null;
+  const file = rest.slice(slash + 1);
+  if (!file.endsWith('.json')) return null;
+  const parts = file.slice(0, -5).split('.');
+  if (parts.length < 4) return null;
+  const timeCs = Number(parts[0]);
+  if (!Number.isInteger(timeCs) || timeCs <= 0) return null;
+  const country = /^[A-Z]{2}$/.test(parts[1]) ? parts[1] : '';
+  let name = '';
+  try {
+    name = cleanName(Buffer.from(parts[2], 'base64url').toString('utf8'));
+  } catch (e) {
+    return null;
+  }
+  if (!name) return null;
+  return { player: player, name: name, country: country, timeCs: timeCs, updatedAt: blobTime(blob) };
+}
+
+function bestByPlayer(blobs, prefix) {
+  const best = new Map();
+  for (const blob of blobs) {
+    const record = decodeRecord(blob, prefix);
+    if (!record) continue;
+    const previous = best.get(record.player);
+    if (!previous || record.timeCs < previous.timeCs ||
+      (record.timeCs === previous.timeCs && record.updatedAt >= previous.updatedAt)) {
+      best.set(record.player, record);
+    }
+  }
+  return Array.from(best.values());
+}
+
+function sortedRanked(scores) {
+  const list = scores.slice().sort(function (a, b) {
+    return a.timeCs - b.timeCs || (a.updatedAt || 0) - (b.updatedAt || 0) ||
+      String(a.player).localeCompare(String(b.player));
+  });
+  let prevTime = -1, prevRank = 0;
+  for (let i = 0; i < list.length; i++) {
+    const rank = list[i].timeCs === prevTime ? prevRank : i + 1;
+    list[i]._rank = rank;
+    prevTime = list[i].timeCs;
+    prevRank = rank;
+  }
+  return list;
+}
+
+function recordPathname(prefix, player, timeCs, country, name) {
+  const token = Buffer.from(name, 'utf8').toString('base64url');
+  const nonce = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  return prefix + player + '/' + timeCs + '.' + (country || '__') + '.' + token + '.' + nonce + '.json';
+}
+
+async function writeRecord(pathname, record) {
+  const auth = blobAuth();
+  const url = new URL(BLOB_API + '/');
+  url.searchParams.set('pathname', pathname);
+  const extra = {
+    'x-vercel-blob-access': 'public',
+    'x-add-random-suffix': '0',
+    'x-allow-overwrite': '1',
+    'x-content-type': 'application/json',
+    'x-cache-control-max-age': '60'
+  };
+  const res = await fetchWithTimeout(url.href, {
+    method: 'PUT',
+    headers: blobHeaders(auth, extra),
+    body: JSON.stringify(record)
+  });
+  if (!res.ok) throw new Error('Leaderboard update failed (' + res.status + ').');
+}
+
+async function deleteBlobs(blobs) {
+  if (!blobs.length) return;
+  const auth = blobAuth();
+  const url = new URL(BLOB_API + '/delete');
+  const res = await fetchWithTimeout(url.href, {
+    method: 'POST',
+    headers: blobHeaders(auth, { 'content-type': 'application/json' }),
+    body: JSON.stringify({ urls: blobs.map(function (blob) { return blob.url; }) })
+  });
+  if (!res.ok) throw new Error('Leaderboard cleanup failed (' + res.status + ').');
 }
 
 module.exports = async function handler(req, res) {
@@ -175,9 +213,12 @@ module.exports = async function handler(req, res) {
       const limit = Math.max(1, Math.min(50, parseInt(url.searchParams.get('limit') || '10', 10) || 10));
       const country = requestCountry(req);
       const scopeLocal = url.searchParams.get('scope') === 'local';
-      const board = await readBoard(boardPath(map, mode));
-      let ranked = sortedRanked(board.scores);
-      if (scopeLocal) ranked = ranked.filter(function (s) { return country && s.country === country; });
+      const prefix = boardPath(map, mode);
+      const blobs = await listBlobs(prefix);
+      let ranked = sortedRanked(bestByPlayer(blobs, prefix));
+      if (scopeLocal) {
+        ranked = sortedRanked(ranked.filter(function (s) { return country && s.country === country; }));
+      }
       const rider = validPlayer(req.headers && (req.headers['x-rider'] || req.headers['X-Rider']));
       const mine = rider ? ranked.find(function (s) { return s.player === rider; }) : null;
       const scores = ranked.slice(0, limit).map(function (s) {
@@ -203,27 +244,36 @@ module.exports = async function handler(req, res) {
         return send(res, 400, { error: 'Time outside the leaderboard range.' });
       }
       const country = requestCountry(req);
+      const prefix = boardPath(map, mode);
+      const blobs = await listBlobs(prefix);
+      const entries = bestByPlayer(blobs, prefix);
+      const idx = entries.findIndex(function (s) { return s.player === player; });
+      const previous = idx === -1 ? null : entries[idx];
       let improved = false;
-      const scores = await updateBoard(boardPath(map, mode), function (list) {
-        const nextList = list.slice();
-        const idx = nextList.findIndex(function (s) { return s.player === player; });
+      let savedRecord = previous;
+      if (!previous || timeCs < previous.timeCs) {
+        improved = true;
         const now = Date.now();
-        if (idx === -1) {
-          improved = true;
-          nextList.push({ player: player, name: name, country: country, timeCs: timeCs, updatedAt: now });
-          return { scores: nextList, changed: true };
-        }
-        if (timeCs < nextList[idx].timeCs) {
-          improved = true;
-          nextList[idx] = {
-            player: player, name: name, country: country || nextList[idx].country || '',
-            timeCs: timeCs, updatedAt: now
-          };
-          return { scores: nextList, changed: true };
-        }
-        return { scores: nextList, changed: false };
-      });
-      const ranked = sortedRanked(scores);
+        savedRecord = {
+          player: player,
+          name: name,
+          country: country || (previous && previous.country) || '',
+          timeCs: timeCs,
+          updatedAt: now
+        };
+        const recordPath = recordPathname(prefix, player, timeCs, savedRecord.country, name);
+        await writeRecord(recordPath, {
+          version: 2,
+          player: player,
+          name: name,
+          country: savedRecord.country,
+          timeCs: timeCs,
+          updatedAt: now
+        });
+        if (idx === -1) entries.push(savedRecord);
+        else entries[idx] = savedRecord;
+      }
+      const ranked = sortedRanked(entries);
       const saved = ranked.find(function (s) { return s.player === player; });
       if (!saved) return send(res, 500, { error: 'Couldn’t confirm the result. Please try again.' });
       let countryRank = 0;
@@ -247,10 +297,8 @@ module.exports = async function handler(req, res) {
       if (MODES.indexOf(mode) === -1) return send(res, 400, { error: 'Unknown mode' });
       if (MAPS.indexOf(map) === -1) return send(res, 400, { error: 'Unknown map' });
       if (!player) return send(res, 400, { error: 'Invalid rider.' });
-      await updateBoard(boardPath(map, mode), function (list) {
-        const nextList = list.filter(function (s) { return s.player !== player; });
-        return { scores: nextList, changed: nextList.length !== list.length };
-      });
+      const blobs = await listBlobs(boardPath(map, mode) + player + '/');
+      await deleteBlobs(blobs);
       return send(res, 200, { removed: true });
     }
     res.setHeader('Allow', 'GET, POST, DELETE, OPTIONS');
