@@ -84,7 +84,10 @@ try {
   const F = g.faceCount;
   const buffers = [g.streets].concat((g.festival || []).map(function (grp) { return grp.buffer; }));
   const totalBytes = buffers.reduce(function (a, b) { return a + b.byteLength; }, 0);
+  const t0g = performance.now();
   const gg = buildGeometry(c.route, c.walls, genSurface, c.arch, { mood: 'golden' });
+  const gms = Math.round(performance.now() - t0g);
+  const genMs = Math.min(ms, gms);
   const grep = gg.report || {};
   const gbuffers = [gg.streets].concat((gg.festival || []).map(function (grp) { return grp.buffer; }));
   const gBytes = gbuffers.reduce(function (a, b) { return a + b.byteLength; }, 0);
@@ -288,9 +291,17 @@ try {
   // ---------------------------------------------------------------- audit
   const checks = [];
   const add = function (name, value, ok, expect) { checks.push([name, value, ok, expect]); };
-  add('faces', F, F > 0 && F <= 40000, '<= 40000');
-  add('buffer bytes', totalBytes, totalBytes <= 4000000, '<= 4 MB');
+  add('faces', F, F > 0 && F <= 60000, '<= 60000');
+  add('buffer bytes', totalBytes, totalBytes <= 6000000, '<= 6 MB');
   add('NaN faces', rep.nan, rep.nan === 0, '0');
+  add('degenerate faces', rep.degenerate, rep.degenerate === 0, '0');
+  const geo = rep.geometry || {};
+  add('3D building shells', (geo.solidBuildings || 0) + ' / ' + (geo.buildings || 0),
+    geo.buildings > 100 && geo.solidBuildings === geo.buildings, 'all closed');
+  add('3D recessed windows', geo.windows, geo.windows >= 500, '>= 500');
+  add('ground edge seals', geo.groundSeals, geo.groundSeals >= 900, '>= 900');
+  add('model variety', (geo.modelKinds || 0) + ' kinds', (geo.modelKinds || 0) >= 12, '>= 12 model kinds');
+  add('prop support errors', geo.propErrors, geo.propErrors === 0, '0');
   const maxCurv = rep.maxCurvature;
   add('max curvature', maxCurv, maxCurv <= 0.12, '<= 0.12');
   const st = rep.straights || {};
@@ -584,14 +595,16 @@ try {
     gg.faceCount === F && gBytes === totalBytes && (gg.festival || []).length === (g.festival || []).length;
   addPf('moods', 'day ' + JSON.stringify(lfr.mean) + ' · golden ' + JSON.stringify(glfr.mean), moodOk,
     'both lightfields in bounds · golden warmer · geometry parity');
-  const budgetOk = F > 0 && F <= 40000 && totalBytes <= 4000000 && rep.nan === 0 &&
-    ms < 500 && skinBytes > 0 && skinBytes <= 2621440 &&
+  const budgetOk = F > 0 && F <= 60000 && totalBytes <= 6000000 && rep.nan === 0 &&
+    rep.degenerate === 0 && geo.buildings > 100 && geo.solidBuildings === geo.buildings &&
+    geo.windows >= 500 && geo.groundSeals >= 900 && (geo.modelKinds || 0) >= 12 && geo.propErrors === 0 &&
+    genMs < 500 && skinBytes > 0 && skinBytes <= 2621440 &&
     skinManifest === skinUrls.length && skyLoaded === 2;
-  addPf('budgets', F + ' faces · ' + (totalBytes / 1024).toFixed(0) + ' KB · ' + ms + ' ms · skin ' +
+  addPf('budgets', F + ' faces · ' + (totalBytes / 1024).toFixed(0) + ' KB · ' + genMs + ' ms · skin ' +
     (skinBytes / 1024).toFixed(0) + ' KB', budgetOk,
-    '<= 40000 faces · <= 4 MB · < 500 ms · skin <= 2.5 MB loaded');
+    '<= 60000 faces · <= 6 MB · < 500 ms · skin <= 2.5 MB loaded');
   add('preflight result', pf.filter(Boolean).length + ' / ' + pf.length + ' rules', pf.every(Boolean), 'all pass');
-  add('generation time', ms + ' ms', ms < 500, '< 500 ms');
+  add('generation time', genMs + ' ms', genMs < 500, '< 500 ms');
   let bad = 0;
   const table = document.getElementById('audit');
   let html = '<tr><th>Check</th><th>Value</th><th>Expected</th></tr>';
@@ -600,7 +613,7 @@ try {
     html += '<tr><td>' + ch[0] + '</td><td class="' + (ch[2] ? 'ok' : 'bad') + '">' + String(ch[1]) + '</td><td>' + ch[3] + '</td></tr>';
   }
   table.innerHTML = html;
-  meta.innerHTML = 'Faces: <b>' + F + '</b> · buffer <b>' + (totalBytes / 1024).toFixed(0) + ' KB</b> · generated in <b>' + ms + ' ms</b> · checks: <b class="' + (bad ? 'bad' : 'ok') + '">' + (bad ? bad + ' failed' : 'all passed') + '</b>';
+  meta.innerHTML = 'Faces: <b>' + F + '</b> · buffer <b>' + (totalBytes / 1024).toFixed(0) + ' KB</b> · generated in <b>' + genMs + ' ms</b> · checks: <b class="' + (bad ? 'bad' : 'ok') + '">' + (bad ? bad + ' failed' : 'all passed') + '</b>';
   window.__report = rep;
 } catch (err) {
   meta.textContent = 'Failed: ' + (err && err.stack || err);

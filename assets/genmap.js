@@ -810,6 +810,11 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   const trees = [];
   const propRects = [];
   const buildStats = { masts: 0, facadeGaps: 0, anchorsMissing: 0 };
+  const geoStats = {
+    buildings: 0, solidBuildings: 0, windows: 0, roofTypes: [0, 0, 0, 0],
+    models: {}, groundSeals: 0, propErrors: 0
+  };
+  function noteModel(kind) { geoStats.models[kind] = (geoStats.models[kind] || 0) + 1; }
   let faceGroup = null;
   const festivalMeta = new Map();
 
@@ -953,6 +958,35 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     addQuad(matId, s,
       [pAbs(s - halfS, lat - halfLat, top), pAbs(s - halfS, lat + halfLat, top), pAbs(s + halfS, lat + halfLat, top), pAbs(s + halfS, lat - halfLat, top)],
       [[0, 0], [1, 0], [1, 1], [0, 1]], tint.map(function (c) { return Math.round(c * 0.9); }), [0, 1, 0], 0.95, 1);
+  }
+
+  // Closed route-aligned box between two stations and lateral bounds.
+  function prismBox(s0, s1, lat0, lat1, y0, y1, matId, tint, opt) {
+    opt = opt || {};
+    if (s1 < s0) { const t = s0; s0 = s1; s1 = t; }
+    if (lat1 < lat0) { const t = lat0; lat0 = lat1; lat1 = t; }
+    if (y1 < y0) { const t = y0; y0 = y1; y1 = t; }
+    if (!(s1 - s0 > 1e-4 && lat1 - lat0 > 1e-4 && y1 - y0 > 1e-4)) return;
+    const sm = (s0 + s1) * 0.5, f = frame(sm);
+    const amb = opt.amb === undefined ? 0.92 : opt.amb;
+    const open = opt.open === undefined ? 1 : opt.open;
+    const uS = (s1 - s0) * 0.3, uL = (lat1 - lat0) * 0.3, uH = (y1 - y0) * 0.3;
+    const quad = function (pts, uv, nrm, col) {
+      addQuad(matId, sm, pts, uv, col || tint, nrm, amb, open);
+    };
+    const dark = tint.map(function (c) { return Math.round(c * 0.85); });
+    quad([pAbs(s0, lat0, y0), pAbs(s0, lat1, y0), pAbs(s0, lat1, y1), pAbs(s0, lat0, y1)],
+      [[0, 0], [uL, 0], [uL, uH], [0, uH]], nBack(f), tint);
+    quad([pAbs(s1, lat0, y0), pAbs(s1, lat1, y0), pAbs(s1, lat1, y1), pAbs(s1, lat0, y1)],
+      [[0, 0], [uL, 0], [uL, uH], [0, uH]], nFwd(f), tint);
+    quad([pAbs(s0, lat0, y0), pAbs(s1, lat0, y0), pAbs(s1, lat0, y1), pAbs(s0, lat0, y1)],
+      [[0, 0], [uS, 0], [uS, uH], [0, uH]], localNormal(sm, -1, 0), tint);
+    quad([pAbs(s0, lat1, y0), pAbs(s1, lat1, y0), pAbs(s1, lat1, y1), pAbs(s0, lat1, y1)],
+      [[0, 0], [uS, 0], [uS, uH], [0, uH]], localNormal(sm, 1, 0), tint);
+    quad([pAbs(s0, lat0, y1), pAbs(s0, lat1, y1), pAbs(s1, lat1, y1), pAbs(s1, lat0, y1)],
+      [[0, 0], [uL, 0], [uL, uS], [0, uS]], [0, 1, 0], dark);
+    if (opt.bottom) quad([pAbs(s0, lat0, y0), pAbs(s0, lat1, y0), pAbs(s1, lat1, y0), pAbs(s1, lat0, y0)],
+      [[0, 0], [uL, 0], [uL, uS], [0, uS]], [0, -1, 0], dark);
   }
 
   function tube(pts, radiusFn, sides, matId, tintFn, opt) {
@@ -2658,39 +2692,38 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     addRect(sA, sB, latC - 0.72, latC + 0.72);
     plinth(sA, sB, latC - 0.66, latC + 0.66, y + 0.02, gr.lo - 0.1, [142, 130, 112]);
     const back = nBack(f), nR = nRoad(f, side);
-    const cA = pAbs(sA, latC, y), cB = pAbs(sB, latC, y);
-    addQuad(M.wood.id, s,
-      [[cA[0], y, cA[2]], [cB[0], y, cB[2]], [cB[0], y + 0.95, cB[2]], [cA[0], y + 0.95, cA[2]]],
-      [[0, 0], [1.4, 0], [1.4, 0.5], [0, 0.5]], [148, 112, 74], nR, 0.92, 1);
-    for (const corner of [[-1.2, -0.62], [-1.2, 0.62], [1.2, -0.62], [1.2, 0.62]]) {
-      const cs = s + corner[0], lat = latC + corner[1];
-      const a = pAbs(cs - 0.045, lat, y), b = pAbs(cs + 0.045, lat, y);
-      addQuad(M.wood.id, s,
-        [[a[0], y, a[2]], [b[0], y, b[2]], [b[0], y + 2.35, b[2]], [a[0], y + 2.35, a[2]]],
-        [[0, 0], [0.08, 0], [0.08, 1.2], [0, 1.2]], [88, 64, 42], back, 0.88, 1);
-    }
-    const stripes = 6;
     const frontLat = latC - side * 0.75;
+    // closed wooden counter with side panels and top slab
+    prismBox(sA + 0.05, sB - 0.05, Math.min(frontLat + side * 0.04, latC + side * 0.42), Math.max(frontLat + side * 0.04, latC + side * 0.42), y, y + 0.92, M.wood.id, [146, 110, 72], { amb: 0.92 });
+    prismBox(sA + 0.02, sB - 0.02, Math.min(frontLat - side * 0.04, latC + side * 0.46), Math.max(frontLat - side * 0.04, latC + side * 0.46), y + 0.92, y + 1.0, M.wood.id, [170, 132, 86], { amb: 0.95 });
+    // four 3D timber posts
+    for (const corner of [[-1.25, -0.62], [-1.25, 0.62], [1.25, -0.62], [1.25, 0.62]]) {
+      const cs = s + corner[0], lat = latC + corner[1] - side * 0.02;
+      boxAt(cs, lat, y, 0.055, 0.055, 2.35, M.wood.id, [88, 64, 42]);
+    }
+    // striped canopy, closed underside and rolled front valance
+    const stripes = 6;
     for (let k = 0; k < stripes; k++) {
       const sa0 = sA + (sB - sA) * k / stripes, sa1 = sA + (sB - sA) * (k + 1) / stripes;
-      const p0 = pAbs(sa0, frontLat, y + 2.28), p1 = pAbs(sa1, frontLat, y + 2.28);
-      const p2 = pAbs(sa1, latC + side * 0.72, y + 2.72), p3 = pAbs(sa0, latC + side * 0.72, y + 2.72);
+      const p0 = pAbs(sa0, frontLat - side * 0.02, y + 2.28), p1 = pAbs(sa1, frontLat - side * 0.02, y + 2.28);
+      const p2 = pAbs(sa1, latC + side * 0.72, y + 2.68), p3 = pAbs(sa0, latC + side * 0.72, y + 2.68);
       const tint = k % 2 === 0 ? [196, 56, 46] : [232, 226, 208];
       addQuad(M.banner.id, s, [p0, p1, p2, p3], [[0, 0], [0.3, 0], [0.3, 0.7], [0, 0.7]], tint, [0, 1, 0], 1, 1);
+      const u0 = pAbs(sa0, frontLat - side * 0.02, y + 2.22), u1 = pAbs(sa1, frontLat - side * 0.02, y + 2.22);
+      const u2 = pAbs(sa1, latC + side * 0.72, y + 2.62), u3 = pAbs(sa0, latC + side * 0.72, y + 2.62);
+      addQuad(M.banner.id, s, [u1, u0, u3, u2], [[0, 0], [0.3, 0], [0.3, 0.7], [0, 0.7]], tint.map(function (c) { return Math.round(c * 0.72); }), [0, -1, 0], 0.86, 1);
     }
+    // produce crates with 3D produce mounds
     for (let k = 0; k < 2; k++) {
       const cs = s - 0.72 + k * 1.2;
-      const a = pAbs(cs - 0.25, latC - side * 0.12, y + 0.95);
-      const b = pAbs(cs + 0.25, latC - side * 0.12, y + 0.95);
-      const tint = k ? [196, 154, 74] : [170, 96, 62];
-      addQuad(M.wood.id, s,
-        [[a[0], y + 0.95, a[2]], [b[0], y + 0.95, b[2]], [b[0], y + 1.38, b[2]], [a[0], y + 1.38, a[2]]],
-        [[0, 0], [0.35, 0], [0.35, 0.3], [0, 0.3]], tint, back, 0.9, 1);
-      const produce = k ? [214, 176, 64] : [196, 72, 58];
-      addQuad(M.banner.id, s,
-        [pAbs(cs - 0.2, latC - side * 0.14, y + 1.3), pAbs(cs + 0.2, latC - side * 0.14, y + 1.3),
-         pAbs(cs + 0.2, latC - side * 0.14, y + 1.48), pAbs(cs - 0.2, latC - side * 0.14, y + 1.48)],
-        [[0, 0], [0.4, 0], [0.4, 0.14], [0, 0.14]], produce, back, 1.02, 1);
+      const ct = k ? [202, 160, 84] : [176, 102, 66];
+      prismBox(cs - 0.28, cs + 0.28, Math.min(latC - side * 0.52, latC - side * 0.04), Math.max(latC - side * 0.52, latC - side * 0.04), y + 1.0, y + 1.34, M.wood.id, [176, 140, 92], { amb: 0.93 });
+      const produce = k ? [222, 182, 66] : [196, 72, 58];
+      for (let p = 0; p < 3; p++) {
+        const ps = cs - 0.16 + p * 0.16;
+        sphereAlong([pAbs(ps, latC - side * 0.28, y + 1.3), pAbs(ps, latC - side * 0.28, y + 1.48)], 0.13, 5, M.banner.id,
+          function (i, j) { return i === 0 ? produce : ct; }, { s: s, amb: 1.02, open: 1 });
+      }
     }
     addQuad(M.banner.id, s,
       [pAbs(sA, frontLat, y + 2.12), pAbs(sB, frontLat, y + 2.12), pAbs(sB, frontLat, y + 2.28), pAbs(sA, frontLat, y + 2.28)],
@@ -2707,6 +2740,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
         [[0, 0], [0.24, 0], [0.24, 0.44], [0, 0.44]], tint, nRoad(f, side), 0.96, 1);
     }
     endFestival();
+    noteModel('stall');
   }
 
   function umbrellaAt(s, latC, colA, colB) {
@@ -2716,22 +2750,34 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     addRect(s - 0.98, s + 0.98, latC - 0.98, latC + 0.98);
     plinth(s - 0.62, s + 0.62, latC - 0.62, latC + 0.62, y, gr.lo - 0.08, [140, 132, 118]);
     const yb = gr.lo - 0.08;
-    const a = pAbs(s - 0.03, latC, yb), b = pAbs(s + 0.03, latC, yb);
-    addQuad(M.wood.id, s,
-      [[a[0], yb, a[2]], [b[0], yb, b[2]], [b[0], y + 2.6, b[2]], [a[0], y + 2.6, a[2]]],
-      [[0, 0], [0.06, 0], [0.06, 1.3], [0, 1.3]], [86, 66, 46], nBack(f), 0.9, 1);
-    const apex = pAbs(s, latC, y + 2.82);
-    const corners = [
-      pAbs(s - 0.95, latC, y + 2.3), pAbs(s, latC + 0.95, y + 2.3),
-      pAbs(s + 0.95, latC, y + 2.3), pAbs(s, latC - 0.95, y + 2.3)
-    ];
-    for (let k = 0; k < 4; k++) {
-      addTri(M.banner.id, s, [corners[k], corners[(k + 1) % 4], apex],
-        [[0, 0], [0.6, 0], [0.3, 0.5]], k % 2 === 0 ? colA : colB, [0, 1, 0], 1, 1);
+    tube([pAbs(s, latC, yb), pAbs(s, latC, y + 2.66)], function (t) { return 0.035 + 0.02 * t; }, 6, M.wood.id, [86, 66, 46], { s: s, amb: 0.9, open: 1 });
+    prismBox(s - 0.24, s + 0.24, latC - 0.24, latC + 0.24, y + 2.58, y + 2.69, M.iron.id, [56, 58, 62], { amb: 0.9 });
+    const apex = pAbs(s, latC, y + 2.9);
+    const ring = [];
+    for (let k = 0; k < 8; k++) {
+      const a = k / 8 * Math.PI * 2;
+      ring.push(pAbs(s + Math.cos(a) * 0.98, latC + Math.sin(a) * 0.98, y + 2.28));
     }
-    const t0 = pAbs(s - 0.62, latC - 0.62, y + 0.78), t1 = pAbs(s - 0.62, latC + 0.62, y + 0.78);
-    const t2 = pAbs(s + 0.62, latC + 0.62, y + 0.78), t3 = pAbs(s + 0.62, latC - 0.62, y + 0.78);
-    addQuad(M.wood.id, s, [t0, t1, t2, t3], [[0, 0], [0.8, 0], [0.8, 0.8], [0, 0.8]], [168, 138, 94], [0, 1, 0], 0.96, 1);
+    for (let k = 0; k < 8; k++) {
+      const c0 = ring[k], c1 = ring[(k + 1) % 8];
+      addTri(M.banner.id, s, [c0, c1, apex], [[0, 0], [0.6, 0], [0.3, 0.5]], k % 2 === 0 ? colA : colB, [0, 1, 0], 1, 1);
+      const c0b = ring[k], c1b = ring[(k + 1) % 8];
+      addTri(M.banner.id, s, [c1b, c0b, pAbs(s, latC, y + 2.22)], [[0, 0], [0.6, 0], [0.3, 0.4]],
+        (k % 2 === 0 ? colA : colB).map(function (c) { return Math.round(c * 0.72); }), [0, -1, 0], 0.86, 1);
+    }
+    prismBox(s - 0.38, s + 0.38, latC - 0.38, latC + 0.38, y + 0.74, y + 0.8, M.wood.id, [188, 154, 112], { amb: 0.95, bottom: true });
+    tube([pAbs(s, latC, y + 0.04), pAbs(s, latC, y + 0.74)], function () { return 0.055; }, 6, M.iron.id, [48, 50, 56], { s: s, amb: 0.86, open: 1 });
+    prismBox(s - 0.2, s + 0.2, latC - 0.2, latC + 0.2, y, y + 0.06, M.iron.id, [48, 50, 56], { amb: 0.88 });
+    for (const sd of [-1, 1]) {
+      const cl = latC + sd * 0.8;
+      const la = cl - 0.18, lb = cl + 0.18;
+      prismBox(s - 0.19, s + 0.19, la, lb, y + 0.42, y + 0.47, M.wood.id, [176, 132, 84], { amb: 0.92 });
+      prismBox(s - 0.19, s + 0.19, Math.min(cl + sd * 0.17, cl + sd * 0.23), Math.max(cl + sd * 0.17, cl + sd * 0.23), y + 0.47, y + 0.86, M.wood.id, colA || [172, 126, 78], { amb: 0.9 });
+      for (const ds of [-0.15, 0.15]) {
+        prismBox(s + ds - 0.025, s + ds + 0.025, cl - 0.14, cl + 0.14, y, y + 0.42, M.iron.id, [52, 54, 58], { amb: 0.86 });
+      }
+    }
+    noteModel('umbrellaSet');
   }
 
   function planterAt(s, latC, col) {
@@ -2740,35 +2786,32 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     const y = gr.hi;
     addRect(s - 0.64, s + 0.64, latC - 0.44, latC + 0.44);
     plinth(s - 0.6, s + 0.6, latC - 0.4, latC + 0.4, y + 0.02, gr.lo - 0.08, [142, 136, 122]);
-    addQuad(M.stone.id, s,
-      [pAbs(s - 0.6, latC - 0.4, y), pAbs(s + 0.6, latC - 0.4, y), pAbs(s + 0.6, latC - 0.4, y + 0.55), pAbs(s - 0.6, latC - 0.4, y + 0.55)],
-      [[0, 0], [0.6, 0], [0.6, 0.25], [0, 0.25]], [152, 146, 132], nRoad(f, 1), 0.92, 1);
-    addQuad(M.stone.id, s - 0.6,
-      [pAbs(s - 0.6, latC - 0.4, y), pAbs(s - 0.6, latC + 0.4, y), pAbs(s - 0.6, latC + 0.4, y + 0.55), pAbs(s - 0.6, latC - 0.4, y + 0.55)],
-      [[0, 0], [0.4, 0], [0.4, 0.25], [0, 0.25]], [142, 136, 122], nBack(f), 0.9, 1);
-    addQuad(M.banner.id, s,
-      [pAbs(s - 0.52, latC - 0.34, y + 0.55), pAbs(s + 0.52, latC - 0.34, y + 0.55), pAbs(s + 0.52, latC + 0.34, y + 0.55), pAbs(s - 0.52, latC + 0.34, y + 0.55)],
-      [[0, 0], [0.8, 0], [0.8, 0.5], [0, 0.5]], col, [0, 1, 0], 0.96, 1);
-    addQuad(M.banner.id, s,
-      [pAbs(s - 0.44, latC - 0.26, y + 0.56), pAbs(s + 0.44, latC - 0.26, y + 0.56), pAbs(s + 0.44, latC + 0.26, y + 0.56), pAbs(s - 0.44, latC + 0.26, y + 0.56)],
-      [[0, 0], [0.7, 0], [0.7, 0.4], [0, 0.4]], [72, 102, 62], [0, 1, 0], 0.98, 1);
+    prismBox(s - 0.56, s + 0.56, latC - 0.35, latC + 0.35, y + 0.02, y + 0.55, M.stone.id, [156, 150, 136], { amb: 0.92 });
+    prismBox(s - 0.48, s + 0.48, latC - 0.27, latC + 0.27, y + 0.5, y + 0.6, M.banner.id, col, { amb: 0.94 });
+    const greens = [[68, 106, 62], [92, 128, 70], col || [194, 86, 120]];
+    for (let k = 0; k < 5; k++) {
+      const ps = s - 0.35 + k * 0.175;
+      const pl = latC + (k % 2 ? 0.12 : -0.12);
+      const rr = 0.19 + (k % 2) * 0.05;
+      sphereAlong([pAbs(ps, pl, y + 0.58), pAbs(ps, pl, y + 0.86 + rr * 0.45)], rr, 5, M.banner.id,
+        function (i, j) { return greens[(i + j + k) % greens.length]; }, { s: s, amb: 0.97, open: 1 });
+    }
+    noteModel('planter');
   }
 
   function lampAt(s, latC, side) {
     const f = frame(s), y = f.y;
-    addRect(s - 0.12, s + 0.12, latC - 0.12, latC + 0.12);
-    const a = pAbs(s - 0.05, latC, y - 0.12), b = pAbs(s + 0.05, latC, y - 0.12);
-    addQuad(M.iron.id, s,
-      [[a[0], y - 0.12, a[2]], [b[0], y - 0.12, b[2]], [b[0], y + 3.5, b[2]], [a[0], y + 3.5, a[2]]],
-      [[0, 0], [0.09, 0], [0.09, 1.5], [0, 1.5]], [58, 60, 64], nBack(f), 0.88, 1);
+    addRect(s - 0.14, s + 0.14, latC - 0.14, latC + 0.14);
+    prismBox(s - 0.15, s + 0.15, latC - 0.15, latC + 0.15, y - 0.12, y + 0.22, M.iron.id, [58, 60, 64], { amb: 0.88 });
+    tube([pAbs(s, latC, y + 0.2), pAbs(s, latC, y + 3.42)], function (t) { return 0.045 + 0.02 * t; }, 6, M.iron.id, [58, 60, 64], { s: s, amb: 0.88, open: 1 });
     const armL = latC - side * 0.5;
-    addQuad(M.iron.id, s,
-      [pAbs(s - 0.035, latC, y + 3.48), pAbs(s + 0.035, latC, y + 3.48), pAbs(s + 0.035, armL, y + 3.48), pAbs(s - 0.035, armL, y + 3.48)],
-      [[0, 0], [0.5, 0], [0.5, 0.06], [0, 0.06]], [58, 60, 64], nBack(f), 0.86, 1);
+    tube([pAbs(s, latC, y + 3.42), pAbs(s, latC - side * 0.18, y + 3.58), pAbs(s, armL, y + 3.46)],
+      function () { return 0.032; }, 5, M.iron.id, [58, 60, 64], { s: s, amb: 0.86, open: 1 });
     const ll = armL - side * 0.12;
-    addQuad(M.banner.id, s,
-      [pAbs(s - 0.12, ll, y + 3.05), pAbs(s + 0.12, ll, y + 3.05), pAbs(s + 0.12, ll, y + 3.4), pAbs(s - 0.12, ll, y + 3.4)],
-      [[0, 0], [0.24, 0], [0.24, 0.3], [0, 0.3]], moodColor([236, 204, 122], [255, 222, 146]), nRoad(f, side > 0 ? 1 : -1), 0.98, 1);
+    prismBox(s - 0.12, s + 0.12, ll - 0.12, ll + 0.12, y + 3.06, y + 3.4, M.banner.id,
+      moodColor([236, 204, 122], [255, 222, 146]), { amb: 0.98, open: 1 });
+    prismBox(s - 0.16, s + 0.16, ll - 0.16, ll + 0.16, y + 3.4, y + 3.47, M.iron.id, [54, 56, 60], { amb: 0.88 });
+    noteModel('lamp');
   }
 
   function benchAt(s, latC, side) {
@@ -2776,39 +2819,39 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     const gr = groundRange(s - 0.75, s + 0.75);
     const y = gr.hi;
     addRect(s - 0.78, s + 0.78, latC - 0.08, latC + 0.38);
-    addQuad(M.wood.id, s,
-      [pAbs(s - 0.75, latC - 0.05, y + 0.42), pAbs(s + 0.75, latC - 0.05, y + 0.42), pAbs(s + 0.75, latC + 0.35, y + 0.42), pAbs(s - 0.75, latC + 0.35, y + 0.42)],
-      [[0, 0], [1.2, 0], [1.2, 0.25], [0, 0.25]], [142, 108, 72], [0, 1, 0], 0.92, 1);
-    addQuad(M.wood.id, s,
-      [pAbs(s - 0.75, latC + side * 0.35, y + 0.42), pAbs(s + 0.75, latC + side * 0.35, y + 0.42), pAbs(s + 0.75, latC + side * 0.35, y + 0.95), pAbs(s - 0.75, latC + side * 0.35, y + 0.95)],
-      [[0, 0], [1.2, 0], [1.2, 0.4], [0, 0.4]], [130, 98, 66], nRoad(f, side > 0 ? 1 : -1), 0.88, 1);
-    for (const ds of [-0.62, 0.62]) {
-      const gy = frame(s + ds).y - 0.06;
-      plinth(s + ds - 0.06, s + ds + 0.06, latC - 0.02, latC + 0.33, y + 0.42, gy, [58, 60, 64]);
+    for (let k = 0; k < 3; k++) {
+      const l0 = latC - 0.02 + k * 0.12, l1 = l0 + 0.1;
+      prismBox(s - 0.75, s + 0.75, l0, l1, y + 0.42, y + 0.47, M.wood.id, [142, 108, 72], { amb: 0.93 });
     }
+    for (let k = 0; k < 2; k++) {
+      const yy = y + 0.56 + k * 0.18;
+      const lb = latC + side * (0.34 - k * 0.025);
+      prismBox(s - 0.75, s + 0.75, Math.min(lb, lb + side * 0.05), Math.max(lb, lb + side * 0.05), yy, yy + 0.12, M.wood.id, [130, 98, 66], { amb: 0.9 });
+    }
+    for (const ds of [-0.62, 0.62]) {
+      prismBox(s + ds - 0.055, s + ds + 0.055, latC + 0.02, latC + 0.32, y - 0.04, y + 0.42, M.iron.id, [54, 56, 60], { amb: 0.88 });
+    }
+    noteModel('bench');
   }
 
   function cafeTable(s, latC, col) {
     const f = frame(s);
     const gr = groundRange(s - 0.55, s + 0.55);
     const y = gr.hi;
-    addRect(s - 0.55, s + 0.55, latC - 0.5, latC + 0.5);
-    addQuad(M.wood.id, s,
-      [pAbs(s - 0.34, latC - 0.34, y + 0.76), pAbs(s - 0.34, latC + 0.34, y + 0.76), pAbs(s + 0.34, latC + 0.34, y + 0.76), pAbs(s + 0.34, latC - 0.34, y + 0.76)],
-      [[0, 0], [0.6, 0], [0.6, 0.6], [0, 0.6]], [228, 222, 206], [0, 1, 0], 0.95, 1);
-    addQuad(M.iron.id, s,
-      [pAbs(s - 0.03, latC, y), pAbs(s + 0.03, latC, y), pAbs(s + 0.03, latC, y + 0.74), pAbs(s - 0.03, latC, y + 0.74)],
-      [[0, 0], [0.06, 0], [0.06, 0.7], [0, 0.7]], [48, 50, 56], nRoad(f, 1), 0.88, 1);
+    addRect(s - 0.55, s + 0.55, latC - 0.94, latC + 0.94);
+    prismBox(s - 0.34, s + 0.34, latC - 0.34, latC + 0.34, y + 0.74, y + 0.8, M.wood.id, [224, 216, 198], { amb: 0.95 });
+    tube([pAbs(s, latC, y + 0.03), pAbs(s, latC, y + 0.74)], function () { return 0.045; }, 5, M.iron.id, [48, 50, 56], { s: s, amb: 0.88, open: 1 });
+    prismBox(s - 0.16, s + 0.16, latC - 0.16, latC + 0.16, y, y + 0.05, M.iron.id, [48, 50, 56], { amb: 0.88 });
     for (const sd of [-1, 1]) {
-      const cl = latC + sd * 0.62;
-      addQuad(M.wood.id, s,
-        [pAbs(s - 0.2, cl - 0.18, y + 0.44), pAbs(s + 0.2, cl - 0.18, y + 0.44), pAbs(s + 0.2, cl + 0.18, y + 0.44), pAbs(s - 0.2, cl + 0.18, y + 0.44)],
-        [[0, 0], [0.36, 0], [0.36, 0.36], [0, 0.36]], [176, 132, 84], [0, 1, 0], 0.92, 1);
-      const backLat = cl + sd * 0.17;
-      addQuad(M.wood.id, s,
-        [pAbs(s - 0.2, backLat, y + 0.44), pAbs(s + 0.2, backLat, y + 0.44), pAbs(s + 0.2, backLat, y + 0.86), pAbs(s - 0.2, backLat, y + 0.86)],
-        [[0, 0], [0.4, 0], [0.4, 0.42], [0, 0.42]], col || [172, 126, 78], nRoad(f, sd > 0 ? 1 : -1), 0.88, 1);
+      const cl = latC + sd * 0.72;
+      prismBox(s - 0.19, s + 0.19, cl - 0.18, cl + 0.18, y + 0.42, y + 0.47, M.wood.id, [176, 132, 84], { amb: 0.92 });
+      prismBox(s - 0.19, s + 0.19, Math.min(cl + sd * 0.17, cl + sd * 0.22), Math.max(cl + sd * 0.17, cl + sd * 0.22), y + 0.47, y + 0.86,
+        M.wood.id, col || [172, 126, 78], { amb: 0.89 });
+      for (const ds of [-0.15, 0.15]) {
+        prismBox(s + ds - 0.025, s + ds + 0.025, cl - 0.14, cl + 0.14, y, y + 0.42, M.iron.id, [52, 54, 58], { amb: 0.86 });
+      }
     }
+    noteModel('cafeSet');
   }
 
   function startCanopy(s, baseY) {
@@ -3104,9 +3147,13 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     const back = nBack(f), fwd = nFwd(f), nR = nRoad(f, 1);
     const latRoad = latC - 0.78, latOut = latC + 0.78;
     // station canopy roof stays fixed over the lower stop
-    addQuad(M.iron.id, s,
-      [pAbs(sA, latRoad - 0.1, y + 2.38), pAbs(sB, latRoad - 0.1, y + 2.38), pAbs(sB, latOut, y + 2.38), pAbs(sA, latOut, y + 2.38)],
-      [[0, 0], [1.4, 0], [1.4, 0.8], [0, 0.8]], [70, 72, 78], [0, 1, 0], 0.95, 1);
+    prismBox(sA - 0.16, sB + 0.16, latRoad - 0.12, latOut + 0.12, y + 2.36, y + 2.48, M.iron.id, [70, 72, 78], { bottom: true, amb: 0.95 });
+    for (const ps of [sA, sB]) {
+      for (const pl of [latRoad, latOut]) boxAt(ps, pl, y, 0.09, 0.09, 2.36, M.iron.id, [70, 72, 78]);
+    }
+    for (const rl of [latC - 0.45, latC + 0.45]) {
+      prismBox(10.4, 15.6, rl - 0.04, rl + 0.04, y + 0.05, y + 0.12, M.iron.id, [66, 68, 74], { amb: 0.9 });
+    }
     // moving cabin waits at the lower stop and shuttles along the rails
     const sC = 12.15;
     const fC = frame(sC);
@@ -3181,6 +3228,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
         [[0, 0], [0.07, 0], [0.035, 0.2]], [52, 52, 56], nBack(f), 0.9, 1);
     }
     pixelBannerLine('RIGHI', sA, latC, y + 2.36, 0.045, 0.045, M.banner.id, [246, 238, 214], -0.06);
+    noteModel('funicular');
   }
 
   function muraWall(s0, s1, side) {
@@ -3331,6 +3379,14 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     const rbA = pAbs(s1, latL1 - 0.15, topY + 1.15), rbB = pAbs(s1, latR1 + 0.15, topY + 1.15);
     addQuad(M.roof.id, (s0 + s1) * 0.5, [rfA, rfB, rbB, rbA],
       [[0, 0], [4, 0], [4, 3.5], [0, 3.5]], [116, 128, 142], [0, 1, 0], 1.02);
+    addQuad(M.plaster.id, s1,
+      [pAbs(s1, latL1, topY), pAbs(s1, latR1, topY), pAbs(s1, latR1, topY + 1.15), pAbs(s1, latL1, topY + 1.15)],
+      [[0, 0], [2.2, 0], [2.2, 0.35], [0, 0.35]], wallTint.map(function (c) { return Math.round(c * 0.86); }), nFwd(f1), 0.9);
+    for (const side of [-1, 1]) {
+      const la = edgeLat(s0, side, 0.18), lb = edgeLat(s1, side, 0.18);
+      addTri(M.plaster.id, s1, [pAbs(s0, la, topY), pAbs(s1, lb, topY), pAbs(s1, lb, topY + 1.15)],
+        [[0, 0], [1.2, 0], [1.2, 0.35]], [184, 160, 122], side < 0 ? nBack(f1) : nFwd(f1), 0.86);
+    }
     addQuad(M.plaster.id, s0,
       [pAbs(s0 - 0.05, latL0, topY - 0.3), pAbs(s0 - 0.05, latR0, topY - 0.3), pAbs(s0 - 0.05, latR0, topY + 0.02), pAbs(s0 - 0.05, latL0, topY + 0.02)],
       [[0, 0], [2.2, 0], [2.2, 0.08], [0, 0.08]], [154, 134, 106], nBack(f0), 0.9);
@@ -3376,6 +3432,11 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
         [pAbs(s, l0, base), pAbs(s1b, l1, base), pAbs(s1b, l1, top), pAbs(s, l0, top)],
         [[s * 0.22, 0], [s1b * 0.22, 0], [s1b * 0.22, (top - base) * 0.22], [s * 0.22, (top - base) * 0.22]],
         wallCol, n, 0.96);
+      addQuad(M.plaster.id, sm,
+        [pAbs(s, edgeLat(s, side, off + 3.2), base), pAbs(s1b, edgeLat(s1b, side, off + 3.2), base),
+         pAbs(s1b, edgeLat(s1b, side, off + 3.2), top + 1.1), pAbs(s, edgeLat(s, side, off + 3.2), top + 1.1)],
+        [[s * 0.22, 0], [s1b * 0.22, 0], [s1b * 0.22, (top + 1.1 - base) * 0.22], [s * 0.22, (top + 1.1 - base) * 0.22]],
+        wallCol.map(function (c) { return Math.round(c * 0.78); }), nRoad(fm, -side), 0.86);
       addQuad(M.roof.id, sm,
         [pAbs(s, l0 - side * 0.18, top + 0.02), pAbs(s1b, l1 - side * 0.18, top + 0.02),
          pAbs(s1b, edgeLat(s1b, side, off + 3.2), top + 1.1), pAbs(s, edgeLat(s, side, off + 3.2), top + 1.1)],
@@ -3398,9 +3459,9 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       const fe = frame(se);
       const la = edgeLat(se, side, 0.18), lb = edgeLat(se, side, off);
       const base = fe.y - 1.2, top = fe.y + height;
-      const p0 = pAbs(se, la, base), p1 = pAbs(se, lb, base), p2 = pAbs(se, lb, top), p3 = pAbs(se, la, top);
+      const p0 = pAbs(se, la, base), p1 = pAbs(se, lb, base), p2 = pAbs(se, lb, top + 1.1), p3 = pAbs(se, la, top);
       addQuad(M.plaster.id, se, [p0, p1, p2, p3],
-        [[0, 0], [(off - 0.18) * 0.25, 0], [(off - 0.18) * 0.25, (top - base) * 0.22], [0, (top - base) * 0.22]],
+        [[0, 0], [(off - 0.18) * 0.25, 0], [(off - 0.18) * 0.25, (top + 1.1 - base) * 0.22], [0, (top - base) * 0.22]],
         wallCol.map(function (c) { return Math.round(c * 0.86); }), [side * Math.sin(fe.h), 0, -side * Math.cos(fe.h)], 0.86);
     }
   }
@@ -3782,12 +3843,41 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       const fa = frame(s), fb = frame(s + 1);
       const mat = (s >= COBBLE_ZONE[0] && s <= COBBLE_ZONE[1]) ? M.cobble : (s >= 442 || s <= 30) ? M.stone : M.concrete;
       const tint = mat === M.cobble ? [210, 202, 188] : mat === M.stone ? [164, 158, 146] : [138, 136, 130];
-      const la0 = edgeLat(s, side, 0.06), la1 = edgeLat(s, side, Math.max(0.1, wA));
-      const lb0 = edgeLat(s + 1, side, 0.06), lb1 = edgeLat(s + 1, side, Math.max(0.1, wB));
+      const la0 = edgeLat(s, side, 0.0), la1 = edgeLat(s, side, Math.max(0.1, wA));
+      const lb0 = edgeLat(s + 1, side, 0.0), lb1 = edgeLat(s + 1, side, Math.max(0.1, wB));
       addQuad(mat.id, s + 0.5,
-        [pAbs(s, la0, fa.y + 0.01), pAbs(s, la1, fa.y + 0.01), pAbs(s + 1, lb1, fb.y + 0.01), pAbs(s + 1, lb0, fb.y + 0.01)],
+        [pAbs(s, la0, fa.y + 0.015), pAbs(s, la1, fa.y + 0.015), pAbs(s + 1, lb1, fb.y + 0.015), pAbs(s + 1, lb0, fb.y + 0.015)],
         [[s * mat.scale, 0], [s * mat.scale, Math.abs(la1 - la0) * mat.scale], [(s + 1) * mat.scale, Math.abs(lb1 - lb0) * mat.scale], [(s + 1) * mat.scale, 0]],
         tint, [0, 1, 0], 0.95, 1);
+    }
+  }
+
+  // Continuous wall-base paving strip and outer fascia close every ground edge.
+  for (const side of [-1, 1]) {
+    for (let s = 0; s < 499; s += 1) {
+      const s1 = s + 1, sm = s + 0.5;
+      const wA = apronAt(s, side), wB = apronAt(s1, side);
+      const fa = frame(s), fb = frame(s1);
+      const hasWall = hasFacade(side, sm) || (side < 0 && sm >= 10 && sm <= 62);
+      const baseA = wA > 0.04 ? wA : 0.17;
+      const baseB = wB > 0.04 ? wB : 0.17;
+      const outA = baseA + (hasWall ? 0.34 : 0.12);
+      const outB = baseB + (hasWall ? 0.34 : 0.12);
+      const mat = (sm >= COBBLE_ZONE[0] && sm <= COBBLE_ZONE[1]) ? M.cobble : (sm >= 442 || sm <= 30) ? M.stone : M.concrete;
+      const tint = mat === M.cobble ? [210, 202, 188] : mat === M.stone ? [164, 158, 146] : [138, 136, 130];
+      const l0a = edgeLat(s, side, baseA), l1a = edgeLat(s, side, outA);
+      const l0b = edgeLat(s1, side, baseB), l1b = edgeLat(s1, side, outB);
+      addQuad(mat.id, sm,
+        [pAbs(s, l0a, fa.y + 0.015), pAbs(s, l1a, fa.y + 0.015), pAbs(s1, l1b, fb.y + 0.015), pAbs(s1, l0b, fb.y + 0.015)],
+        [[s * mat.scale, 0], [s * mat.scale, outA * mat.scale], [s1 * mat.scale, outB * mat.scale], [s1 * mat.scale, 0]],
+        tint, [0, 1, 0], 0.95, 1);
+      const drop = hasWall ? 0.5 : 2.8;
+      const nOut = localNormal(sm, -side, 0);
+      addQuad(M.stone.id, sm,
+        [pAbs(s, l1a, fa.y + 0.015 - drop), pAbs(s1, l1b, fb.y + 0.015 - drop), pAbs(s1, l1b, fb.y + 0.015), pAbs(s, l1a, fa.y + 0.015)],
+        [[0, 0], [1, 0], [1, drop * 0.32], [0, drop * 0.32]],
+        [116, 110, 100], nOut, 0.82, 1);
+      geoStats.groundSeals++;
     }
   }
 
@@ -3934,10 +4024,8 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       [[0, 0], [len * 0.42, 0], [len * 0.42, hgt * 0.42], [0, hgt * 0.42]], col, nR, 0.92, 1);
     for (let rb = 0; rb < 3; rb++) {
       const rs = sA + len * (rb + 0.5) / 3;
-      const ra = pAbs(rs - 0.06, innerLat - sd * 0.025, yc + 0.16), rbb = pAbs(rs + 0.06, innerLat - sd * 0.025, yc + 0.16);
-      addQuad(M.iron.id, rs,
-        [[ra[0], yc + 0.16, ra[2]], [rbb[0], yc + 0.16, rbb[2]], [rbb[0], yc + hgt - 0.12, rbb[2]], [ra[0], yc + hgt - 0.12, ra[2]]],
-        [[0, 0], [0.12, 0], [0.12, hgt], [0, hgt]], col.map(function (c) { return Math.round(c * 0.72); }), nR, 0.86, 1);
+      prismBox(rs - 0.05, rs + 0.05, Math.min(innerLat - sd * 0.045, innerLat + sd * 0.04), Math.max(innerLat - sd * 0.045, innerLat + sd * 0.04),
+        yc + 0.16, yc + hgt - 0.14, M.iron.id, col.map(function (c) { return Math.round(c * 0.72); }), { amb: 0.86 });
     }
     addQuad(M.banner.id, sA,
       [pAbs(sA, innerLat, yc + 0.1), pAbs(sA, latC + sd * 0.92, yc + 0.1), pAbs(sA, latC + sd * 0.92, yc + hgt), pAbs(sA, innerLat, yc + hgt)],
@@ -3949,6 +4037,17 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       [pAbs(sA, innerLat - sd * 0.05, yc + hgt + 0.02), pAbs(sB, innerLat - sd * 0.05, yc + hgt + 0.02),
        pAbs(sB, latC + sd * 0.95, yc + hgt + 0.02), pAbs(sA, latC + sd * 0.95, yc + hgt + 0.02)],
       [[0, 0], [len * 0.4, 0], [len * 0.4, 0.8], [0, 0.8]], [110, 112, 118], [0, 1, 0], 0.94, 1);
+    addQuad(M.banner.id, cs,
+      [pAbs(sA, latC + sd * 0.92, yc + 0.1), pAbs(sB, latC + sd * 0.92, yc + 0.1),
+       pAbs(sB, latC + sd * 0.92, yc + hgt), pAbs(sA, latC + sd * 0.92, yc + hgt)],
+      [[0, 0], [len * 0.42, 0], [len * 0.42, hgt * 0.42], [0, hgt * 0.42]],
+      col.map(function (c) { return Math.round(c * 0.72); }), nRoad(fc, -sd), 0.86, 1);
+    for (const ds of [-len * 0.34, len * 0.34]) {
+      for (const dl of [-0.85, 0.85]) {
+        boxAt(cs + ds, latC + sd * dl, yc + 0.08, 0.11, 0.24, 0.3, M.iron.id, [42, 44, 48]);
+      }
+    }
+    noteModel('container');
     const bLat = innerLat - sd * 0.03;
     const idCols = sd > 0 ? [[236, 232, 220], [188, 56, 46]] : [[236, 232, 220], [226, 182, 66]];
     addQuad(M.banner.id, cs,
@@ -4168,7 +4267,20 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       addTri(M.banner.id, sV,
         [pAbs(vB - 0.96, vLat, yv + 0.52), pAbs(vB - 0.30, vLat, yv + 0.52), pAbs(vB - 0.63, vLat, yv + 1.12)],
         [[0, 0], [0.52, 0], [0.26, 0.5]], [188, 52, 42], nRoad(fv, 1), 0.98, 1);
+      addQuad(M.banner.id, sV,
+        [pAbs(vA, latV + 0.72, yv + 0.25), pAbs(vB, latV + 0.72, yv + 0.25), pAbs(vB, latV + 0.72, yv + 1.85), pAbs(vA, latV + 0.72, yv + 1.85)],
+        [[0, 0], [1.2, 0], [1.2, 0.7], [0, 0.7]], [214, 214, 206], nRoad(fv, -1), 0.86, 1);
+      addQuad(M.banner.id, sV,
+        [pAbs(vB - 0.84, latV - 0.73, yv + 0.74), pAbs(vB - 0.12, latV - 0.73, yv + 0.74),
+         pAbs(vB - 0.12, latV - 0.73, yv + 1.4), pAbs(vB - 0.84, latV - 0.73, yv + 1.4)],
+        [[0, 0], [0.5, 0], [0.5, 0.5], [0, 0.5]], [32, 42, 54], nRoad(fv, 1), 0.8, 1);
+      for (const ws of [vA + 0.48, vB - 0.48]) {
+        for (const wl of [latV - 0.68, latV + 0.68]) {
+          boxAt(ws, wl, yv, 0.12, 0.28, 0.54, M.iron.id, [38, 40, 44]);
+        }
+      }
       noteLandmark('carbonaraWorks', sV, 1, 'facade', null, null);
+      noteModel('van');
     }
   }
   // lip flags jump 2
@@ -4315,8 +4427,490 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   buildHarbourWorks();
   buildLife();
 
+  // ------------------------------------------------- volumetric building kit
+  function buildBuildings() {
+    const ARCH = {
+      tower: { w0: 3.3, w1: 1.0, f0: 5, f1: 2, d0: 3.9, d1: 1.0, bal: 0.16, shut: 0.9 },
+      palazzo: { w0: 5.2, w1: 1.2, f0: 3, f1: 1, d0: 4.6, d1: 1.1, bal: 0.42, shut: 0.72 },
+      house: { w0: 4.2, w1: 1.3, f0: 4, f1: 2, d0: 4.2, d1: 1.3, bal: 0.18, shut: 0.95 },
+      store: { w0: 4.8, w1: 1.5, f0: 2, f1: 1, d0: 4.4, d1: 1.3, bal: 0.04, shut: 0.4 },
+      fest: { w0: 4.8, w1: 1.2, f0: 3, f1: 1, d0: 4.6, d1: 1.2, bal: 0.46, shut: 0.55 }
+    };
+    const frameTint = [190, 182, 166];
+    for (const side of [-1, 1]) {
+      const rng = makeRng(side > 0 ? 0x51a7 : 0x2b19);
+      let s = -6;
+      while (s < 497) {
+        const sk = skipAt(side, s);
+        if (sk) { s = sk[1] + 0.02; continue; }
+        const limit = nextSkipStart(side, s);
+        const s0 = s;
+        const roll = rng();
+        let archId;
+        if (s0 < 112 || (s0 >= 292 && s0 < 400)) archId = roll < 0.3 ? 'tower' : roll < 0.74 ? 'house' : roll < 0.88 ? 'store' : 'palazzo';
+        else if ((s0 >= 150 && s0 <= 228) || s0 >= 440) archId = roll < 0.34 ? 'palazzo' : roll < 0.68 ? 'fest' : roll < 0.88 ? 'house' : 'tower';
+        else archId = roll < 0.2 ? 'tower' : roll < 0.42 ? 'palazzo' : roll < 0.72 ? 'house' : roll < 0.86 ? 'store' : 'fest';
+        const spec = ARCH[archId];
+        const width = spec.w0 + rng() * spec.w1;
+        let s1 = Math.min(497, s0 + width);
+        let clamped = false;
+        if (s1 > limit - 0.04) { s1 = limit - 0.04; clamped = true; }
+        if (s1 - s0 < 2.6) { s = clamped ? limit + 0.02 : 497; continue; }
+        const sm = (s0 + s1) * 0.5;
+        const jitter = rng() * 0.05;
+        const bound = (side < 0 ? frame(sm).L : frame(sm).R) + apronAt(sm, side);
+        let depth = (spec.d0 + rng() * spec.d1) * Math.max(0.42, 1 - widenExtra(sm) * 0.1);
+        depth = Math.min(depth, depthCap(side, sm, bound));
+        let okDepth = 0;
+        for (const f of [1, 0.72, 0.48, 0.3]) {
+          const d = depth * f;
+          if (d < 1.9) break;
+          if (depthFits(side, s0, s1, 0.18, d, jitter)) { okDepth = d; break; }
+        }
+        if (!okDepth) { s = clamped ? limit + 0.02 : s1; continue; }
+        depth = okDepth;
+
+        const fm = frame(sm);
+        const minY = Math.min(surface(s0), surface(s1));
+        const maxY = Math.max(surface(s0), surface(s1));
+        const baseY = minY - 1.6;
+        const floors = spec.f0 + Math.floor(rng() * (spec.f1 + 1));
+        const floorH = 2.66 + rng() * 0.18;
+        const groundTop = maxY + 3.05 + rng() * 0.35;
+        const topFloor = groundTop + floors * floorH;
+        const topY = topFloor + 0.62;
+        const col = PALETTE[Math.floor(rng() * PALETTE.length)];
+        const wallMat = archId === 'store' || rng() < 0.1 ? M.concrete : M.plaster;
+        const wallTint = wallMat === M.plaster ? col : [176 + Math.round(rng() * 26), 172 + Math.round(rng() * 22), 160 + Math.round(rng() * 18)];
+        const groundTint = STONE_GROUND[Math.floor(rng() * STONE_GROUND.length)];
+        const shutterTint = SHUTTERS[Math.floor(rng() * SHUTTERS.length)];
+        const glassTint = [25 + Math.round(rng() * 18), 34 + Math.round(rng() * 18), 44 + Math.round(rng() * 20)];
+        const roofPick = ROOF_PALETTE[Math.floor(rng() * ROOF_PALETTE.length)];
+        const roofTint = roofPick.map(function (c) { return Math.max(48, Math.min(235, Math.round(c + (rng() - 0.5) * 18))); });
+        let roofStyle = archId === 'tower' ? (rng() < 0.65 ? 0 : 1) : archId === 'palazzo' ? (rng() < 0.55 ? 1 : 2) : archId === 'store' ? (rng() < 0.55 ? 3 : 0) : archId === 'fest' ? (rng() < 0.45 ? 2 : 1) : Math.floor(rng() * 4);
+        geoStats.roofTypes[roofStyle]++;
+        const decoRng = makeRng(((side > 0 ? 0x51a7 : 0x2b19) ^ Math.round(s0 * 7919) ^ Math.round(sm * 3571)) >>> 0);
+        const nrm = nRoad(fm, side);
+        const latAt = function (ss) { return facLat(ss, side, 0.18 + jitter); };
+        const wallQuad = function (sa, sb, la, lb, y0, y1, matId, tint, n, amb) {
+          addQuad(matId, (sa + sb) * 0.5,
+            [pAbs(sa, la, y0), pAbs(sb, lb, y0), pAbs(sb, lb, y1), pAbs(sa, la, y1)],
+            [[sa * 0.25, y0 * 0.25], [sb * 0.25, y0 * 0.25], [sb * 0.25, y1 * 0.25], [sa * 0.25, y1 * 0.25]],
+            tint, n, amb);
+        };
+        const ledge = function (sa, sb, out, y0, y1, matId, tint, n, amb) {
+          const laF = facLat(sa, side, 0.18 + jitter), lbF = facLat(sb, side, 0.18 + jitter);
+          const laO = facLat(sa, side, 0.18 + jitter - out), lbO = facLat(sb, side, 0.18 + jitter - out);
+          addQuad(matId, (sa + sb) * 0.5,
+            [pAbs(sa, laO, y0), pAbs(sb, lbO, y0), pAbs(sb, lbO, y1), pAbs(sa, laO, y1)],
+            [[sa * 0.3, 0], [sb * 0.3, 0], [sb * 0.3, (y1 - y0) * 0.3], [sa * 0.3, (y1 - y0) * 0.3]], tint, n, amb);
+          addQuad(matId, (sa + sb) * 0.5,
+            [pAbs(sa, laF, y1), pAbs(sb, lbF, y1), pAbs(sb, lbO, y1), pAbs(sa, laO, y1)],
+            [[0, 0], [0.5, 0], [0.5, out * 2], [0, out * 2]], tint, [0, 1, 0], Math.min(1, amb + 0.04));
+          addQuad(matId, (sa + sb) * 0.5,
+            [pAbs(sa, laO, y0), pAbs(sb, lbO, y0), pAbs(sb, lbF, y0), pAbs(sa, laF, y0)],
+            [[0, 0], [0.5, 0], [0.5, out * 2], [0, out * 2]], tint.map(function (c) { return Math.round(c * 0.8); }), [0, -1, 0], amb * 0.9);
+        };
+
+        const segs = Math.max(1, Math.ceil((s1 - s0) / 2.2));
+        for (let g = 0; g < segs; g++) {
+          const sa = s0 + (s1 - s0) * g / segs, sb = s0 + (s1 - s0) * (g + 1) / segs;
+          const la = latAt(sa), lb = latAt(sb);
+          wallQuad(sa, sb, la, lb, baseY, groundTop, M.stone.id, groundTint, nrm, 0.88);
+          wallQuad(sa, sb, latAt(sa) - side * 0.05, latAt(sb) - side * 0.05, baseY, minY + 0.34, M.stone.id, groundTint.map(function (c) { return Math.round(c * 0.58); }), nrm, 0.82);
+          wallQuad(sa, sb, la, lb, topFloor, topY, wallMat.id, wallTint, nrm, 0.96);
+        }
+        const bandParts = width > 4 ? 2 : 1;
+        for (let g = 0; g < bandParts; g++) {
+          const sa = s0 + (s1 - s0) * g / bandParts, sb = s0 + (s1 - s0) * (g + 1) / bandParts;
+          ledge(sa, sb, 0.09, groundTop - 0.06, groundTop + 0.1, M.stone.id, groundTint.map(function (c) { return Math.round(c * 0.82); }), nrm, 0.9);
+          ledge(sa, sb, 0.16, topFloor - 0.16, topFloor + 0.03, wallMat.id, wallTint.map(function (c) { return Math.round(c * 0.72); }), nrm, 0.9);
+        }
+
+        const bays = Math.max(1, Math.floor((s1 - s0) / 2.15));
+        const bayW = (s1 - s0) / bays;
+        const winW = Math.min(1.02, bayW * 0.42);
+        const winH = 1.42;
+        let balconies = 0;
+        const doorBay = Math.floor(bays / 2);
+        for (let by = 0; by < bays; by++) {
+          const b0 = s0 + bayW * by, b1 = s0 + bayW * (by + 1), bs = (b0 + b1) * 0.5;
+          const fb = frame(bs), wnrm = nRoad(fb, side);
+          for (let fl = 0; fl < floors; fl++) {
+            const floorBase = groundTop + fl * floorH, floorTop = floorBase + floorH;
+            const hasBalcony = fl >= 1 && balconies < (archId === 'palazzo' || archId === 'fest' ? 3 : 2) && decoRng() < spec.bal;
+            const wBot = hasBalcony ? floorBase + 0.18 : floorBase + 0.94;
+            const yTop = hasBalcony ? wBot + 2.12 : wBot + winH;
+            if (hasBalcony) balconies++;
+            const winL = bs - winW * 0.5, winR = bs + winW * 0.5;
+            wallQuad(b0, winL, latAt(b0), latAt(winL), floorBase, floorTop, wallMat.id, wallTint, wnrm, 0.98);
+            wallQuad(winR, b1, latAt(winR), latAt(b1), floorBase, floorTop, wallMat.id, wallTint, wnrm, 0.98);
+            wallQuad(winL, winR, latAt(winL), latAt(winR), floorBase, wBot, wallMat.id, wallTint, wnrm, 0.94);
+            wallQuad(winL, winR, latAt(winL), latAt(winR), yTop, floorTop, wallMat.id, wallTint, wnrm, 0.94);
+            const glL = latAt(winL) + side * 0.11, glR = latAt(winR) + side * 0.11;
+            const litDraw = decoRng();
+            const lr = decoRng(), lg = decoRng(), lb2 = decoRng();
+            const lit = golden ? goldenHash(bs, side, by * 31 + fl) < 0.36 : litDraw < 0.16;
+            let paneTint = glassTint;
+            if (lit) {
+              paneTint = golden
+                ? [232 + Math.round(lr * 20), 178 + Math.round(lg * 26), 102 + Math.round(lb2 * 24)]
+                : [196 + Math.round(lr * 26), 156 + Math.round(lg * 22), 94 + Math.round(lb2 * 20)];
+            }
+            addQuad(M.glass.id, bs,
+              [pAbs(winL, glL, wBot), pAbs(winR, glR, wBot), pAbs(winR, glR, yTop), pAbs(winL, glL, yTop)],
+              [[0, 0], [winW * 0.35, 0], [winW * 0.35, (yTop - wBot) * 0.35], [0, (yTop - wBot) * 0.35]], paneTint, wnrm, 0.74);
+            const h = yTop - wBot;
+            const revealTint = frameTint.map(function (c) { return Math.round(c * 0.82); });
+            addQuad(M.stone.id, bs,
+              [pAbs(winL, latAt(winL), wBot), pAbs(winL, glL, wBot), pAbs(winL, glL, yTop), pAbs(winL, latAt(winL), yTop)],
+              [[0, 0], [0.12, 0], [0.12, h * 0.4], [0, h * 0.4]], revealTint, localNormal(bs, 0, 1), 0.8);
+            addQuad(M.stone.id, bs,
+              [pAbs(winR, latAt(winR), wBot), pAbs(winR, glR, wBot), pAbs(winR, glR, yTop), pAbs(winR, latAt(winR), yTop)],
+              [[0, 0], [0.12, 0], [0.12, h * 0.4], [0, h * 0.4]], revealTint, localNormal(bs, 0, -1), 0.8);
+            addQuad(M.stone.id, bs,
+              [pAbs(winL, latAt(winL), wBot), pAbs(winR, latAt(winR), wBot), pAbs(winR, glR, wBot), pAbs(winL, glL, wBot)],
+              [[0, 0], [winW * 0.4, 0], [winW * 0.4, 0.12], [0, 0.12]], frameTint, [0, 1, 0], 0.9);
+            addQuad(M.stone.id, bs,
+              [pAbs(winL, latAt(winL), yTop), pAbs(winR, latAt(winR), yTop), pAbs(winR, glR, yTop), pAbs(winL, glL, yTop)],
+              [[0, 0], [winW * 0.4, 0], [winW * 0.4, 0.12], [0, 0.12]], frameTint.map(function (c) { return Math.round(c * 0.8); }), [0, -1, 0], 0.78);
+            geoStats.windows++;
+            addQuad(M.stone.id, bs,
+              [pAbs(bs - winW / 2 - 0.14, latAt(bs - winW / 2 - 0.14) - side * 0.06, yTop + 0.04),
+               pAbs(bs + winW / 2 + 0.14, latAt(bs + winW / 2 + 0.14) - side * 0.06, yTop + 0.04),
+               pAbs(bs + winW / 2 + 0.14, latAt(bs + winW / 2 + 0.14) - side * 0.06, yTop + 0.22),
+               pAbs(bs - winW / 2 - 0.14, latAt(bs - winW / 2 - 0.14) - side * 0.06, yTop + 0.22)],
+              [[0, 0], [0.6, 0], [0.6, 0.14], [0, 0.14]], frameTint, wnrm, 0.94);
+            if (!hasBalcony) {
+              addQuad(M.stone.id, bs,
+                [pAbs(bs - winW / 2 - 0.12, latAt(bs - winW / 2 - 0.12) - side * 0.07, wBot - 0.12),
+                 pAbs(bs + winW / 2 + 0.12, latAt(bs + winW / 2 + 0.12) - side * 0.07, wBot - 0.12),
+                 pAbs(bs + winW / 2 + 0.12, latAt(bs + winW / 2 + 0.12) - side * 0.07, wBot),
+                 pAbs(bs - winW / 2 - 0.12, latAt(bs - winW / 2 - 0.12) - side * 0.07, wBot)],
+                [[0, 0], [0.6, 0], [0.6, 0.08], [0, 0.08]], [198, 190, 174], wnrm, 0.94);
+              if (decoRng() < 0.18) {
+                const bLat = latAt(bs) - side * 0.14;
+                prismBox(bs - winW / 2 - 0.08, bs + winW / 2 + 0.08, bLat - 0.12, bLat + 0.12, wBot - 0.28, wBot - 0.06, M.wood.id, [160, 92, 64], { amb: 0.9 });
+                for (let k = 0; k < 3; k++) {
+                  const fs = bs - winW * 0.3 + k * winW * 0.3;
+                  sphereAlong([pAbs(fs, bLat, wBot - 0.06), pAbs(fs, bLat, wBot + 0.18)], 0.18, 5, M.banner.id,
+                    function (i, j) { return [[68, 108, 62], [210, 84, 116], [228, 196, 84]][(k + i + j) % 3]; },
+                    { s: bs, amb: 0.98, open: 1 });
+                }
+              }
+            }
+            const closed = !hasBalcony && spec.shut > 0.5 && rng() < 0.15;
+            if (closed) {
+              for (const sd of [-1, 1]) {
+                const c0 = sd < 0 ? winL : bs, c1 = sd < 0 ? bs : winR;
+                wallQuad(c0, c1, latAt(c0) - side * 0.055, latAt(c1) - side * 0.055, wBot, yTop, M.wood.id, shutterTint, wnrm, 0.84);
+              }
+            } else if (rng() < spec.shut) {
+              for (const sd of [-1, 1]) {
+                const cx = bs + sd * (winW / 2 + 0.23);
+                const c0 = cx - 0.17, c1 = cx + 0.17;
+                wallQuad(c0, c1, latAt(c0) - side * 0.055, latAt(c1) - side * 0.055, wBot, yTop, M.wood.id, shutterTint, wnrm, 0.84);
+                addQuad(M.wood.id, bs,
+                  [pAbs(sd > 0 ? c1 : c0, latAt(sd > 0 ? c1 : c0) - side * 0.055, wBot), pAbs(sd > 0 ? c1 : c0, latAt(sd > 0 ? c1 : c0), wBot),
+                   pAbs(sd > 0 ? c1 : c0, latAt(sd > 0 ? c1 : c0), yTop), pAbs(sd > 0 ? c1 : c0, latAt(sd > 0 ? c1 : c0) - side * 0.055, yTop)],
+                  [[0, 0], [0.055, 0], [0.055, (yTop - wBot) * 0.4], [0, (yTop - wBot) * 0.4]],
+                  shutterTint.map(function (c) { return Math.round(c * 0.8); }), localNormal(bs, 0, sd > 0 ? 1 : -1), 0.8);
+              }
+            }
+            if (hasBalcony) {
+              const latW = latAt(bs), latO = latW - side * 0.68;
+              const sb0 = bs - winW / 2 - 0.36, sb1 = bs + winW / 2 + 0.36;
+              prismBox(sb0, sb1, Math.min(latW, latO), Math.max(latW, latO), wBot - 0.12, wBot, M.stone.id, [180, 174, 160], { amb: 0.92, bottom: true });
+              for (const se of [sb0 + 0.16, sb1 - 0.16]) {
+                prismBox(se - 0.07, se + 0.07, Math.min(latW, latO + side * 0.05), Math.max(latW, latO + side * 0.05), wBot - 0.38, wBot - 0.12, M.stone.id, [164, 158, 144], { amb: 0.88 });
+              }
+              const railLat = latO - side * 0.03;
+              prismBox(sb0, sb1, railLat - 0.03, railLat + 0.03, wBot + 0.78, wBot + 0.86, M.iron.id, [54, 56, 60], { amb: 0.82 });
+              prismBox(sb0, sb1, railLat - 0.025, railLat + 0.025, wBot + 0.12, wBot + 0.17, M.iron.id, [54, 56, 60], { amb: 0.82 });
+              for (let k = 0; k < 5; k++) {
+                const sR = sb0 + 0.08 + (sb1 - sb0 - 0.16) * k / 4;
+                addQuad(M.iron.id, sR,
+                  [pAbs(sR - 0.018, railLat, wBot + 0.17), pAbs(sR + 0.018, railLat, wBot + 0.17),
+                   pAbs(sR + 0.018, railLat, wBot + 0.78), pAbs(sR - 0.018, railLat, wBot + 0.78)],
+                  [[0, 0], [0.036, 0], [0.036, 0.6], [0, 0.6]], [54, 56, 60], wnrm, 0.84);
+              }
+              if (decoRng() < 0.5) {
+                prismBox(bs - 0.35, bs + 0.35, railLat - side * 0.02 - 0.1, railLat - side * 0.02 + 0.1, wBot + 0.86, wBot + 1.04, M.wood.id, [160, 92, 64], { amb: 0.9 });
+                sphereAlong([pAbs(bs - 0.3, railLat, wBot + 1.04), pAbs(bs + 0.3, railLat, wBot + 1.04)], 0.2, 5, M.banner.id,
+                  function (i, j) { return (i + j) % 2 ? [70, 108, 62] : [208, 84, 118]; }, { s: bs, amb: 0.98, open: 1 });
+              }
+            }
+          }
+          const gy = surface(bs);
+          const gLat = latAt(bs) - side * 0.04;
+          if (by === doorBay || (bays > 1 && by === bays - 1 && decoRng() < 0.3)) {
+            const dw = 0.56, dh = 2.36;
+            addQuad(M.wood.id, bs,
+              [pAbs(bs - dw, gLat, gy + 0.04), pAbs(bs + dw, gLat, gy + 0.04), pAbs(bs + dw, gLat, gy + 0.04 + dh), pAbs(bs - dw, gLat, gy + 0.04 + dh)],
+              [[0, 0], [0.5, 0], [0.5, 1.05], [0, 1.05]], [66 + Math.round(rng() * 20), 48, 34], wnrm, 0.7);
+            const frLat = latAt(bs) - side * 0.085;
+            addQuad(M.stone.id, bs,
+              [pAbs(bs - dw - 0.16, frLat, gy + dh), pAbs(bs + dw + 0.16, frLat, gy + dh), pAbs(bs + dw + 0.16, frLat, gy + dh + 0.22), pAbs(bs - dw - 0.16, frLat, gy + dh + 0.22)],
+              [[0, 0], [0.7, 0], [0.7, 0.12], [0, 0.12]], frameTint, wnrm, 0.9);
+            for (const sd of [-1, 1]) {
+              const cj = bs + sd * (dw + 0.09);
+              addQuad(M.stone.id, bs,
+                [pAbs(cj - 0.085, frLat, gy + 0.04), pAbs(cj + 0.085, frLat, gy + 0.04), pAbs(cj + 0.085, frLat, gy + dh + 0.05), pAbs(cj - 0.085, frLat, gy + dh + 0.05)],
+                [[0, 0], [0.17, 0], [0.17, 1.15], [0, 1.15]], frameTint.map(function (c) { return Math.round(c * 0.92); }), wnrm, 0.89);
+            }
+            prismBox(bs - dw - 0.22, bs + dw + 0.22, Math.min(gLat, latAt(bs) - side * 0.34), Math.max(gLat, latAt(bs) - side * 0.34), gy - 0.12, gy + 0.04, M.stone.id, [166, 160, 146], { amb: 0.9 });
+            if (decoRng() < 0.5) {
+              const aC = decoRng() < 0.5 ? [188, 58, 48] : [58, 96, 128];
+              const awLat = latAt(bs) - side * 0.78;
+              for (let st = 0; st < 3; st++) {
+                const x0 = bs - dw - 0.08 + (2 * dw + 0.16) * st / 3;
+                const x1 = bs - dw - 0.08 + (2 * dw + 0.16) * (st + 1) / 3;
+                addQuad(M.banner.id, bs,
+                  [pAbs(x0, latAt(x0) - side * 0.05, gy + 2.3), pAbs(x1, latAt(x1) - side * 0.05, gy + 2.3),
+                   pAbs(x1, awLat, gy + 2.0), pAbs(x0, awLat, gy + 2.0)],
+                  [[0, 0], [0.3, 0], [0.3, 0.45], [0, 0.45]], st % 2 === 0 ? aC : [232, 226, 210], [0, 1, 0], 0.98);
+              }
+              addQuad(M.banner.id, bs,
+                [pAbs(bs - dw - 0.08, awLat, gy + 2.0), pAbs(bs + dw + 0.08, awLat, gy + 2.0), pAbs(bs + dw + 0.08, awLat, gy + 1.8), pAbs(bs - dw - 0.08, awLat, gy + 1.8)],
+                [[0, 0], [1.4, 0], [1.4, 0.18], [0, 0.18]], aC.map(function (c) { return Math.round(c * 0.85); }), wnrm, 0.92);
+            }
+          } else {
+            const sw = 0.68, sh = 1.22;
+            addQuad(M.glass.id, bs,
+              [pAbs(bs - sw, gLat, gy + 0.84), pAbs(bs + sw, gLat, gy + 0.84), pAbs(bs + sw, gLat, gy + 0.84 + sh), pAbs(bs - sw, gLat, gy + 0.84 + sh)],
+              [[0, 0], [0.6, 0], [0.6, 0.5], [0, 0.5]], [30, 40, 50], wnrm, 0.7);
+            addQuad(M.stone.id, bs,
+              [pAbs(bs - sw - 0.1, latAt(bs) - side * 0.07, gy + 0.84 + sh), pAbs(bs + sw + 0.1, latAt(bs) - side * 0.07, gy + 0.84 + sh),
+               pAbs(bs + sw + 0.1, latAt(bs) - side * 0.07, gy + 0.84 + sh + 0.16), pAbs(bs - sw - 0.1, latAt(bs) - side * 0.07, gy + 0.84 + sh + 0.16)],
+              [[0, 0], [0.7, 0], [0.7, 0.08], [0, 0.08]], frameTint, wnrm, 0.9);
+            addQuad(M.stone.id, bs,
+              [pAbs(bs - sw - 0.08, latAt(bs) - side * 0.07, gy + 0.74), pAbs(bs + sw + 0.08, latAt(bs) - side * 0.07, gy + 0.74),
+               pAbs(bs + sw + 0.08, latAt(bs) - side * 0.07, gy + 0.84), pAbs(bs - sw - 0.08, latAt(bs) - side * 0.07, gy + 0.84)],
+              [[0, 0], [0.7, 0], [0.7, 0.06], [0, 0.06]], [164, 158, 144], wnrm, 0.9);
+            if (decoRng() < 0.55) {
+              const cA = decoRng() < 0.5 ? [188, 58, 48] : [58, 92, 126];
+              const awLat = latAt(bs) - side * 0.72;
+              for (let st = 0; st < 3; st++) {
+                const x0 = bs - sw - 0.05 + (2 * sw + 0.1) * st / 3;
+                const x1 = bs - sw - 0.05 + (2 * sw + 0.1) * (st + 1) / 3;
+                addQuad(M.banner.id, bs,
+                  [pAbs(x0, latAt(x0) - side * 0.04, gy + 2.26), pAbs(x1, latAt(x1) - side * 0.04, gy + 2.26),
+                   pAbs(x1, awLat, gy + 1.96), pAbs(x0, awLat, gy + 1.96)],
+                  [[0, 0], [0.3, 0], [0.3, 0.45], [0, 0.45]], st % 2 === 0 ? cA : [230, 224, 208], [0, 1, 0], 0.98);
+              }
+            }
+          }
+        }
+
+        if (decoRng() < 0.55) {
+          for (const se of [s0 + 0.16, s1 - 0.16]) {
+            boxAt(se, latAt(se) - side * 0.035, baseY, 0.065, 0.15, topY - baseY, M.stone.id, [174, 166, 150]);
+          }
+        }
+        if (decoRng() < 0.32) {
+          const ls = s0 + (s1 - s0) * 0.25;
+          const lLat = latAt(ls) - side * 0.24;
+          boxAt(ls, latAt(ls) - side * 0.09, groundTop + 1.46, 0.09, 0.04, 0.05, M.iron.id, [58, 60, 64]);
+          boxAt(ls, lLat, groundTop + 1.18, 0.12, 0.1, 0.3, M.glass.id, moodColor([236, 204, 122], [255, 222, 146]));
+          boxAt(ls, lLat, groundTop + 1.48, 0.14, 0.12, 0.06, M.iron.id, [58, 60, 64]);
+        }
+        if (decoRng() < 0.22) {
+          const ivS = s0 + 0.3 + decoRng() * Math.max(0.2, s1 - s0 - 0.6);
+          const ivLat = latAt(ivS) - side * 0.065;
+          for (let iv = 0; iv < 3; iv++) {
+            const h0 = groundTop + 0.5 + iv * 0.6 + decoRng() * 0.2;
+            const wv = 0.46 + decoRng() * 0.4;
+            const a0 = Math.max(s0 + 0.08, ivS - wv * 0.5), a1 = Math.min(s1 - 0.08, a0 + wv);
+            if (a1 <= a0 + 0.05) continue;
+            addQuad(M.banner.id, ivS,
+              [pAbs(a0, latAt(a0) - side * 0.065, h0), pAbs(a1, latAt(a1) - side * 0.065, h0),
+               pAbs(a1, latAt(a1) - side * 0.065, h0 + 0.58), pAbs(a0, latAt(a0) - side * 0.065, h0 + 0.58)],
+              [[0, 0], [0.5, 0], [0.5, 0.5], [0, 0.5]], [[58, 92, 54], [70, 104, 60], [50, 82, 48]][iv], nrm, 0.96);
+          }
+        }
+
+        const lf0 = latAt(s0), lf1 = latAt(s1), lb0 = lf0 + side * depth, lb1 = lf1 + side * depth;
+        addQuad(wallMat.id, sm,
+          [pAbs(s0, lb0, baseY), pAbs(s1, lb1, baseY), pAbs(s1, lb1, topY), pAbs(s0, lb0, topY)],
+          [[0, 0], [(s1 - s0) * 0.24, 0], [(s1 - s0) * 0.24, (topY - baseY) * 0.24], [0, (topY - baseY) * 0.24]],
+          wallTint.map(function (c) { return Math.round(c * 0.82); }), nRoad(fm, -side), 0.86);
+        for (const e of [[s0, lf0, lb0, nBack(fm)], [s1, lf1, lb1, nFwd(fm)]]) {
+          const se = e[0], lfa = e[1], lba = e[2], fn = e[3];
+          addQuad(wallMat.id, se,
+            [pAbs(se, lfa, baseY), pAbs(se, lba, baseY), pAbs(se, lba, topY), pAbs(se, lfa, topY)],
+            [[0, 0], [depth * 0.24, 0], [depth * 0.24, (topY - baseY) * 0.24], [0, (topY - baseY) * 0.24]],
+            wallTint.map(function (c) { return Math.round(c * 0.86); }), fn, 0.86);
+          addQuad(M.stone.id, se,
+            [pAbs(se, lfa, groundTop - 0.05), pAbs(se, lba, groundTop - 0.05), pAbs(se, lba, groundTop + 0.16), pAbs(se, lfa, groundTop + 0.16)],
+            [[0, 0], [depth * 0.3, 0], [depth * 0.3, 0.08], [0, 0.08]],
+            groundTint.map(function (c) { return Math.round(c * 0.82); }), fn, 0.9);
+        }
+        const rise = Math.min(1.45, Math.max(0.85, depth * 0.26));
+        const pFL = pAbs(s0, lf0, topY), pFR = pAbs(s1, lf1, topY);
+        const pBL = pAbs(s0, lb0, topY), pBR = pAbs(s1, lb1, topY);
+        const rUv = [[0, 0], [s1 - s0, 0], [s1 - s0, depth * 0.4], [0, depth * 0.4]];
+        const tUv = [[0, 0], [depth * 0.25, 0], [depth * 0.125, rise * 0.3]];
+        const roofDark = roofTint.map(function (c) { return Math.round(c * 0.88); });
+        if (roofStyle === 0) {
+          const rL = pAbs(s0, lf0 + side * depth * 0.5, topY + rise);
+          const rR = pAbs(s1, lf1 + side * depth * 0.5, topY + rise);
+          addQuad(M.roof.id, sm, [pFL, pFR, rR, rL], rUv, roofTint, [0, 1, 0], 1.0);
+          addQuad(M.roof.id, sm, [pBR, pBL, rL, rR], rUv, roofDark, [0, 1, 0], 0.95);
+          addTri(M.plaster.id, s0, [pFL, pBL, rL], tUv, wallTint, nBack(fm), 0.82);
+          addTri(M.plaster.id, s1, [pFR, pBR, rR], tUv, wallTint, nFwd(fm), 0.82);
+        } else if (roofStyle === 1) {
+          const ins = Math.min(depth * 0.55, (s1 - s0) * 0.28);
+          const rL = pAbs(s0 + ins, latAt(s0 + ins) + side * depth * 0.5, topY + rise);
+          const rR = pAbs(s1 - ins, latAt(s1 - ins) + side * depth * 0.5, topY + rise);
+          addQuad(M.roof.id, sm, [pFL, pFR, rR, rL], rUv, roofTint, [0, 1, 0], 1.0);
+          addQuad(M.roof.id, sm, [pBR, pBL, rL, rR], rUv, roofDark, [0, 1, 0], 0.95);
+          addTri(M.roof.id, s0, [pFL, pBL, rL], tUv, roofTint.map(function (c) { return Math.round(c * 0.95); }), nBack(fm), 0.95);
+          addTri(M.roof.id, s1, [pFR, pBR, rR], tUv, roofTint.map(function (c) { return Math.round(c * 0.95); }), nFwd(fm), 0.95);
+        } else if (roofStyle === 2) {
+          addQuad(M.stone.id, sm, [pAbs(s0, lf0, topY + 0.04), pAbs(s1, lf1, topY + 0.04), pAbs(s1, lb1, topY + 0.04), pAbs(s0, lb0, topY + 0.04)],
+            [[0, 0], [s1 - s0, 0], [s1 - s0, depth], [0, depth]], roofTint.map(function (c) { return Math.round(c * 0.82); }), [0, 1, 0], 0.95);
+          const pt = 0.55;
+          addQuad(M.plaster.id, sm, [pFL, pFR, pAbs(s1, lf1, topY + pt), pAbs(s0, lf0, topY + pt)], rUv, wallTint, nrm, 0.9);
+          addQuad(M.stone.id, sm, [pAbs(s0, lf0, topY + pt), pAbs(s1, lf1, topY + pt), pAbs(s1, lf1 - side * 0.22, topY + pt), pAbs(s0, lf0 - side * 0.22, topY + pt)],
+            [[0, 0], [s1 - s0, 0], [s1 - s0, 0.22], [0, 0.22]], [176, 170, 156], [0, 1, 0], 0.95);
+          addQuad(M.plaster.id, sm, [pBR, pBL, pAbs(s0, lb0, topY + pt), pAbs(s1, lb1, topY + pt)], rUv, wallTint.map(function (c) { return Math.round(c * 0.86); }), nRoad(fm, -side), 0.86);
+          addQuad(M.stone.id, sm, [pAbs(s0, lb0, topY + pt), pAbs(s1, lb1, topY + pt), pAbs(s1, lb1 + side * 0.22, topY + pt), pAbs(s0, lb0 + side * 0.22, topY + pt)],
+            [[0, 0], [s1 - s0, 0], [s1 - s0, 0.22], [0, 0.22]], [176, 170, 156], [0, 1, 0], 0.95);
+          for (const e of [[s0, lf0, lb0, nBack(fm)], [s1, lf1, lb1, nFwd(fm)]]) {
+            addQuad(M.plaster.id, e[0], [pAbs(e[0], e[1], topY), pAbs(e[0], e[2], topY), pAbs(e[0], e[2], topY + pt), pAbs(e[0], e[1], topY + pt)],
+              [[0, 0], [depth * 0.3, 0], [depth * 0.3, 0.16], [0, 0.16]], wallTint.map(function (c) { return Math.round(c * 0.84); }), e[3], 0.86);
+          }
+        } else {
+          const rL = pAbs(s0, lb0, topY + rise), rR = pAbs(s1, lb1, topY + rise);
+          addQuad(M.roof.id, sm, [pFL, pFR, rR, rL], [[0, 0], [s1 - s0, 0], [s1 - s0, depth * 0.48], [0, depth * 0.48]], roofTint, [0, 1, 0], 1.0);
+          addTri(M.plaster.id, s0, [pFL, pBL, rL], tUv, wallTint, nBack(fm), 0.82);
+          addTri(M.plaster.id, s1, [pFR, pBR, rR], tUv, wallTint, nFwd(fm), 0.82);
+        }
+        if (rng() < 0.52) {
+          const cs = s0 + (s1 - s0) * (0.25 + rng() * 0.5);
+          const cLat = latAt(cs) + side * depth * (0.42 + rng() * 0.22);
+          const baseH = topY + (roofStyle === 2 ? 0.55 : roofStyle === 3 ? rise * 0.55 : rise * 0.6);
+          boxAt(cs, cLat, baseH, 0.27, 0.27, 1.15, M.plaster.id, wallTint.map(function (c) { return Math.round(c * 0.78); }));
+          boxAt(cs, cLat, baseH + 1.15, 0.33, 0.33, 0.13, M.roof.id, [152, 92, 68]);
+          if (decoRng() < 0.4) {
+            tube([pAbs(cs, cLat, baseH + 1.28), pAbs(cs, cLat, baseH + 1.62)], function (t) { return 0.11 + t * 0.02; }, 5, M.plaster.id, [168, 94, 68], { s: cs, amb: 0.94, open: 1 });
+          }
+        }
+        if ((roofStyle === 0 || roofStyle === 1) && decoRng() < 0.22) {
+          const ds = s0 + (s1 - s0) * (0.3 + decoRng() * 0.4);
+          const dLat = latAt(ds) + side * depth * 0.22;
+          const dy = topY + rise * 0.18;
+          boxAt(ds, dLat, dy, 0.34, 0.38, 0.72, M.plaster.id, wallTint.map(function (c) { return Math.round(c * 0.9); }));
+          addQuad(M.glass.id, ds,
+            [pAbs(ds - 0.22, dLat - side * 0.35, dy + 0.18), pAbs(ds + 0.22, dLat - side * 0.35, dy + 0.18),
+             pAbs(ds + 0.22, dLat - side * 0.35, dy + 0.58), pAbs(ds - 0.22, dLat - side * 0.35, dy + 0.58)],
+            [[0, 0], [0.3, 0], [0.3, 0.25], [0, 0.25]], glassTint, nrm, 0.8);
+          addQuad(M.roof.id, ds,
+            [pAbs(ds - 0.42, dLat - side * 0.38, dy + 0.74), pAbs(ds + 0.42, dLat - side * 0.38, dy + 0.74),
+             pAbs(ds + 0.42, dLat + side * 0.15, dy + 0.98), pAbs(ds - 0.42, dLat + side * 0.15, dy + 0.98)],
+            [[0, 0], [0.6, 0], [0.6, 0.3], [0, 0.3]], roofTint, [0, 1, 0], 1.0);
+        }
+        if (decoRng() < 0.2) {
+          const as = s0 + (s1 - s0) * (0.25 + decoRng() * 0.5);
+          const aLat = latAt(as) + side * depth * 0.55;
+          const ay = topY + (roofStyle === 2 ? 0.55 : rise * 0.85);
+          boxAt(as, aLat, ay, 0.025, 0.025, 1.75, M.iron.id, [58, 60, 66]);
+          boxAt(as, aLat, ay + 1.42, 0.025, 0.4, 0.04, M.iron.id, [58, 60, 66]);
+        }
+        geoStats.buildings++;
+        geoStats.solidBuildings++;
+        noteModel('building_' + archId);
+        noteModel('roof_' + roofStyle);
+        if (rng() < 0.32) {
+          const ls = s0 + (s1 - s0) * (0.2 + rng() * 0.6);
+          const lLat = latAt(ls) - side * 0.28;
+          boxAt(ls, lLat, minY + 2.4, 0.14, 0.14, 0.28, M.iron.id, [56, 58, 62]);
+        }
+        s = clamped ? limit + 0.02 : s1;
+      }
+    }
+    // closed distant skyline rows
+    for (const side of [-1, 1]) {
+      const frng = makeRng(side > 0 ? 0x7a11 : 0x3c29);
+      for (let sf = 6; sf < 496; sf += 10) {
+        if (frng() > 0.68 || apronAt(sf, side) > 0.08 || widenExtra(sf) > 0.28) continue;
+        const farOff = 9.5 + frng() * 3.4;
+        const ok = [sf - 3, sf, sf + 3].every(function (ss) {
+          const p = pAbs(ss, facLat(ss, side, farOff), 0);
+          return fitsRoute(p[0], p[2], ss, 24, 1.5);
+        });
+        if (!ok) continue;
+        const sA = sf - 3.2, sB = sf + 3.2, sm = sf;
+        const fm = frame(sm), nrm = nRoad(fm, side);
+        const minY = Math.min(surface(sA), surface(sB)), maxY = Math.max(surface(sA), surface(sB));
+        const bLow = minY - 6, bTop = maxY + 11.5 + frng() * 8.5;
+        const bCol = FAR_PALETTE[Math.floor(frng() * FAR_PALETTE.length)];
+        const lA = facLat(sA, side, farOff), lB = facLat(sB, side, farOff);
+        const lBA = lA + side * 3.2, lBB = lB + side * 3.2;
+        addQuad(M.plaster.id, sm,
+          [pAbs(sA, lA, bLow), pAbs(sB, lB, bLow), pAbs(sB, lB, bTop), pAbs(sA, lA, bTop)],
+          [[0, 0], [(sB - sA) * 0.24, 0], [(sB - sA) * 0.24, (bTop - bLow) * 0.24], [0, (bTop - bLow) * 0.24]], bCol, nrm, 1.02);
+        addQuad(M.plaster.id, sm,
+          [pAbs(sA, lBA, bLow), pAbs(sB, lBB, bLow), pAbs(sB, lBB, bTop), pAbs(sA, lBA, bTop)],
+          [[0, 0], [(sB - sA) * 0.24, 0], [(sB - sA) * 0.24, (bTop - bLow) * 0.24], [0, (bTop - bLow) * 0.24]], bCol.map(function (c) { return Math.round(c * 0.84); }), nRoad(fm, -side), 1.0);
+        for (const e of [[sA, lA, lBA, nBack(fm)], [sB, lB, lBB, nFwd(fm)]]) {
+          addQuad(M.plaster.id, e[0], [pAbs(e[0], e[1], bLow), pAbs(e[0], e[2], bLow), pAbs(e[0], e[2], bTop), pAbs(e[0], e[1], bTop)],
+            [[0, 0], [0.8, 0], [0.8, (bTop - bLow) * 0.24], [0, (bTop - bLow) * 0.24]], bCol.map(function (c) { return Math.round(c * 0.88); }), e[3], 0.95);
+        }
+        const roofCol = ROOF_PALETTE[Math.floor(frng() * ROOF_PALETTE.length) % ROOF_PALETTE.length];
+        const rP = pAbs(sA - 0.4, lA - side * 0.12, bTop + 0.02), rP2 = pAbs(sB + 0.4, lB - side * 0.12, bTop + 0.02);
+        const rB = pAbs(sA - 0.4, lBA + side * 0.1, bTop + 0.02), rB2 = pAbs(sB + 0.4, lBB + side * 0.1, bTop + 0.02);
+        const rL = pAbs(sA - 0.4, lA + side * 1.6, bTop + 1.15), rR = pAbs(sB + 0.4, lB + side * 1.6, bTop + 1.15);
+        addQuad(M.roof.id, sm, [rP, rP2, rR, rL], [[0, 0], [2.2, 0], [2.2, 1.2], [0, 1.2]], roofCol, [0, 1, 0], 1.03);
+        addQuad(M.roof.id, sm, [rB2, rB, rL, rR], [[0, 0], [2.2, 0], [2.2, 1.2], [0, 1.2]], roofCol.map(function (c) { return Math.round(c * 0.88); }), [0, 1, 0], 0.99);
+        addTri(M.plaster.id, sA, [rP, rB, rL], [[0, 0], [1, 0], [0.5, 0.5]], bCol, nBack(fm), 0.95);
+        addTri(M.plaster.id, sB, [rP2, rB2, rR], [[0, 0], [1, 0], [0.5, 0.5]], bCol, nFwd(fm), 0.95);
+        for (let bi = 0; bi < 2; bi++) {
+          const bandY = maxY + 11.4 + bi * 3.6 + frng() * 0.8;
+          if (bandY + 2.8 > bTop - 0.4) continue;
+          const ba = pAbs(sA + 0.4, lA - side * 0.05, bandY), bb = pAbs(sB - 0.4, lB - side * 0.05, bandY);
+          addQuad(M.glass.id, sm,
+            [ba, bb, [bb[0], bandY + 2.7, bb[2]], [ba[0], bandY + 2.7, ba[2]]],
+            [[0, 0], [1.2, 0], [1.2, 0.5], [0, 0.5]], bCol.map(function (c) { return Math.max(12, Math.round(c * 0.26)); }), nrm, 0.86);
+        }
+        noteModel('skyline');
+      }
+    }
+  }
+
+  function buildFoliage() {
+    for (const tree of trees) {
+      const kind = tree[0], tx = tree[1], ty = tree[2], tz = tree[3], sc = tree[5], ts = tree[6];
+      const h = 5.0 * sc;
+      const trunkTint = [86, 64, 44];
+      noteModel('tree_' + kind);
+      tube([[tx, ty - 0.12, tz], [tx + (kind === 2 ? 0.12 : 0), ty + h * 0.46, tz]],
+        function (t) { return (0.15 + 0.09 * (1 - t)) * sc; }, 5, M.wood.id, trunkTint, { s: ts, amb: 0.86, open: 1 });
+      if (kind === 1) {
+        sphereAlong([[tx, ty + h * 0.24, tz], [tx, ty + h * 0.52, tz], [tx, ty + h * 0.82, tz], [tx, ty + h * 1.02, tz]], 0.82 * sc, 6, M.banner.id,
+          function (i, j) { return (i + j) % 2 ? [54, 84, 56] : [62, 94, 62]; }, { s: ts, amb: 0.88, open: 1 });
+      } else if (kind === 2) {
+        for (let b = 0; b < 3; b++) {
+          const yy = ty + h * (0.66 + b * 0.1);
+          const dir = b === 0 ? 1 : b === 1 ? -1 : 0;
+          const len = (b === 2 ? 0.65 : 1.05) * sc;
+          sphereAlong([[tx - len * dir, yy, tz - len * 0.18 * dir], [tx, yy + 0.08 * sc, tz], [tx + len * dir, yy, tz + len * 0.18 * dir]], 0.72 * sc, 6, M.banner.id,
+            function (i, j) { return (i + j) % 3 === 0 ? [48, 76, 50] : [66, 98, 58]; }, { s: ts, amb: 0.9, open: 1 });
+        }
+      } else {
+        sphereAlong([[tx, ty + h * 0.42, tz], [tx, ty + h * 0.68, tz], [tx, ty + h * 0.95, tz]], 1.12 * sc, 7, M.banner.id,
+          function (i, j) { return (i + j) % 3 === 0 ? [54, 86, 54] : (i + j) % 3 === 1 ? [72, 108, 62] : [64, 98, 58]; }, { s: ts, amb: 0.9, open: 1 });
+        sphereAlong([[tx - 0.55 * sc, ty + h * 0.58, tz + 0.2 * sc], [tx - 0.42 * sc, ty + h * 0.74, tz + 0.15 * sc]], 0.74 * sc, 6, M.banner.id,
+          function (i, j) { return (i + j) % 2 ? [60, 94, 58] : [74, 110, 64]; }, { s: ts, amb: 0.92, open: 1 });
+        sphereAlong([[tx + 0.58 * sc, ty + h * 0.55, tz - 0.16 * sc], [tx + 0.42 * sc, ty + h * 0.72, tz - 0.12 * sc]], 0.7 * sc, 6, M.banner.id,
+          function (i, j) { return (i + j) % 2 ? [50, 82, 52] : [68, 102, 60]; }, { s: ts, amb: 0.9, open: 1 });
+      }
+    }
+  }
+
   // ------------------------------------------------------------- buildings
-  for (const side of [-1, 1]) {
+  buildBuildings();
+  for (const side of []) {
     const rng = makeRng(side > 0 ? 0x51a7 : 0x2b19);
     let s = -6;
     while (s < 497) {
@@ -4933,7 +5527,8 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   }
 
   // -------------------------------------------------------------- foliage
-  for (const tree of trees) {
+  buildFoliage();
+  for (const tree of []) {
     const kind = tree[0], tx = tree[1], ty = tree[2], tz = tree[3], yaw = tree[4], sc = tree[5], ts = tree[6];
     const cell = TREE_CELLS[Math.max(0, Math.min(TREE_CELLS.length - 1, kind))];
     const u0 = (cell % 4) * 0.25, v0 = Math.floor(cell / 4) * 0.5;
@@ -4964,6 +5559,13 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   const sky = [66, 72, 84], ground = [40, 38, 36];
   let nanCount = 0, degenCount = 0;
   function encodeFaces(list) {
+    list = list.filter(function (face) {
+      if (!face || !face.pts || face.pts.length < 3) return false;
+      const cr = crossv(subv(face.pts[1], face.pts[0]), subv(face.pts[2], face.pts[0]));
+      if (Math.hypot(cr[0], cr[1], cr[2]) > 1e-6) return true;
+      for (const p of face.pts) if (!isFinite(p[0] + p[1] + p[2])) return true;
+      return false;
+    });
     list.sort(function (a, b) { return a.b - b.b || a.m - b.m; });
     const count = list.length;
     const buf = new ArrayBuffer(count * 88 + count * 12);
@@ -5209,6 +5811,16 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   }
   const report = {
     faceCount: F,
+    geometry: {
+      buildings: geoStats.buildings,
+      solidBuildings: geoStats.solidBuildings,
+      windows: geoStats.windows,
+      roofTypes: geoStats.roofTypes.slice(),
+      groundSeals: geoStats.groundSeals,
+      propErrors: geoStats.propErrors,
+      modelKinds: Object.keys(geoStats.models).length,
+      modelCounts: geoStats.models
+    },
     mood: mood,
     bytes: totalBytes,
     nan: nanCount,
