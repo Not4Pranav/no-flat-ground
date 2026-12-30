@@ -222,7 +222,7 @@ module.exports = async function handler(req, res) {
       const rider = validPlayer(req.headers && (req.headers['x-rider'] || req.headers['X-Rider']));
       const mine = rider ? ranked.find(function (s) { return s.player === rider; }) : null;
       const scores = ranked.slice(0, limit).map(function (s) {
-        const item = { name: s.name, country: s.country || '', time: s.timeCs / 100, rank: s._rank };
+        const item = { name: s.name, country: s.country || '', time: Number((s.timeCs / 100).toFixed(2)), rank: s._rank };
         if (rider && s.player === rider) item.you = true;
         return item;
       });
@@ -282,7 +282,7 @@ module.exports = async function handler(req, res) {
         for (const s of ranked) if (s.country === saved.country && s.timeCs < saved.timeCs) countryRank++;
       }
       return send(res, 200, {
-        time: saved.timeCs / 100,
+        time: Number((saved.timeCs / 100).toFixed(2)),
         rank: saved._rank,
         countryRank: countryRank || undefined,
         improved: improved,
