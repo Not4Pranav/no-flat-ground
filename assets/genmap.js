@@ -14,6 +14,7 @@ export const CASTELLETTO = {
 // tools/build-castelletto-assets.sh). Centro keeps its original assets.
 export const CASTELLETTO_SKIN = {
   pano: 'gen/sky-castelletto.webp',
+  goldenPano: 'gen/sky-castelletto-golden.webp',
   tex: {
     1: ['gen/tex/stone.webp', 'gen/tex/stone-n.webp', 'gen/tex/stone-orm.webp', 'gen/tex/stone-h.webp'],
     2: ['gen/tex/plaster.webp', 'gen/tex/plaster-n.webp', 'gen/tex/plaster-ormh.webp'],
@@ -588,11 +589,14 @@ const M = {
 // world-axis bands (+/- axis x low/high height), rows are lateral lanes and
 // depth is the station in metres. Bytes are written in the order _nfgLeanBake
 // permutes into that texture.
-function buildLightfield(rows) {
+function buildLightfield(rows, mood) {
   const N = 501;
   const out = new Uint8Array(N * 144);
-  const sky = [72, 83, 103];
-  const warm = [92, 66, 42];
+  const golden = mood === 'golden';
+  const sky = golden ? [88, 78, 72] : [72, 83, 103];
+  const warm = golden ? [112, 76, 42] : [92, 66, 42];
+  const skyMul = golden ? 0.94 : 1;
+  const warmMul = golden ? 1.12 : 1;
   const SUNX = 0.62, SUNZ = 0.78;
   const lanes = [-0.6, 0, 0.6];
   function rowAt(s) {
@@ -632,12 +636,18 @@ function buildLightfield(rows) {
     return 1;
   }
   function zoneWarm(s) {
-    if (s >= 154 && s <= 224) return 1.2;
-    if (s >= 440) return 1.22;
-    if (s < 26) return 1.12;
-    if (s >= 316 && s <= 328) return 0.88;
-    if (s >= 292 && s <= 344) return 0.94;
-    return 1;
+    let w = 1;
+    if (s >= 154 && s <= 224) w = 1.2;
+    if (s >= 440) w = 1.22;
+    if (s < 26) w = 1.12;
+    if (s >= 316 && s <= 328) w = 0.88;
+    if (s >= 292 && s <= 344) w = 0.94;
+    if (golden) {
+      if (s < 26) w = Math.max(w, 1.45);
+      if (s >= 154 && s <= 224) w = Math.max(w, 1.5);
+      if (s >= 440) w = Math.max(w, 1.55);
+    }
+    return w;
   }
   for (let st = 0; st < N; st++) {
     const r = rowAt(st);
@@ -664,27 +674,27 @@ function buildLightfield(rows) {
             const visBase = open * laneSky * zb * hSky;
             if (axis === 1) {
               if (sign === 0) {
-                const v = visBase;
-                const w = warm[0] * zb * zw * hWarm * laneSky * (0.18 + 0.22 * (1 - open));
-                const w2 = warm[1] * zb * zw * hWarm * laneSky * (0.18 + 0.22 * (1 - open));
-                const w3 = warm[2] * zb * zw * hWarm * laneSky * (0.18 + 0.22 * (1 - open));
+                const v = visBase * skyMul;
+                const w = warm[0] * zb * zw * hWarm * laneSky * (0.18 + 0.22 * (1 - open)) * warmMul;
+                const w2 = warm[1] * zb * zw * hWarm * laneSky * (0.18 + 0.22 * (1 - open)) * warmMul;
+                const w3 = warm[2] * zb * zw * hWarm * laneSky * (0.18 + 0.22 * (1 - open)) * warmMul;
                 rgb = [sky[0] * v, sky[1] * v, sky[2] * v];
                 rgb[0] += w; rgb[1] += w2; rgb[2] += w3;
               } else {
-                const w = warm[0] * zb * zw * hWarm * (0.22 + 0.2 * (1 - open));
-                const w2 = warm[1] * zb * zw * hWarm * (0.22 + 0.2 * (1 - open));
-                const w3 = warm[2] * zb * zw * hWarm * (0.22 + 0.2 * (1 - open));
-                rgb = [sky[0] * visBase * 0.16 + w, sky[1] * visBase * 0.16 + w2, sky[2] * visBase * 0.16 + w3];
+                const w = warm[0] * zb * zw * hWarm * (0.22 + 0.2 * (1 - open)) * warmMul;
+                const w2 = warm[1] * zb * zw * hWarm * (0.22 + 0.2 * (1 - open)) * warmMul;
+                const w3 = warm[2] * zb * zw * hWarm * (0.22 + 0.2 * (1 - open)) * warmMul;
+                rgb = [sky[0] * visBase * 0.16 * skyMul + w, sky[1] * visBase * 0.16 * skyMul + w2, sky[2] * visBase * 0.16 * skyMul + w3];
               }
             } else {
               const al = Math.abs(nx * ch + nz * sh);
               const along = 1 - al;
               const dotSun = nx * SUNX + nz * SUNZ;
               const sunMul = 0.9 + 0.24 * Math.max(0, dotSun) - 0.11 * Math.max(0, -dotSun);
-              const v = visBase * (0.2 + 0.58 * along) * sunMul;
-              const wf = warm[0] * zb * zw * hWarm * sunMul * (0.2 + 0.26 * al + 0.14 * (1 - open));
-              const wf2 = warm[1] * zb * zw * hWarm * sunMul * (0.2 + 0.26 * al + 0.14 * (1 - open));
-              const wf3 = warm[2] * zb * zw * hWarm * sunMul * (0.2 + 0.26 * al + 0.14 * (1 - open));
+              const v = visBase * (0.2 + 0.58 * along) * sunMul * skyMul;
+              const wf = warm[0] * zb * zw * hWarm * sunMul * (0.2 + 0.26 * al + 0.14 * (1 - open)) * warmMul;
+              const wf2 = warm[1] * zb * zw * hWarm * sunMul * (0.2 + 0.26 * al + 0.14 * (1 - open)) * warmMul;
+              const wf3 = warm[2] * zb * zw * hWarm * sunMul * (0.2 + 0.26 * al + 0.14 * (1 - open)) * warmMul;
               rgb = [sky[0] * v + wf, sky[1] * v + wf2, sky[2] * v + wf3];
             }
             const col = axis * 4 + (sign === 0 ? 0 : 2) + bh;
@@ -702,7 +712,15 @@ function buildLightfield(rows) {
   return out.buffer;
 }
 
-export function buildGeometry(route, walls, surface, archWalls) {
+export function buildGeometry(route, walls, surface, archWalls, opts) {
+  const mood = opts && opts.mood === 'golden' ? 'golden' : 'day';
+  const golden = mood === 'golden';
+  function moodColor(day, gold) { return golden ? gold : day; }
+  function goldenHash(s, side, key, salt) {
+    let h = (Math.round((s || 0) * 97) * 374761393 + (side > 0 ? 668265263 : 1274126177) + Math.imul(key || 0, 2246822519) + Math.imul(salt || 0, 3266489917)) >>> 0;
+    h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
+    return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
+  }
   const n = route.length;
   const rows = new Array(n);
   for (let i = 0; i < n; i++) {
@@ -1165,7 +1183,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
       addQuad(M.glass.id, s,
         [pAbs(s - 0.235, lat - 0.13, y + 6.28), pAbs(s - 0.235, lat + 0.13, y + 6.28),
          pAbs(s - 0.235, lat + 0.13, y + 6.48), pAbs(s - 0.235, lat - 0.13, y + 6.48)],
-        [[0, 0], [0.26, 0], [0.26, 0.2], [0, 0.2]], [255, 206, 108], back, 1.15, 1);
+        [[0, 0], [0.26, 0], [0.26, 0.2], [0, 0.2]], moodColor([255, 206, 108], [255, 224, 148]), back, 1.15, 1);
     }
     const tH = 7 * pxW * lines.length + pxW * 1.7 * (lines.length - 1);
     const yTxt = yBot + (yTop - yBot - tH) * 0.5;
@@ -1236,7 +1254,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
       addQuad(M.glass.id, s,
         [pAbs(s - 0.17, lat - 0.14, y + 7.06), pAbs(s - 0.17, lat + 0.14, y + 7.06),
          pAbs(s - 0.17, lat + 0.14, y + 7.24), pAbs(s - 0.17, lat - 0.14, y + 7.24)],
-        [[0, 0], [0.28, 0], [0.28, 0.18], [0, 0.18]], [248, 206, 104], back, 1.12, 1);
+        [[0, 0], [0.28, 0], [0.28, 0.18], [0, 0.18]], moodColor([248, 206, 104], [255, 222, 146]), back, 1.12, 1);
     }
     noteLandmark('finishClock', s, 1, 'overhead', null, 5.68);
   }
@@ -1734,9 +1752,9 @@ export function buildGeometry(route, walls, surface, archWalls) {
       }, { s: ls, amb: 0.95, open: 1 });
       tube([pAbs(ls, latL, topY), pAbs(ls, latL, topY + 1.7)], function (t) { return t < 0.45 ? 3.25 : 2.1; }, 8, M.stone.id, [188, 176, 152], { s: ls, amb: 0.95, open: 1 });
       tube([pAbs(ls, latL, topY + 1.7), pAbs(ls, latL, topY + 2.1)], function () { return 1.45; }, 8, M.stone.id, [214, 204, 182], { s: ls, amb: 0.95, open: 1 });
-      tube([pAbs(ls, latL, topY + 2.1), pAbs(ls, latL, topY + 5.5)], function () { return 1.35; }, 8, M.glass.id, [252, 236, 168], { s: ls, amb: 1.15, open: 1 });
+      tube([pAbs(ls, latL, topY + 2.1), pAbs(ls, latL, topY + 5.5)], function () { return 1.35; }, 8, M.glass.id, moodColor([252, 236, 168], [255, 230, 152]), { s: ls, amb: 1.15, open: 1 });
       tube([pAbs(ls, latL, topY + 5.5), pAbs(ls, latL, topY + 8.2)], function (t) { return 1.85 - 1.75 * t; }, 8, M.roof.id, [88, 102, 118], { s: ls, amb: 0.95, open: 1 });
-      tube([pAbs(ls, latL, topY + 8.2), pAbs(ls, latL, topY + 9.7)], function (t) { return 0.5 - 0.32 * t; }, 6, M.glass.id, [255, 216, 92], { s: ls, amb: 1.2, open: 1 });
+      tube([pAbs(ls, latL, topY + 8.2), pAbs(ls, latL, topY + 9.7)], function (t) { return 0.5 - 0.32 * t; }, 6, M.glass.id, moodColor([255, 216, 92], [255, 226, 124]), { s: ls, amb: 1.2, open: 1 });
       foamRing(ls, latL, 7.4, 0x11a);
       noteSpec();
     }
@@ -1895,7 +1913,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
       for (const bs of [sA + 0.5, sB - 0.5]) {
         const lat = seaLat(bs, d - 0.2, 1);
         boxAt(bs, lat, SEA_Y + 4.3, 0.35, 0.35, 0.9, M.stone.id, [156, 152, 140]);
-        boxAt(bs, lat, SEA_Y + 5.2, 0.18, 0.18, 0.5, M.glass.id, [238, 206, 110]);
+        boxAt(bs, lat, SEA_Y + 5.2, 0.18, 0.18, 0.5, M.glass.id, moodColor([238, 206, 110], [255, 218, 134]));
       }
     }
     arm(173, 211, 40);
@@ -1920,7 +1938,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
       addQuad(M.glass.id, cs,
         [pAbs(cs - 0.12, lat + 3.8 * sc, topY + 0.1 * sc), pAbs(cs + 0.12, lat + 3.8 * sc, topY + 0.1 * sc),
          pAbs(cs + 0.12, lat + 3.8 * sc, topY + 0.80 * sc), pAbs(cs - 0.12, lat + 3.8 * sc, topY + 0.80 * sc)],
-        [[0, 0], [0.24, 0], [0.24, 0.7], [0, 0.7]], [255, 232, 160], nBack(f), 1.12, 1);
+        [[0, 0], [0.24, 0], [0.24, 0.7], [0, 0.7]], moodColor([255, 232, 160], [255, 236, 174]), nBack(f), 1.12, 1);
     }
     noteLandmark('harbourCranes', 190, 1, 'sea', 30, null);
   }
@@ -2384,7 +2402,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
     addQuad(M.glass.id, s,
       [pAbs(s - 0.085, facadeOff(s, side, 0.095), y + 2.74), pAbs(s + 0.085, facadeOff(s, side, 0.095), y + 2.74),
        pAbs(s + 0.085, facadeOff(s, side, 0.095), y + 3.02), pAbs(s - 0.085, facadeOff(s, side, 0.095), y + 3.02)],
-      [[0, 0], [0.17, 0], [0.17, 0.28], [0, 0.28]], [255, 214, 126], nR, 1.16, 1);
+      [[0, 0], [0.17, 0], [0.17, 0.28], [0, 0.28]], moodColor([255, 214, 126], [255, 226, 150]), nR, 1.16, 1);
     for (const ds of [-0.42, 0.42]) {
       addQuad(M.stone.id, s,
         [pAbs(s + ds - 0.055, latF, y + 2.38), pAbs(s + ds + 0.055, latF, y + 2.38),
@@ -2750,7 +2768,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
     const ll = armL - side * 0.12;
     addQuad(M.banner.id, s,
       [pAbs(s - 0.12, ll, y + 3.05), pAbs(s + 0.12, ll, y + 3.05), pAbs(s + 0.12, ll, y + 3.4), pAbs(s - 0.12, ll, y + 3.4)],
-      [[0, 0], [0.24, 0], [0.24, 0.3], [0, 0.3]], [236, 204, 122], nRoad(f, side > 0 ? 1 : -1), 0.98, 1);
+      [[0, 0], [0.24, 0], [0.24, 0.3], [0, 0.3]], moodColor([236, 204, 122], [255, 222, 146]), nRoad(f, side > 0 ? 1 : -1), 0.98, 1);
   }
 
   function benchAt(s, latC, side) {
@@ -3068,7 +3086,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
       addQuad(M.glass.id, ls,
         [pAbs(ls - 0.11, valLat - side * 0.02, yb + 3.16), pAbs(ls + 0.11, valLat - side * 0.02, yb + 3.16),
          pAbs(ls + 0.11, valLat - side * 0.02, yb + 3.34), pAbs(ls - 0.11, valLat - side * 0.02, yb + 3.34)],
-        [[0, 0], [0.2, 0], [0.2, 0.18], [0, 0.18]], [255, 228, 150], nR, 1.18, 1);
+        [[0, 0], [0.2, 0], [0.2, 0.18], [0, 0.18]], moodColor([255, 228, 150], [255, 234, 168]), nR, 1.18, 1);
     }
     for (const ss of [sA + 0.55, sB - 0.55]) {
       boxAt(ss, lIn - side * 0.42, yb, 0.26, 0.24, 0.96, M.iron.id, [46, 48, 54]);
@@ -3742,7 +3760,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
       const b2 = pAbs(s - 0.02, x + 0.045, y - 0.03);
       addQuad(M.banner.id, s,
         [[a2[0], y - 0.25, a2[2]], [b2[0], y - 0.25, b2[2]], [b2[0], y - 0.03, b2[2]], [a2[0], y - 0.03, a2[2]]],
-        [[0, 0], [0.09, 0], [0.09, 0.14], [0, 0.14]], [255, 230, 156], n, 1.12, 1);
+        [[0, 0], [0.09, 0], [0.09, 0.14], [0, 0.14]], moodColor([255, 230, 156], [255, 238, 182]), n, 1.12, 1);
     }
     if (life) endFestival();
   }
@@ -4510,7 +4528,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
           [[0, 0], [0.25, 0], [0.25, 0.04], [0, 0.04]], [58, 60, 64], [0, 1, 0], 0.85);
         addQuad(M.banner.id, ls,
           [pAbs(ls - 0.09, ll, ly + 0.06), pAbs(ls + 0.09, ll, ly + 0.06), pAbs(ls + 0.09, ll, ly + 0.32), pAbs(ls - 0.09, ll, ly + 0.32)],
-          [[0, 0], [0.18, 0], [0.18, 0.26], [0, 0.26]], [232, 190, 96], nBack(fl2), 0.98);
+          [[0, 0], [0.18, 0], [0.18, 0.26], [0, 0.26]], moodColor([232, 190, 96], [255, 206, 116]), nBack(fl2), 0.98);
       }
 
       // end walls with party-wall facade detail
@@ -4616,8 +4634,29 @@ export function buildGeometry(route, walls, surface, archWalls) {
           }
           const lw = lb - side * 0.03;
           const a = pAbs(bs - winW / 2, lw, wBot), b = pAbs(bs + winW / 2, lw, wBot);
-          const lit = !hasBalcony && decoRng() < 0.18;
-          const paneTint = lit ? [196 + Math.round(decoRng() * 26), 156 + Math.round(decoRng() * 22), 94 + Math.round(decoRng() * 20)] : glassTint;
+          let dayLit = false;
+          let lit = false;
+          if (!hasBalcony) {
+            const litDraw = decoRng();
+            dayLit = litDraw < 0.18;
+            lit = golden ? goldenHash(bs, side, by * 31 + fl) < 0.38 : dayLit;
+          }
+          let paneTint = glassTint;
+          if (lit) {
+            if (dayLit) {
+              const tr = decoRng(), tg = decoRng(), tb = decoRng();
+              paneTint = golden
+                ? [232 + Math.round(tr * 20), 178 + Math.round(tg * 26), 102 + Math.round(tb * 24)]
+                : [196 + Math.round(tr * 26), 156 + Math.round(tg * 22), 94 + Math.round(tb * 20)];
+            } else {
+              const gr = goldenHash(bs, side, by * 31 + fl, 1);
+              const gg = goldenHash(bs, side, by * 31 + fl, 2);
+              const gb = goldenHash(bs, side, by * 31 + fl, 3);
+              paneTint = [232 + Math.round(gr * 20), 178 + Math.round(gg * 26), 102 + Math.round(gb * 24)];
+            }
+          } else if (dayLit) {
+            decoRng(); decoRng(); decoRng();
+          }
           addQuad(M.glass.id, bs,
             [[a[0], wBot, a[2]], [b[0], wBot, b[2]], [b[0], yTop, b[2]], [a[0], yTop, a[2]]],
             [[0, 0], [winW * 0.35, 0], [winW * 0.35, (yTop - wBot) * 0.35], [0, (yTop - wBot) * 0.35]],
@@ -5057,7 +5096,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
   const F = mainFaces.length + festivalFaces;
   const totalBytes = buffer.byteLength + festivalBytes;
 
-  const lightfield = buildLightfield(rows);
+  const lightfield = buildLightfield(rows, mood);
   const lfu = new Uint8Array(lightfield);
   let lfMin = 255, lfMax = 0;
   const lfSum = [0, 0, 0];
@@ -5170,6 +5209,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
   }
   const report = {
     faceCount: F,
+    mood: mood,
     bytes: totalBytes,
     nan: nanCount,
     degenerate: degenCount,

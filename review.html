@@ -84,6 +84,10 @@ try {
   const F = g.faceCount;
   const buffers = [g.streets].concat((g.festival || []).map(function (grp) { return grp.buffer; }));
   const totalBytes = buffers.reduce(function (a, b) { return a + b.byteLength; }, 0);
+  const gg = buildGeometry(c.route, c.walls, genSurface, c.arch, { mood: 'golden' });
+  const grep = gg.report || {};
+  const gbuffers = [gg.streets].concat((gg.festival || []).map(function (grp) { return grp.buffer; }));
+  const gBytes = gbuffers.reduce(function (a, b) { return a + b.byteLength; }, 0);
 
   // ---------------------------------------------------------------- plan
   const plan = document.getElementById('plan');
@@ -295,6 +299,15 @@ try {
   add('lightfield bytes', lfr.bytes, lfr.bytes === 72144, '72144');
   add('lightfield mean', JSON.stringify(lfr.mean), lfr.mean && lfr.mean[0] >= 30 && lfr.mean[0] <= 95, 'RGB 30..95');
   add('lightfield min/max', lfr.min + ' / ' + lfr.max, lfr.min >= 8 && lfr.max <= 200, '8..200');
+  const glfr = grep.lightfield || {};
+  add('golden lightfield bytes', glfr.bytes, glfr.bytes === 72144, '72144');
+  add('golden lightfield mean', JSON.stringify(glfr.mean), glfr.mean && glfr.mean[0] >= 30 && glfr.mean[0] <= 95, 'RGB 30..95');
+  add('golden lightfield min/max', glfr.min + ' / ' + glfr.max, glfr.min >= 8 && glfr.max <= 200, '8..200');
+  const dayMean = lfr.mean || [0, 0, 0], goldMean = glfr.mean || [0, 0, 0];
+  add('golden warm cast', goldMean[0] + ' > ' + dayMean[0] + ', ' + goldMean[2] + ' < ' + dayMean[2],
+    goldMean[0] > dayMean[0] && goldMean[2] < dayMean[2], 'warmer than Day');
+  add('mood geometry parity', F + ' / ' + gg.faceCount + ' faces, ' + totalBytes + ' / ' + gBytes + ' B',
+    gg.faceCount === F && gBytes === totalBytes && (gg.festival || []).length === (g.festival || []).length, 'identical');
   const w = rep.walls || {};
   const near = function (a, b) { return a && b && Math.abs(a - b) <= 0.06; };
   const wallOK = function (k, l, r) { return w[k] && near(w[k].phys[0], l) && near(w[k].phys[1], r); };
@@ -374,7 +387,8 @@ try {
   }
   add('crowd ground offset', +maxDy.toFixed(4), maxDy < 0.001, '< 0.001');
   add('crowd ground flags', flagsLeft, flagsLeft === 0, '0');
-  const skinUrls = [CASTELLETTO_SKIN.pano]
+  const skyUrls = [CASTELLETTO_SKIN.pano, CASTELLETTO_SKIN.goldenPano].filter(Boolean);
+  const skinUrls = skyUrls
     .concat(Object.values(CASTELLETTO_SKIN.tex).flat(), Object.values(CASTELLETTO_SKIN.worn).flat());
   let skinOk = 0, skinBytes = 0, skinManifest = 0, manifest = {};
   try {
@@ -392,8 +406,10 @@ try {
       return null;
     }
   }));
+  const skinByUrl = {};
   for (const hit of skinResults) {
     if (!hit) continue;
+    skinByUrl[hit.url] = hit;
     skinOk++;
     skinBytes += hit.size;
     if (manifest['phone/' + hit.url] === hit.size) skinManifest++;
@@ -401,6 +417,10 @@ try {
   add('skin assets', skinOk + ' / ' + skinUrls.length, skinOk === skinUrls.length, skinUrls.length + ' loaded');
   add('skin bytes', skinBytes, skinBytes > 0 && skinBytes <= 2621440, '<= 2.5 MB');
   add('skin manifest', skinManifest + ' / ' + skinUrls.length, skinManifest === skinUrls.length, 'sizes match');
+  const skyLoaded = skyUrls.filter(function (url) {
+    return skinByUrl[url] && manifest['phone/' + url] === skinByUrl[url].size;
+  }).length;
+  add('mood skies', skyLoaded + ' / ' + skyUrls.length, skyUrls.length === 2 && skyLoaded === 2, 'day + golden loaded');
   const spec = rep.spectacles || {};
   add('spectacles', spec.count, spec.count >= 18, '>= 18');
   add('spectacle clearance', spec.clearance, spec.clearance >= 6, '>= 6 m');

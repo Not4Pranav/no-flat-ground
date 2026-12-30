@@ -63,6 +63,13 @@
   }
   if (!mapId || !MAPS[mapId]) mapId = 'genova';
   var mapInfo = MAPS[mapId];
+  var MOOD_KEY = 'nfg.mood';
+  var requestedMood = q.get('mood');
+  var mood = requestedMood === 'golden' || requestedMood === 'day' ? requestedMood : null;
+  if (!mood) {
+    try { mood = localStorage.getItem(MOOD_KEY) === 'golden' ? 'golden' : 'day'; } catch (e) { mood = 'day'; }
+  }
+  var goldenMood = mood === 'golden';
 
   // Remember which Lite parameters were supplied by the player, never treating
   // the ones this script adds as permanent.
@@ -98,7 +105,7 @@
   }
   writeUrl(profile);
 
-  window.NFG = { profile: profile, lite: lite, safe: safe, lean: lean, coarse: coarse, tilt: false, tiltSteer: 0, touchSteer: false, mapId: mapId, gen: mapId === 'castelletto', mapLabel: mapInfo.label, mapSplits: mapInfo.splits };
+  window.NFG = { profile: profile, lite: lite, safe: safe, lean: lean, coarse: coarse, tilt: false, tiltSteer: 0, touchSteer: false, mapId: mapId, gen: mapId === 'castelletto', genMood: mood, mapLabel: mapInfo.label, mapSplits: mapInfo.splits };
 
   try {
     if (localStorage.getItem('nfg.gfxDefaults') !== '19') {
@@ -379,13 +386,54 @@
     try { localStorage.setItem('nfg.map', id); } catch (e) {}
     try {
       var next = new URL(location.href);
-      if (id === 'genova') next.searchParams.delete('map');
-      else next.searchParams.set('map', id);
+      if (id === 'genova') {
+        next.searchParams.delete('map');
+        next.searchParams.delete('mood');
+      } else {
+        next.searchParams.set('map', id);
+        if (goldenMood) next.searchParams.set('mood', 'golden');
+        else next.searchParams.delete('mood');
+      }
       next.searchParams.delete('fresh');
       location.href = next.href;
     } catch (e) {
       location.reload();
     }
+  }
+
+  function switchMood(nextMood) {
+    if (nextMood === mood) return;
+    try { localStorage.setItem(MOOD_KEY, nextMood); } catch (e) {}
+    try {
+      var next = new URL(location.href);
+      if (nextMood === 'golden') next.searchParams.set('mood', 'golden');
+      else next.searchParams.delete('mood');
+      next.searchParams.delete('fresh');
+      location.href = next.href;
+    } catch (e) {
+      location.reload();
+    }
+  }
+
+  function addMoodField() {
+    if (mapId !== 'castelletto') return;
+    var form = document.querySelector('#graphics form');
+    if (!form || form.querySelector('input[name="mood"]')) return;
+    var field = document.createElement('fieldset');
+    field.className = 'profile-field mood-field';
+    field.innerHTML =
+      '<legend>Castelletto mood</legend><div>' +
+      '<label><input type="radio" name="mood" value="day"' + (goldenMood ? '' : ' checked') + '><span>Day</span></label>' +
+      '<label><input type="radio" name="mood" value="golden"' + (goldenMood ? ' checked' : '') + '><span>Golden hour</span></label>' +
+      '</div><small class="mood-note">Warm golden-hour sky, dusk light and festival lanterns. Changing this reloads the map.</small>';
+    var footer = form.querySelector('footer');
+    if (footer) footer.before(field); else form.append(field);
+    form.addEventListener('submit', function () {
+      var picked = form.querySelector('input[name="mood"]:checked');
+      if (!picked || picked.value === mood) return;
+      var nextMood = picked.value === 'golden' ? 'golden' : 'day';
+      window.setTimeout(function () { switchMood(nextMood); }, 80);
+    });
   }
 
   function addMapPicker() {
@@ -584,13 +632,14 @@
     } catch (e) {}
 
     addProfileField();
+    addMoodField();
     addTiltField();
     restoreTilt();
     addMapPicker();
     fixBoard();
     try {
-      if (sessionStorage.getItem('nfg.build') !== '43') {
-        sessionStorage.setItem('nfg.build', '43');
+      if (sessionStorage.getItem('nfg.build') !== '44') {
+        sessionStorage.setItem('nfg.build', '44');
         sessionStorage.removeItem(LOSS_KEY);
         sessionStorage.removeItem(FALLBACK_KEY);
         memLoss = 0;
