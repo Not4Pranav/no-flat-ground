@@ -1,15 +1,15 @@
 /* No Flat Ground — offline cache */
 'use strict';
 
-const VERSION = 'nfg-v46';
+const VERSION = 'nfg-v47';
 const APP = [
   './',
   './index.html',
   './manifest.webmanifest',
   './review.html',
-  './assets/style.css?v=46',
-  './assets/mobile.js?v=46',
-  './assets/game.js?v=46',
+  './assets/style.css?v=47',
+  './assets/mobile.js?v=47',
+  './assets/game.js?v=47',
   './assets/genmap.js',
   './assets/no-flat-ground.svg',
   './assets/brush.svg',
@@ -23,7 +23,12 @@ const MEDIA = [
   './assets/music/turbo-boost.mp3',
   './assets/audio/rail.mp3',
   './assets/audio/stands.mp3',
-  './assets/audio/drive.mp3'
+  './assets/audio/drive.mp3',
+  './assets/audio/castelletto-harbour.mp3',
+  './assets/audio/castelletto-festival.mp3',
+  './assets/audio/castelletto-gull.mp3',
+  './assets/audio/castelletto-bell.mp3',
+  './assets/audio/castelletto-horn.mp3'
 ];
 
 function scopeUrl(path) {
