@@ -87,6 +87,11 @@ fetch "$PH/HDRIs/extra/Tonemapped%20JPG/belvedere.jpg" "$SRC/belvedere.jpg"
 convert "$SRC/belvedere.jpg" -resize 768x384! -strip "$SRC/sky.png"
 encode_webp "$SRC/sky.png" "$OUT/sky-castelletto.webp" 80
 
+echo "Golden-hour sky panorama: Venice Sunset HDRI by Greg Zaal"
+fetch "$PH/HDRIs/extra/Tonemapped%20JPG/venice_sunset.jpg" "$SRC/venice_sunset.jpg"
+convert "$SRC/venice_sunset.jpg" -resize 768x384! -strip "$SRC/sky-golden.png"
+encode_webp "$SRC/sky-golden.png" "$OUT/sky-castelletto-golden.webp" 80
+
 echo "Plastered Wall (material 2)"
 ph_tex plastered_wall
 albedo "$SRC/plastered_wall-diff.jpg" "$TEX/plaster.webp"
