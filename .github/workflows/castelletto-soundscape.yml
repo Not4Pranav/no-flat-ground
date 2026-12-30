@@ -1,0 +1,30 @@
+name: Build Castelletto soundscape
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/build-castelletto-soundscape.sh'
+      - '.github/workflows/castelletto-soundscape.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Fetch and prepare Freesound CC0 soundscape
+        run: bash tools/build-castelletto-soundscape.sh
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/audio/castelletto-*.mp3
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Add Castelletto Freesound CC0 soundscape audio"
+          git push
