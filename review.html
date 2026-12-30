@@ -321,6 +321,19 @@ try {
     lm.required > 0 && lm.missing === 0 && lm.count >= lm.required, 'all present');
   add('landmark clearance', lm.clearance, lm.clearance >= 0.30, '>= 0.30 m');
   add('landmark headroom', lm.headroom, lm.headroom >= 3.0, '>= 3.0 m');
+  const race = rep.race || {};
+  const splitNamesOk = race.splitGantries === 3 && Array.isArray(race.splitNames) && race.splitNames.length === 3 &&
+    race.splitNames.every(function (n, i) { return n === COURSE.splits[i].name; });
+  add('split gantries', (race.splitGantries || 0) + ' / 3', splitNamesOk, '3 district names');
+  add('race headroom', race.headroom, race.headroom >= 4.0, '>= 4.0 m');
+  add('start/finish gates', (race.startGate || 0) + '/' + (race.finishClock || 0) + '/' + (race.finishCamera || 0),
+    race.startGate === 1 && race.finishClock === 1 && race.finishCamera === 1, 'start, clock, camera');
+  add('finish boards', race.finishBoards, race.finishBoards >= 4, '>= 4');
+  add('jump warning signs', race.jumpSigns, race.jumpSigns === 8, '8');
+  add('turn chevrons', race.turnChevrons, race.turnChevrons === COURSE.bends.length, String(COURSE.bends.length));
+  add('marshal posts', race.marshalPosts, race.marshalPosts >= 8, '>= 8');
+  add('extra grandstand bays', race.extraStands, race.extraStands >= 4, '>= 4');
+  add('race pad clearance', race.padClearance, race.padClearance >= 0.30, '>= 0.30 m');
   globalThis.NFG = globalThis.NFG || {};
   const synth = [];
   for (let i = 0; i < 20; i++) {

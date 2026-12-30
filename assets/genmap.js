@@ -805,6 +805,15 @@ export function buildGeometry(route, walls, surface, archWalls) {
   }
 
   const landmarkMap = new Map();
+  const raceStats = {
+    splitGantries: 0,
+    splitNames: [],
+    jumpSigns: 0,
+    turnChevrons: 0,
+    marshalPosts: 0,
+    extraStands: 0,
+    finishBoards: 0
+  };
   function noteLandmark(id, s, side, kind, clear, head) {
     let e = landmarkMap.get(id);
     if (!e) {
@@ -1001,16 +1010,47 @@ export function buildGeometry(route, walls, surface, archWalls) {
 
   function pixelGlyph(ch) {
     const G = {
-      F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
-      O: ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
-      R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
-      Z: ['11111', '00001', '00010', '00100', '01000', '10000', '11111'],
       A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
-      I: ['01110', '00100', '00100', '00100', '00100', '00100', '01110'],
+      B: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
+      C: ['01110', '10001', '10000', '10000', '10000', '10001', '01110'],
+      D: ['11110', '10001', '10001', '10001', '10001', '10001', '11110'],
+      E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+      F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
       G: ['01110', '10001', '10000', '10111', '10001', '10001', '01110'],
-      H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001']
+      H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+      I: ['01110', '00100', '00100', '00100', '00100', '00100', '01110'],
+      J: ['00111', '00010', '00010', '00010', '00010', '10010', '01100'],
+      K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
+      L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+      M: ['10001', '11011', '10101', '10101', '10001', '10001', '10001'],
+      N: ['10001', '11001', '10101', '10011', '10001', '10001', '10001'],
+      O: ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+      P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
+      Q: ['01110', '10001', '10001', '10001', '10101', '10010', '01101'],
+      R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+      S: ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+      T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+      U: ['10001', '10001', '10001', '10001', '10001', '10001', '01110'],
+      V: ['10001', '10001', '10001', '10001', '10001', '01010', '00100'],
+      W: ['10001', '10001', '10001', '10101', '10101', '10101', '01010'],
+      X: ['10001', '10001', '01010', '00100', '01010', '10001', '10001'],
+      Y: ['10001', '10001', '01010', '00100', '00100', '00100', '00100'],
+      Z: ['11111', '00001', '00010', '00100', '01000', '10000', '11111'],
+      '0': ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+      '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
+      '2': ['01110', '10001', '00001', '00010', '00100', '01000', '11111'],
+      '3': ['11110', '00001', '00001', '01110', '00001', '00001', '11110'],
+      '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
+      '5': ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
+      '6': ['00110', '01000', '10000', '11110', '10001', '10001', '01110'],
+      '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+      '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
+      '9': ['01110', '10001', '10001', '01111', '00001', '00010', '01100'],
+      ':': ['00000', '00100', '00100', '00000', '00100', '00100', '00000'],
+      "'": ['00100', '00100', '01000', '00000', '00000', '00000', '00000'],
+      ' ': ['00000', '00000', '00000', '00000', '00000', '00000', '00000']
     };
-    return G[ch] || G.F;
+    return G[ch] || G[' '];
   }
 
   function pixelBannerLine(text, s, latCenter, yBottom, pxW, pxH, matId, tint, planeOffset) {
@@ -1037,6 +1077,378 @@ export function buildGeometry(route, walls, surface, archWalls) {
       }
     }
     return width;
+  }
+
+  function pixelBannerLines(lines, s, latCenter, yBottom, pxW, pxH, matId, tint, planeOffset) {
+    const gap = pxH * 1.7;
+    const lineH = 7 * pxH;
+    for (let i = 0; i < lines.length; i++) {
+      const yb = yBottom + (lines.length - 1 - i) * (lineH + gap);
+      pixelBannerLine(lines[i], s, latCenter, yb, pxW, pxH, matId, tint, planeOffset);
+    }
+    return lineH * lines.length + gap * (lines.length - 1);
+  }
+
+  function pixelSideText(text, sCenter, latPlane, yBottom, pxW, pxH, matId, tint, side) {
+    const f = frame(sCenter);
+    const cols = text.length * 6 - 1;
+    const width = cols * pxW;
+    const sStart = sCenter - width * 0.5;
+    const yTop = yBottom + 7 * pxH;
+    for (let c = 0; c < text.length; c++) {
+      const glyph = pixelGlyph(text[c]);
+      for (let r = 0; r < 7; r++) {
+        for (let k = 0; k < 5; k++) {
+          if (glyph[r][k] !== '1') continue;
+          const col = c * 6 + k;
+          const s0 = sStart + col * pxW;
+          const s1 = s0 + pxW;
+          const y1 = yTop - r * pxH;
+          const y0 = y1 - pxH;
+          addQuad(matId, sCenter,
+            [pAbs(s0, latPlane, y0), pAbs(s1, latPlane, y0), pAbs(s1, latPlane, y1), pAbs(s0, latPlane, y1)],
+            [[0, 0], [1, 0], [1, 1], [0, 1]], tint, nRoad(f, side), 1.05, 1);
+        }
+      }
+    }
+    return width;
+  }
+
+  function splitGantry(s, lines, pxW, label) {
+    const f = frame(s), y = f.y;
+    const latL = -(f.pL + 0.26), latR = f.pR + 0.26;
+    boxAt(s, latL, y - 0.25, 0.13, 0.15, 6.8, M.iron.id, [68, 70, 76]);
+    boxAt(s, latR, y - 0.25, 0.13, 0.15, 6.8, M.iron.id, [68, 70, 76]);
+    addRect(s - 0.18, s + 0.18, latL - 0.15, latL + 0.15);
+    addRect(s - 0.18, s + 0.18, latR - 0.15, latR + 0.15);
+    const mid = (latL + latR) * 0.5, halfSpan = (latR - latL) * 0.5 + 0.08;
+    boxAt(s, mid, y + 6.22, halfSpan, 0.22, 0.34, M.iron.id, [62, 64, 70]);
+    const pLatL = latL + 0.08, pLatR = latR - 0.08;
+    const yBot = y + 4.98, yTop = y + 6.2;
+    const psF = s - 0.19, psB = s + 0.19;
+    const back = nBack(f), fwd = nFwd(f);
+    addQuad(M.banner.id, s,
+      [pAbs(psF, pLatL, yBot), pAbs(psF, pLatR, yBot), pAbs(psF, pLatR, yTop), pAbs(psF, pLatL, yTop)],
+      [[0, 0], [2.2, 0], [2.2, 0.52], [0, 0.52]], [22, 26, 36], back, 0.98, 1);
+    addQuad(M.banner.id, s,
+      [pAbs(psB, pLatL, yBot), pAbs(psB, pLatR, yBot), pAbs(psB, pLatR, yTop), pAbs(psB, pLatL, yTop)],
+      [[0, 0], [2.2, 0], [2.2, 0.52], [0, 0.52]], [28, 32, 44], fwd, 0.96, 1);
+    for (const yy of [yBot + 0.02, yTop - 0.13]) {
+      addQuad(M.banner.id, s,
+        [pAbs(psF - 0.015, pLatL, yy), pAbs(psF - 0.015, pLatR, yy), pAbs(psF - 0.015, pLatR, yy + 0.11), pAbs(psF - 0.015, pLatL, yy + 0.11)],
+        [[0, 0], [2.2, 0], [2.2, 0.06], [0, 0.06]], [228, 184, 74], back, 1.04, 1);
+    }
+    const endW = Math.min(0.55, (pLatR - pLatL) * 0.12);
+    for (const e of [[pLatL, pLatL + endW], [pLatR - endW, pLatR]]) {
+      for (let k = 0; k < 4; k++) {
+        const la = e[0] + (e[1] - e[0]) * (k % 2) / 2;
+        const lb = e[0] + (e[1] - e[0]) * ((k % 2) + 1) / 2;
+        const ya = yBot + 0.16 + Math.floor(k / 2) * 0.5, yb = ya + 0.48;
+        addQuad(M.banner.id, s,
+          [pAbs(psF - 0.02, la, ya), pAbs(psF - 0.02, lb, ya), pAbs(psF - 0.02, lb, yb), pAbs(psF - 0.02, la, yb)],
+          [[0, 0], [0.3, 0], [0.3, 0.3], [0, 0.3]], (k + (e[0] === pLatL ? 0 : 1)) % 2 ? [232, 228, 216] : [32, 34, 40], back, 1.0, 1);
+      }
+    }
+    for (const lat of [mid - halfSpan * 0.55, mid, mid + halfSpan * 0.55]) {
+      addQuad(M.glass.id, s,
+        [pAbs(s - 0.235, lat - 0.13, y + 6.28), pAbs(s - 0.235, lat + 0.13, y + 6.28),
+         pAbs(s - 0.235, lat + 0.13, y + 6.48), pAbs(s - 0.235, lat - 0.13, y + 6.48)],
+        [[0, 0], [0.26, 0], [0.26, 0.2], [0, 0.2]], [255, 206, 108], back, 1.15, 1);
+    }
+    const tH = 7 * pxW * lines.length + pxW * 1.7 * (lines.length - 1);
+    const yTxt = yBot + (yTop - yBot - tH) * 0.5;
+    pixelBannerLines(lines, s, mid, yTxt, pxW, pxW, M.banner.id, [246, 242, 228], -0.215);
+    noteLandmark('splitGantry' + (raceStats.splitGantries + 1), s, -1, 'overhead', null, 4.98);
+    raceStats.splitGantries++;
+    raceStats.splitNames.push(label);
+  }
+
+  function startGateClock() {
+    const s = 7.3;
+    const f = frame(s), y = f.y;
+    const latL = -(f.pL + 0.27), latR = f.pR + 0.27;
+    boxAt(s, latL, y - 0.3, 0.14, 0.16, 6.4, M.iron.id, [64, 66, 72]);
+    boxAt(s, latR, y - 0.3, 0.14, 0.16, 6.4, M.iron.id, [64, 66, 72]);
+    addRect(s - 0.18, s + 0.18, latL - 0.15, latL + 0.15);
+    addRect(s - 0.18, s + 0.18, latR - 0.15, latR + 0.15);
+    const mid = (latL + latR) * 0.5, half = (latR - latL) * 0.5 + 0.06;
+    boxAt(s, mid, y + 5.76, half, 0.24, 0.36, M.iron.id, [58, 60, 66]);
+    const pL = latL + 0.09, pR = latR - 0.09;
+    const yBot = y + 4.36, yTop = y + 5.78;
+    const psF = s - 0.20, back = nBack(f);
+    addQuad(M.banner.id, s,
+      [pAbs(psF, pL, yBot), pAbs(psF, pR, yBot), pAbs(psF, pR, yTop), pAbs(psF, pL, yTop)],
+      [[0, 0], [2.2, 0], [2.2, 1.0], [0, 1.0]], [22, 26, 34], back, 0.98, 1);
+    for (const yy of [yBot + 0.02, yTop - 0.13]) {
+      addQuad(M.banner.id, s,
+        [pAbs(psF - 0.015, pL, yy), pAbs(psF - 0.015, pR, yy), pAbs(psF - 0.015, pR, yy + 0.11), pAbs(psF - 0.015, pL, yy + 0.11)],
+        [[0, 0], [2.2, 0], [2.2, 0.06], [0, 0.06]], [228, 184, 74], back, 1.04, 1);
+    }
+    pixelBannerLines(['START', '0:00'], s, mid, y + 4.62, 0.06, 0.06, M.banner.id, [246, 242, 228], -0.225);
+    const lamps = [[214, 64, 52], [238, 190, 72], [92, 186, 116]];
+    for (let k = -1; k <= 1; k++) {
+      const ll = mid + k * 0.62;
+      addQuad(M.glass.id, s,
+        [pAbs(s - 0.25, ll - 0.2, y + 5.84), pAbs(s - 0.25, ll + 0.2, y + 5.84),
+         pAbs(s - 0.25, ll + 0.2, y + 6.02), pAbs(s - 0.25, ll - 0.2, y + 6.02)],
+        [[0, 0], [0.4, 0], [0.4, 0.18], [0, 0.18]], lamps[k + 1], back, 1.16, 1);
+    }
+    noteLandmark('startGate', s, 1, 'overhead', null, 4.36);
+  }
+
+  function finishClockBoard() {
+    const s = FINISH;
+    const f = frame(s), y = f.y;
+    const latL = -(f.L - 0.35), latR = f.R - 0.35;
+    const mid = (latL + latR) * 0.5;
+    for (const lat of [latL + 0.32, latR - 0.32]) {
+      boxAt(s, lat, y + 5.0, 0.10, 0.12, 2.05, M.iron.id, [60, 62, 68]);
+    }
+    const yBot = y + 5.68, yTop = y + 7.02;
+    const psF = s - 0.13, back = nBack(f);
+    addQuad(M.banner.id, s,
+      [pAbs(psF, latL, yBot), pAbs(psF, latR, yBot), pAbs(psF, latR, yTop), pAbs(psF, latL, yTop)],
+      [[0, 0], [3.0, 0], [3.0, 0.8], [0, 0.8]], [20, 24, 32], back, 0.98, 1);
+    const cells = 12;
+    for (let k = 0; k < cells; k++) {
+      const la = latL + (latR - latL) * k / cells, lb = latL + (latR - latL) * (k + 1) / cells;
+      const col = k % 2 ? [232, 228, 216] : [26, 28, 34];
+      for (const yy of [yBot, yTop - 0.14]) {
+        addQuad(M.banner.id, s,
+          [pAbs(psF - 0.015, la, yy), pAbs(psF - 0.015, lb, yy), pAbs(psF - 0.015, lb, yy + 0.14), pAbs(psF - 0.015, la, yy + 0.14)],
+          [[0, 0], [0.5, 0], [0.5, 0.14], [0, 0.14]], col, back, 1.02, 1);
+      }
+    }
+    pixelBannerLines(['FINISH', '0:00'], s, mid, y + 5.83, 0.075, 0.075, M.banner.id, [246, 242, 226], -0.16);
+    for (const lat of [latL + 0.5, latR - 0.5]) {
+      addQuad(M.glass.id, s,
+        [pAbs(s - 0.17, lat - 0.14, y + 7.06), pAbs(s - 0.17, lat + 0.14, y + 7.06),
+         pAbs(s - 0.17, lat + 0.14, y + 7.24), pAbs(s - 0.17, lat - 0.14, y + 7.24)],
+        [[0, 0], [0.28, 0], [0.28, 0.18], [0, 0.18]], [248, 206, 104], back, 1.12, 1);
+    }
+    noteLandmark('finishClock', s, 1, 'overhead', null, 5.68);
+  }
+
+  function finishCameraTower(s, side, off) {
+    const f = frame(s), y = f.y;
+    const edge = side < 0 ? f.pL : f.pR;
+    const latA = side * (edge + off), latB = side * (edge + off + 0.9);
+    const latC = (latA + latB) * 0.5;
+    const sA = s - 0.45, sB = s + 0.45;
+    landmarkRect('finishCameraTower', sA, sB, Math.min(latA, latB), Math.max(latA, latB), side, 'ground');
+    plinth(sA, sB, Math.min(latA, latB), Math.max(latA, latB), y + 0.05, y - 0.6, [126, 122, 114]);
+    for (const ds of [-0.34, 0.34]) {
+      for (const dl of [-0.34, 0.34]) {
+        boxAt(s + ds, latC + dl, y - 0.05, 0.065, 0.065, 4.5, M.iron.id, [58, 60, 66]);
+      }
+    }
+    const nR = nRoad(f, side);
+    for (const k of [-1, 1]) {
+      const latBrace = side * (edge + off + 0.45);
+      addQuad(M.iron.id, s,
+        [pAbs(s - 0.30, latBrace, y + 0.35), pAbs(s + 0.30, latBrace, y + 0.35),
+         pAbs(s + 0.30, latBrace, y + 4.25), pAbs(s - 0.30, latBrace, y + 4.25)],
+        [[0, 0], [0.6, 0], [0.6, 4.2], [0, 4.2]], [82, 84, 90], nR, 0.84, 0.9);
+    }
+    for (const yy of [y + 1.05, y + 2.2]) {
+      addQuad(M.banner.id, s,
+        [pAbs(s - 0.42, side * (edge + off + 0.02), yy), pAbs(s + 0.42, side * (edge + off + 0.02), yy),
+         pAbs(s + 0.42, side * (edge + off + 0.02), yy + 0.22), pAbs(s - 0.42, side * (edge + off + 0.02), yy + 0.22)],
+        [[0, 0], [0.84, 0], [0.84, 0.2], [0, 0.2]], yy > y + 1.5 ? [244, 202, 62] : [32, 34, 40], nR, 0.96, 0.9);
+    }
+    boxAt(s, latC, y + 4.45, 0.56, 0.52, 0.18, M.iron.id, [64, 66, 72]);
+    boxAt(s, latC, y + 4.63, 0.26, 0.32, 0.38, M.iron.id, [42, 44, 50]);
+    addQuad(M.glass.id, s,
+      [pAbs(s - 0.34, latC - 0.12, y + 4.73), pAbs(s - 0.34, latC + 0.12, y + 4.73),
+       pAbs(s - 0.34, latC + 0.12, y + 4.95), pAbs(s - 0.34, latC - 0.12, y + 4.95)],
+      [[0, 0], [0.24, 0], [0.24, 0.22], [0, 0.22]], [104, 172, 204], nBack(f), 1.12, 1);
+    addQuad(M.glass.id, s,
+      [pAbs(s - 0.36, latC - 0.05, y + 4.96), pAbs(s - 0.36, latC + 0.05, y + 4.96),
+       pAbs(s - 0.36, latC + 0.05, y + 5.05), pAbs(s - 0.36, latC - 0.05, y + 5.05)],
+      [[0, 0], [0.1, 0], [0.1, 0.09], [0, 0.09]], [226, 64, 54], nBack(f), 1.2, 1);
+  }
+
+  function finishBoardRun(s0, s1, side) {
+    const nPan = Math.max(2, Math.round((s1 - s0) / 1.8));
+    for (let k = 0; k < nPan; k++) {
+      const sa = s0 + (s1 - s0) * k / nPan, sb = s0 + (s1 - s0) * (k + 1) / nPan, sm = (sa + sb) * 0.5;
+      const f = frame(sm), y = f.y, edge = side < 0 ? f.pL : f.pR;
+      const lat = side * (edge + 0.045);
+      const nR = nRoad(f, side);
+      addQuad(M.banner.id, sm,
+        [pAbs(sa + 0.04, lat, y + 0.24), pAbs(sb - 0.04, lat, y + 0.24), pAbs(sb - 0.04, lat, y + 1.08), pAbs(sa + 0.04, lat, y + 1.08)],
+        [[0, 0], [1.8, 0], [1.8, 0.7], [0, 0.7]], k % 2 ? [188, 52, 42] : [24, 26, 32], nR, 0.98, 1);
+      addQuad(M.banner.id, sm,
+        [pAbs(sa + 0.12, lat - side * 0.01, y + 0.62), pAbs(sb - 0.12, lat - side * 0.01, y + 0.62),
+         pAbs(sb - 0.12, lat - side * 0.01, y + 1.02), pAbs(sa + 0.12, lat - side * 0.01, y + 1.02)],
+        [[0, 0], [1.6, 0], [1.6, 0.32], [0, 0.32]], k % 2 ? [238, 232, 216] : [228, 184, 74], nR, 1.0, 1);
+      for (let c = 0; c < 4; c++) {
+        const a = sa + 0.12 + (sb - sa - 0.24) * c / 4;
+        const b = sa + 0.12 + (sb - sa - 0.24) * (c + 1) / 4;
+        addQuad(M.banner.id, sm,
+          [pAbs(a, lat - side * 0.012, y + 0.3), pAbs(b, lat - side * 0.012, y + 0.3),
+           pAbs(b, lat - side * 0.012, y + 0.56), pAbs(a, lat - side * 0.012, y + 0.56)],
+          [[0, 0], [0.3, 0], [0.3, 0.24], [0, 0.24]], (c + k) % 2 ? [236, 232, 220] : [26, 28, 34], nR, 1.0, 1);
+      }
+      addRect(sa, sb, Math.min(side * (edge + 0.01), side * (edge + 0.09)), Math.max(side * (edge + 0.01), side * (edge + 0.09)));
+      noteLandmark('finishBoards', sm, side, 'facade', null, null);
+      raceStats.finishBoards++;
+    }
+  }
+
+  function chevronBoard(s, side, mount) {
+    const f = frame(s), y = f.y;
+    const edge = side < 0 ? f.pL : f.pR;
+    const latPlane = mount === 'wall' ? side * (edge + 0.13) : side * (edge + 0.045);
+    const botRel = mount === 'wall' ? 0.95 : 0.62;
+    const topRel = botRel + 0.86;
+    const bpt = function (ss, yy) {
+      if (mount === 'wallride') {
+        const fss = frame(ss);
+        const off = 0.145 + (yy - fss.y - 0.04) * (0.70 / 2.66);
+        return pAbs(ss, side * ((side < 0 ? fss.L : fss.R) + off), yy);
+      }
+      return pAbs(ss, latPlane, yy);
+    };
+    const yBot = y + botRel, yTop = y + topRel;
+    const hw = 0.72;
+    const nR = nRoad(f, side);
+    addQuad(M.banner.id, s,
+      [bpt(s - hw, yBot), bpt(s + hw, yBot), bpt(s + hw, yTop), bpt(s - hw, yTop)],
+      [[0, 0], [1.4, 0], [1.4, 0.8], [0, 0.8]], [24, 26, 32], nR, 0.98, 1);
+    for (const yy of [yBot + 0.04, yTop - 0.09]) {
+      addQuad(M.banner.id, s,
+        [bpt(s - hw, yy), bpt(s + hw, yy), bpt(s + hw, yy + 0.05), bpt(s - hw, yy + 0.05)],
+        [[0, 0], [1.4, 0], [1.4, 0.06], [0, 0.06]], [246, 240, 224], nR, 1.04, 1);
+    }
+    const yMid = (yBot + yTop) * 0.5;
+    const bar = function (p0s, p0y, p1s, p1y, th) {
+      const ds = p1s - p0s, dy = p1y - p0y;
+      const len = Math.hypot(ds, dy) || 1;
+      const nx = -dy / len * th * 0.5, ny = ds / len * th * 0.5;
+      addQuad(M.banner.id, s,
+        [bpt(p0s + nx, p0y + ny), bpt(p0s - nx, p0y - ny), bpt(p1s - nx, p1y - ny), bpt(p1s + nx, p1y + ny)],
+        [[0, 0], [0.1, 0], [0.1, 0.2], [0, 0.2]], [244, 198, 56], nR, 1.05, 1);
+    };
+    for (const offs of [-0.38, 0, 0.38]) {
+      const sc = s + offs;
+      bar(sc - 0.20, yMid + 0.28, sc + 0.12, yMid, 0.13);
+      bar(sc - 0.20, yMid - 0.28, sc + 0.12, yMid, 0.13);
+    }
+    const footOff = mount === 'wallride' ? edge + 0.55 : edge + (mount === 'wall' ? 0.13 : 0.055);
+    addRect(s - hw, s + hw, Math.min(side * (footOff - 0.04), side * (footOff + 0.04)), Math.max(side * (footOff - 0.04), side * (footOff + 0.04)));
+    noteLandmark('turnChevrons', s, side, 'facade', null, null);
+    raceStats.turnChevrons++;
+  }
+
+  function jumpSignAt(s, side) {
+    const f = frame(s), y = f.y, edge = side < 0 ? f.pL : f.pR;
+    const lat = side * (edge + 0.045);
+    const sA = s - 0.95, sB = s + 0.95;
+    const yBot = y + 0.55, yTop = y + 1.48;
+    const nR = nRoad(f, side);
+    addQuad(M.banner.id, s,
+      [pAbs(sA, lat, yBot), pAbs(sB, lat, yBot), pAbs(sB, lat, yTop), pAbs(sA, lat, yTop)],
+      [[0, 0], [1.9, 0], [1.9, 0.95], [0, 0.95]], [238, 196, 56], nR, 0.98, 1);
+    for (const yy of [yBot, yTop - 0.06]) {
+      addQuad(M.banner.id, s,
+        [pAbs(sA, lat - side * 0.01, yy), pAbs(sB, lat - side * 0.01, yy),
+         pAbs(sB, lat - side * 0.01, yy + 0.06), pAbs(sA, lat - side * 0.01, yy + 0.06)],
+        [[0, 0], [1.9, 0], [1.9, 0.06], [0, 0.06]], [28, 30, 36], nR, 1.0, 1);
+    }
+    const ts = s - 0.46, tyMid = y + 1.02, lTri = lat - side * 0.012;
+    addTri(M.banner.id, s,
+      [pAbs(ts - 0.29, lTri, tyMid - 0.28), pAbs(ts + 0.29, lTri, tyMid - 0.28), pAbs(ts, lTri, tyMid + 0.33)],
+      [[0, 0], [0.58, 0], [0.29, 0.6]], [28, 30, 36], nR, 1.03, 1);
+    addTri(M.banner.id, s,
+      [pAbs(ts - 0.19, lat - side * 0.018, tyMid - 0.19), pAbs(ts + 0.19, lat - side * 0.018, tyMid - 0.19), pAbs(ts, lat - side * 0.018, tyMid + 0.20)],
+      [[0, 0], [0.38, 0], [0.19, 0.4]], [238, 196, 56], nR, 1.03, 1);
+    addQuad(M.banner.id, s,
+      [pAbs(ts - 0.035, lat - side * 0.024, tyMid - 0.1), pAbs(ts + 0.035, lat - side * 0.024, tyMid - 0.1),
+       pAbs(ts + 0.035, lat - side * 0.024, tyMid + 0.1), pAbs(ts - 0.035, lat - side * 0.024, tyMid + 0.1)],
+      [[0, 0], [0.07, 0], [0.07, 0.2], [0, 0.2]], [28, 30, 36], nR, 1.03, 1);
+    addQuad(M.banner.id, s,
+      [pAbs(ts - 0.035, lat - side * 0.024, tyMid - 0.18), pAbs(ts + 0.035, lat - side * 0.024, tyMid - 0.18),
+       pAbs(ts + 0.035, lat - side * 0.024, tyMid - 0.12), pAbs(ts - 0.035, lat - side * 0.024, tyMid - 0.12)],
+      [[0, 0], [0.07, 0], [0.07, 0.06], [0, 0.06]], [28, 30, 36], nR, 1.03, 1);
+    pixelSideText('JUMP', s + 0.36, lat - side * 0.014, y + 0.842, 0.048, 0.052, M.banner.id, [28, 30, 36], side);
+    addRect(sA, sB, Math.min(side * (edge + 0.02), side * (edge + 0.12)), Math.max(side * (edge + 0.02), side * (edge + 0.12)));
+    noteLandmark('jumpSigns', s, side, 'facade', null, null);
+    raceStats.jumpSigns++;
+  }
+
+  function marshalPostAt(s, side, off) {
+    const f = frame(s), y = f.y, edge = side < 0 ? f.pL : f.pR;
+    const lat = side * (edge + off);
+    landmarkRect('marshalPosts', s - 0.16, s + 0.16, lat - 0.15, lat + 0.15, side, 'ground');
+    const nR = nRoad(f, side);
+    boxAt(s, lat, y - 0.08, 0.13, 0.13, 0.28, M.stone.id, [112, 108, 100]);
+    for (let k = 0; k < 4; k++) {
+      const ya = y + 0.20 + k * 0.45, yb = ya + 0.45;
+      const tint = k % 2 ? [244, 238, 224] : [236, 130, 50];
+      addQuad(M.banner.id, s,
+        [pAbs(s - 0.055, lat, ya), pAbs(s + 0.055, lat, ya), pAbs(s + 0.055, lat, yb), pAbs(s - 0.055, lat, yb)],
+        [[0, 0], [0.11, 0], [0.11, 0.45], [0, 0.45]], tint, nR, 0.96, 1);
+      addQuad(M.banner.id, s,
+        [pAbs(s, lat - 0.055, ya), pAbs(s, lat + 0.055, ya), pAbs(s, lat + 0.055, yb), pAbs(s, lat - 0.055, yb)],
+        [[0, 0], [0.11, 0], [0.11, 0.45], [0, 0.45]], tint, nBack(f), 0.9, 1);
+    }
+    const top = y + 2.02;
+    const flagLat = lat - side * 0.48;
+    addQuad(M.iron.id, s,
+      [pAbs(s - 0.02, lat, y + 1.82), pAbs(s + 0.02, lat, y + 1.82), pAbs(s + 0.02, lat, top), pAbs(s - 0.02, lat, top)],
+      [[0, 0], [0.04, 0], [0.04, 0.2], [0, 0.2]], [70, 70, 76], nBack(f), 0.9, 1);
+    addTri(M.banner.id, s,
+      [pAbs(s, lat, top), pAbs(s, flagLat, top - 0.12), pAbs(s, lat, top - 0.27)],
+      [[0, 0], [0.48, 0], [0, 0.27]], [238, 130, 50], nBack(f), 1.05, 1);
+    boxAt(s, lat, y + 1.16, 0.085, 0.075, 0.22, M.iron.id, [48, 50, 56]);
+    raceStats.marshalPosts++;
+  }
+
+  function standBayAt(s, side, len, depthTarget, rows, tint) {
+    const sA = s - len / 2, sB = s + len / 2;
+    let maxEdge = 0, minFacade = 99;
+    for (let k = 0; k <= 12; k++) {
+      const ss = sA + (sB - sA) * k / 12;
+      const fs = frame(ss);
+      const e = side < 0 ? fs.pL : fs.pR;
+      const arch = side < 0 ? fs.L : fs.R;
+      maxEdge = Math.max(maxEdge, e);
+      minFacade = Math.min(minFacade, arch + apronAt(ss, side) + 0.18);
+    }
+    const inner = maxEdge + 0.38;
+    const outer = Math.min(inner + depthTarget, minFacade - 0.06);
+    const depth = Math.max(0.55, outer - inner);
+    const outLat = inner + depth;
+    const latA = side * inner, latB = side * outLat;
+    landmarkRect('extraStands', sA, sB, Math.min(latA, latB), Math.max(latA, latB), side, 'ground');
+    const fa = frame(sA), fb = frame(sB), fm = frame(s);
+    const yBase = Math.min(fa.y, fb.y);
+    plinth(sA, sB, Math.min(latA, latB), Math.max(latA, latB), yBase + 0.04, yBase - 0.55, [130, 124, 112]);
+    const rowDepth = depth / rows;
+    const nR = nRoad(fm, side);
+    for (let r = 0; r < rows; r++) {
+      const li = inner + r * rowDepth, lo = li + rowDepth;
+      const la = side * li, lb = side * lo;
+      const topA = fa.y + 0.42 + r * 0.44, topB = fb.y + 0.42 + r * 0.44;
+      addQuad(M.banner.id, s,
+        [pAbs(sA, la, fa.y - 0.02), pAbs(sB, la, fb.y - 0.02), pAbs(sB, la, topB), pAbs(sA, la, topA)],
+        [[0, 0], [len, 0], [len, 0.38], [0, 0.38]], r % 2 ? [226, 220, 204] : [188, 56, 46], nR, 0.92, 1);
+      addQuad(M.wood.id, s,
+        [pAbs(sA, la, topA), pAbs(sB, la, topB), pAbs(sB, lb, topB), pAbs(sA, lb, topA)],
+        [[0, 0], [len, 0], [len, rowDepth], [0, rowDepth]], [148, 114, 74], [0, 1, 0], 0.9, 1);
+    }
+    const backA = fa.y + 0.42 + rows * 0.44 + 0.55, backB = fb.y + 0.42 + rows * 0.44 + 0.55;
+    addQuad(M.banner.id, s,
+      [pAbs(sA, latB, fa.y + 0.08), pAbs(sB, latB, fb.y + 0.08), pAbs(sB, latB, backB), pAbs(sA, latB, backA)],
+      [[0, 0], [len, 0], [len, rows * 0.4 + 0.6], [0, rows * 0.4 + 0.6]], tint || [58, 88, 126], nR, 0.96, 1);
+    addQuad(M.wood.id, sA,
+      [pAbs(sA, latA, fa.y), pAbs(sA, latB, fa.y), pAbs(sA, latB, backA), pAbs(sA, latA, backA)],
+      [[0, 0], [depth, 0], [depth, rows * 0.4 + 0.6], [0, rows * 0.4 + 0.6]], [112, 88, 60], nBack(fa), 0.86, 1);
+    addQuad(M.wood.id, sB,
+      [pAbs(sB, latA, fb.y), pAbs(sB, latB, fb.y), pAbs(sB, latB, backB), pAbs(sB, latA, backB)],
+      [[0, 0], [depth, 0], [depth, rows * 0.4 + 0.6], [0, rows * 0.4 + 0.6]], [104, 80, 54], nFwd(fb), 0.84, 1);
+    raceStats.extraStands++;
   }
 
   function fireworkBurst(s, lat, yRel, R, palette, seed, triggerS, id) {
@@ -3540,6 +3952,45 @@ export function buildGeometry(route, walls, surface, archWalls) {
     addTri(M.banner.id, ss, [pa, pb, pc], [[0, 0], [0.5, 0], [0, 0.35]], ss === 470 ? [58, 88, 126] : [190, 52, 42], nBack(f), 1, 1);
   }
 
+  // ------------------------------------------- race-day infrastructure
+  startGateClock();
+  finishClockBoard();
+  finishCameraTower(444.4, 1, 0.55);
+  finishBoardRun(442.8, 450.0, -1);
+  finishBoardRun(442.8, 450.0, 1);
+  splitGantry(88, ['MURA NUOVE'], 0.039, COURSE.splits[0].name);
+  splitGantry(196, ['SPIANATA CASTELLETTO'], 0.059, COURSE.splits[1].name);
+  splitGantry(330, ["VICO DELL'", 'INCARNAZIONE'], 0.032, COURSE.splits[2].name);
+  chevronBoard(76.5, -1, 'barrier');
+  chevronBoard(90.5, 1, 'barrier');
+  chevronBoard(106, -1, 'barrier');
+  chevronBoard(150.5, 1, 'barrier');
+  chevronBoard(161.5, -1, 'wall');
+  chevronBoard(199.5, -1, 'barrier');
+  chevronBoard(217, 1, 'barrier');
+  chevronBoard(288.2, 1, 'barrier');
+  chevronBoard(360, -1, 'wallride');
+  chevronBoard(385, 1, 'hoarding');
+  chevronBoard(394.5, -1, 'barrier');
+  for (const j of COURSE.jumps) {
+    jumpSignAt(j.lip - 3.5, -1);
+    jumpSignAt(j.lip - 3.5, 1);
+  }
+  jumpSignAt(COURSE.finishFeature.lip - 3.5, -1);
+  jumpSignAt(COURSE.finishFeature.lip - 3.5, 1);
+  marshalPostAt(22.0, 1, 0.60);
+  marshalPostAt(119.2, -1, 0.55);
+  marshalPostAt(139.2, 1, 1.35);
+  marshalPostAt(157.5, 1, 0.65);
+  marshalPostAt(186.6, 1, 0.65);
+  marshalPostAt(251.4, 1, 0.65);
+  marshalPostAt(383.8, 1, 0.75);
+  marshalPostAt(443.3, -1, 0.55);
+  standBayAt(119.7, 1, 3.0, 0.9, 2, [58, 88, 126]);
+  standBayAt(177.5, -1, 4.0, 2.35, 3, [188, 56, 46]);
+  standBayAt(265.2, 1, 4.0, 1.8, 2, [58, 88, 126]);
+  standBayAt(447.8, 1, 3.6, 2.9, 3, [188, 56, 46]);
+
   // ------------------------------------------- hanging laundry & bunting
   for (let i = 0; i < LINE_STATIONS.length; i++) laundryLine(LINE_STATIONS[i]);
   for (let i = 0; i < BUNTING_STATIONS.length; i++) buntingLine(BUNTING_STATIONS[i], i);
@@ -4319,7 +4770,9 @@ export function buildGeometry(route, walls, surface, archWalls) {
     'righiFunicular', 'muraBastion', 'spianataBelvedere', 'spianataSightline',
     'caruggiPorticoes', 'caruggiShrines', 'caruggiMurals', 'caruggiSigns',
     'carbonaraScaffold', 'carbonaraWorks', 'vicoVault', 'wallridePanels',
-    'finishStage', 'finishPergolaPodium', 'harbourBreakwater', 'harbourCranes'
+    'finishStage', 'finishPergolaPodium', 'harbourBreakwater', 'harbourCranes',
+    'splitGantry1', 'splitGantry2', 'splitGantry3', 'startGate', 'finishClock',
+    'finishCameraTower', 'finishBoards', 'turnChevrons', 'jumpSigns', 'marshalPosts', 'extraStands'
   ];
   const landmarkItems = Array.from(landmarkMap.values())
     .sort(function (a, b) { return a.s - b.s || a.id.localeCompare(b.id); })
@@ -4340,6 +4793,17 @@ export function buildGeometry(route, walls, surface, archWalls) {
   }
   if (landmarkClear === 99) landmarkClear = 0;
   if (landmarkHead === 99) landmarkHead = 0;
+  let raceHead = 99, racePad = 99;
+  for (const id of ['splitGantry1', 'splitGantry2', 'splitGantry3', 'startGate', 'finishClock']) {
+    const e = landmarkMap.get(id);
+    if (e && e.head !== null) raceHead = Math.min(raceHead, e.head);
+  }
+  for (const id of ['finishCameraTower', 'marshalPosts', 'extraStands']) {
+    const e = landmarkMap.get(id);
+    if (e && e.clear !== null) racePad = Math.min(racePad, e.clear);
+  }
+  if (raceHead === 99) raceHead = 0;
+  if (racePad === 99) racePad = 0;
   const report = {
     faceCount: F,
     bytes: totalBytes,
@@ -4384,6 +4848,20 @@ export function buildGeometry(route, walls, surface, archWalls) {
       headroom: +landmarkHead.toFixed(3),
       items: landmarkItems
     },
+    race: {
+      splitGantries: raceStats.splitGantries,
+      splitNames: raceStats.splitNames.slice(),
+      startGate: landmarkMap.has('startGate') ? 1 : 0,
+      finishClock: landmarkMap.has('finishClock') ? 1 : 0,
+      finishCamera: landmarkMap.has('finishCameraTower') ? 1 : 0,
+      finishBoards: raceStats.finishBoards,
+      turnChevrons: raceStats.turnChevrons,
+      jumpSigns: raceStats.jumpSigns,
+      marshalPosts: raceStats.marshalPosts,
+      extraStands: raceStats.extraStands,
+      headroom: +raceHead.toFixed(3),
+      padClearance: +racePad.toFixed(3)
+    },
     checks: {
       finishArchClear: finishArchClear,
       trussClear: +trussClear.toFixed(3),
@@ -4391,6 +4869,13 @@ export function buildGeometry(route, walls, surface, archWalls) {
       landmarkMissing: missingLandmarks.length,
       landmarkClearance: +landmarkClear.toFixed(3),
       landmarkHeadroom: +landmarkHead.toFixed(3),
+      raceHeadroom: +raceHead.toFixed(3),
+      racePadClearance: +racePad.toFixed(3),
+      splitGantries: raceStats.splitGantries,
+      turnChevrons: raceStats.turnChevrons,
+      jumpSigns: raceStats.jumpSigns,
+      marshalPosts: raceStats.marshalPosts,
+      extraStands: raceStats.extraStands,
       masts: buildStats.masts,
       facadeGaps: buildStats.facadeGaps,
       handrailOffset: 0.06,
