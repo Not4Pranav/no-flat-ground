@@ -53,7 +53,7 @@
   <table id="audit"></table>
 </section>
 <script type="module">
-import { buildCourse, buildGeometry, genFixCrowd, CASTELLETTO_SKIN, COURSE } from './assets/genmap.js';
+import { buildCourse, buildGeometry, genFixCrowd, CASTELLETTO, CASTELLETTO_SKIN, COURSE, EXTRA_JUMPS } from './assets/genmap.js';
 
 const meta = document.getElementById('meta');
 try {
@@ -311,16 +311,26 @@ try {
   const w = rep.walls || {};
   const near = function (a, b) { return a && b && Math.abs(a - b) <= 0.06; };
   const wallOK = function (k, l, r) { return w[k] && near(w[k].phys[0], l) && near(w[k].phys[1], r); };
-  add('lip jump 1', w.lip1 && JSON.stringify(w.lip1.phys), wallOK('lip1', 0.94, 0.94), '0.94 / 0.94');
-  add('landing jump 1', w.landing1 && JSON.stringify(w.landing1.phys), wallOK('landing1', 1.74, 1.74), '1.74 / 1.74');
-  add('lip kicker', w.lip3 && JSON.stringify(w.lip3.phys), wallOK('lip3', 1.10, 1.10), '1.10 / 1.10');
-  add('landing kicker', w.landing3 && JSON.stringify(w.landing3.phys), wallOK('landing3', 1.37, 1.37), '1.37 / 1.37');
-  add('lip jump 2', w.lip2 && JSON.stringify(w.lip2.phys), wallOK('lip2', 1.47, 1.47), '1.47 / 1.47');
-  add('landing jump 2', w.landing2 && JSON.stringify(w.landing2.phys), wallOK('landing2', 1.57, 1.57), '1.57 / 1.57');
-  add('finish feature start', w.finishA && JSON.stringify(w.finishA.phys), wallOK('finishA', 1.4, 1.4), '1.4 / 1.4');
-  add('finish feature end', w.finishC && JSON.stringify(w.finishC.phys), wallOK('finishC', 2.8, 1.64), '2.8 / 1.64');
-  add('lip righi roller', w.lipR && JSON.stringify(w.lipR.phys), wallOK('lipR', 1.15, 1.15), '1.15 / 1.15');
-  add('landing righi roller', w.landingR && JSON.stringify(w.landingR.phys), wallOK('landingR', 1.40, 1.40), '1.40 / 1.40');
+  const wallFmt = function (a, b) { return Number(a).toFixed(2) + ' / ' + Number(b).toFixed(2); };
+  const jumpRows = [
+    ['jump 1', COURSE.jumps[0], 'lip1', 'landing1'],
+    ['kicker', COURSE.jumps[1], 'lip3', 'landing3'],
+    ['jump 2', COURSE.jumps[2], 'lip2', 'landing2'],
+    ['righi roller', COURSE.jumps[3], 'lipR', 'landingR']
+  ];
+  for (const jrRow of jumpRows) {
+    const jj = jrRow[1];
+    if (!jj) continue;
+    const lipExp = jj.takeWidth + 0.10, landExp = jj.receiveWidth + 0.12;
+    add('lip ' + jrRow[0], w[jrRow[2]] && JSON.stringify(w[jrRow[2]].phys), wallOK(jrRow[2], lipExp, lipExp), wallFmt(lipExp, lipExp));
+    add('landing ' + jrRow[0], w[jrRow[3]] && JSON.stringify(w[jrRow[3]].phys), wallOK(jrRow[3], landExp, landExp), wallFmt(landExp, landExp));
+  }
+  const ff = COURSE.finishFeature;
+  const ffStart = ff.halfWidth + 0.10;
+  const ffOpen = ff.halfWidth + 0.82 + 0.10;
+  add('finish feature start', w.finishA && JSON.stringify(w.finishA.phys), wallOK('finishA', ffStart, ffStart), wallFmt(ffStart, ffStart));
+  add('finish feature open', w.finishB && JSON.stringify(w.finishB.phys), wallOK('finishB', ffOpen - ff.shift, ffOpen + ff.shift), wallFmt(ffOpen - ff.shift, ffOpen + ff.shift));
+  add('finish feature end', w.finishC && JSON.stringify(w.finishC.phys), wallOK('finishC', ffOpen - ff.shift, ffOpen + ff.shift), wallFmt(ffOpen - ff.shift, ffOpen + ff.shift));
   const ckp = rep.checks || {};
   add('finish arch clear', ckp.finishArchClear, ckp.finishArchClear >= 0.04, '>= 0.04 m');
   add('truss leg clear', ckp.trussClear, ckp.trussClear >= 0.1, '>= 0.10 m');
@@ -338,9 +348,10 @@ try {
   add('landmark clearance', lm.clearance, lm.clearance >= 0.30, '>= 0.30 m');
   add('landmark headroom', lm.headroom, lm.headroom >= 3.0, '>= 3.0 m');
   const race = rep.race || {};
-  const splitNamesOk = race.splitGantries === 3 && Array.isArray(race.splitNames) && race.splitNames.length === 3 &&
+  const expectedSplits = COURSE.splits.length;
+  const splitNamesOk = race.splitGantries === expectedSplits && Array.isArray(race.splitNames) && race.splitNames.length === expectedSplits &&
     race.splitNames.every(function (n, i) { return n === COURSE.splits[i].name; });
-  add('split gantries', (race.splitGantries || 0) + ' / 3', splitNamesOk, '3 district names');
+  add('split gantries', (race.splitGantries || 0) + ' / ' + expectedSplits, splitNamesOk, expectedSplits + ' district names');
   add('race headroom', race.headroom, race.headroom >= 4.0, '>= 4.0 m');
   add('start/finish gates', (race.startGate || 0) + '/' + (race.finishClock || 0) + '/' + (race.finishCamera || 0),
     race.startGate === 1 && race.finishClock === 1 && race.finishCamera === 1, 'start, clock, camera');
@@ -435,6 +446,151 @@ try {
   add('life motion data', (life.motionValid || 0) + ' / ' + (life.groups || 0),
     life.groups > 0 && life.motionInvalid === 0 && life.motionValid === life.groups, 'all valid');
   add('sea life clearance', life.seaClearance, life.seaClearance >= 20, '>= 20 m');
+  const pf = [];
+  const addPf = function (name, value, ok, expect) {
+    pf.push(!!ok);
+    add('preflight ' + name, value, ok, expect);
+  };
+  const routeMaxS = (c.route.length - 1) * 0.25;
+  const finishLine = COURSE.finishLine;
+  const courseBoundsOk = COURSE.id === CASTELLETTO.id && CASTELLETTO.id === 'castelletto' &&
+    COURSE.length <= routeMaxS + 1e-6 && COURSE.runoutEnd <= routeMaxS + 1e-6 &&
+    finishLine < COURSE.length && finishLine + 40 <= routeMaxS + 1e-6 &&
+    COURSE.splits.every(function (sp) { return sp.s > 0 && sp.s < finishLine; }) &&
+    COURSE.jumps.every(function (j) { return j.start > 0 && j.end < finishLine; }) &&
+    ff.start > 0 && ff.end < finishLine;
+  addPf('course bounds', COURSE.id + ' · ' + COURSE.length + ' m · finish ' + finishLine + ' · route ' + routeMaxS,
+    courseBoundsOk, 'valid id, length, finish and route ranges');
+  const splitNames = COURSE.splits.map(function (sp) { return sp.name; });
+  const splitOrderOk = COURSE.splits.length === 3 &&
+    COURSE.splits.every(function (sp, i) { return i === 0 || sp.s > COURSE.splits[i - 1].s; }) &&
+    new Set(splitNames).size === splitNames.length &&
+    splitNames.every(function (n, i) { return n === CASTELLETTO.splits[i]; }) &&
+    splitNamesOk;
+  addPf('split order', COURSE.splits.length + ' ordered: ' + splitNames.join(', '),
+    splitOrderOk, '3 ascending · ' + CASTELLETTO.splits.join(', '));
+  const slotIds = ['j1', 'j3', 'j2', 'jr'];
+  const jumpSchemaOk = COURSE.jumps.length === 4 &&
+    COURSE.jumps.every(function (j, i) {
+      return j.id === slotIds[i] && j.start > 0 && j.start < j.lip && j.lip < j.landing &&
+        j.landing < j.end && j.end <= finishLine &&
+        j.takeWidth > 0 && j.receiveWidth >= j.takeWidth && j.speed > 0 &&
+        j.designSpeed > 0 && j.roll === true;
+    }) &&
+    Array.isArray(EXTRA_JUMPS) && EXTRA_JUMPS.length === 1 &&
+    EXTRA_JUMPS[0].id === COURSE.jumps[1].id &&
+    EXTRA_JUMPS[0].start === COURSE.jumps[1].start &&
+    EXTRA_JUMPS[0].lip === COURSE.jumps[1].lip &&
+    EXTRA_JUMPS[0].landing === COURSE.jumps[1].landing &&
+    EXTRA_JUMPS[0].end === COURSE.jumps[1].end;
+  addPf('jump schema', COURSE.jumps.length + ' slots [' + COURSE.jumps.map(function (j) { return j.id; }).join(', ') +
+    '] · extra ' + (EXTRA_JUMPS ? EXTRA_JUMPS.length : 0),
+    jumpSchemaOk, '4 slots in j1/j3/j2/jr order · kicker extra');
+  const finishOrderOk = ff.start > 0 && ff.start < ff.lip && ff.lip < ff.crest &&
+    ff.crest < ff.openStart && ff.openStart < ff.openEnd && ff.openEnd < ff.end &&
+    ff.end < finishLine && ff.halfWidth > 0 && ff.deck > 0 && Number.isFinite(ff.shift) && ff.shift !== 0;
+  addPf('finish feature', ff.start + '..' + ff.end + ' · open ' + ff.openStart + '..' + ff.openEnd + ' · shift ' + ff.shift,
+    finishOrderOk, 'ordered bounds and opening · finishLine beyond');
+  const gRoll = 9.81, rollDeficit = 0.18;
+  for (const j of COURSE.jumps) {
+    const D = j.landing - j.lip;
+    const clean = j.designSpeed;
+    const roll = clean > 0 && D > 0 ? D / Math.sqrt(Math.pow(D / clean, 2) + 2 * rollDeficit / gRoll) : 0;
+    const ok = D > 0 && clean > 0 && roll > 0 && roll < clean && j.speed >= clean && j.roll === true;
+    addPf('jump ' + j.id + ' threshold', 'clean ' + clean.toFixed(2) + ' · roll ' + roll.toFixed(2) +
+      ' · speed ' + j.speed.toFixed(2) + ' m/s', ok, 'roll < clean <= speed');
+  }
+  for (const j of COURSE.jumps) {
+    const lipHalf = j.takeWidth + 0.10, landHalf = j.receiveWidth + 0.12;
+    const li = Math.max(0, Math.min(c.walls.length - 1, Math.round(j.lip * 4)));
+    const la = Math.max(0, Math.min(c.walls.length - 1, Math.round(j.landing * 4)));
+    const lw = c.walls[li], aw = c.walls[la];
+    const ok = near(lw[0], lipHalf) && near(lw[1], lipHalf) && near(aw[0], landHalf) && near(aw[1], landHalf);
+    addPf('jump ' + j.id + ' walls', 'lip ' + wallFmt(lw[0], lw[1]) + ' · land ' + wallFmt(aw[0], aw[1]),
+      ok, 'lip ' + wallFmt(lipHalf, lipHalf) + ' · land ' + wallFmt(landHalf, landHalf));
+  }
+  const finishWallRows = [
+    ['start', ff.start, ffStart, ffStart],
+    ['open', ff.openEnd, ffOpen - ff.shift, ffOpen + ff.shift],
+    ['end', ff.end, ffOpen - ff.shift, ffOpen + ff.shift]
+  ];
+  let finishWallsOk = true;
+  const finishWallVals = [];
+  for (const fwr of finishWallRows) {
+    const idx = Math.max(0, Math.min(c.walls.length - 1, Math.round(fwr[1] * 4)));
+    const ww = c.walls[idx];
+    finishWallVals.push(fwr[0] + ' ' + wallFmt(ww[0], ww[1]));
+    if (!near(ww[0], fwr[2]) || !near(ww[1], fwr[3])) finishWallsOk = false;
+  }
+  addPf('finish walls', finishWallVals.join(' · '), finishWallsOk,
+    'start ' + wallFmt(ffStart, ffStart) + ' · open/end ' + wallFmt(ffOpen - ff.shift, ffOpen + ff.shift));
+  let minHalf = 99, wallOverArch = 0;
+  for (let i = 0; i < c.route.length; i++) {
+    const wl = c.walls[i][0], wr = c.walls[i][1];
+    minHalf = Math.min(minHalf, wl, wr);
+    if (wl > c.arch[i][0] + 1e-6 || wr > c.arch[i][1] + 1e-6) wallOverArch++;
+  }
+  addPf('corridor bounds', 'min half ' + minHalf.toFixed(2) + ' m · over-arch ' + wallOverArch,
+    minHalf >= 0.5 && wallOverArch === 0, 'min >= 0.50 m · 0 over-arch');
+  const clearanceOk = ckp.finishArchClear >= 0.04 && ckp.trussClear >= 0.10 &&
+    lm.clearance >= 0.30 && lm.headroom >= 3.0 && race.headroom >= 4.0 &&
+    race.padClearance >= 0.30 && spec.clearance >= 6 && life.seaClearance >= 20 &&
+    ckp.handrailOffset <= 0.10 && ckp.barrierOffset <= 0.10 && ckp.hoardingOffset <= 0.10 &&
+    ckp.facadeGaps === 0 && cst.insideProps === 0;
+  addPf('clearances', 'arch ' + ckp.finishArchClear + ' · truss ' + ckp.trussClear + ' · landmark ' + lm.clearance +
+    ' · race ' + race.padClearance + ' · props ' + cst.insideProps + ' inside', clearanceOk,
+    'all clearance thresholds met');
+  const hopSpans = COURSE.jumps.map(function (j) {
+    return { id: j.id, start: j.start, end: j.end, mid: (j.lip + j.landing) / 2, half: (j.landing - j.lip) / 2 };
+  }).concat([{ id: 'finish', start: ff.start, end: ff.end, mid: null, half: 0 }])
+    .sort(function (a, b) { return a.start - b.start; });
+  let hopsOk = hopSpans.length === COURSE.jumps.length + 1 && hopSpans[hopSpans.length - 1].id === 'finish';
+  for (let i = 1; i < hopSpans.length; i++) {
+    if (!(hopSpans[i - 1].end < hopSpans[i].start)) hopsOk = false;
+  }
+  const jumpWins = COURSE.jumps.map(function (j) {
+    const mid = (j.lip + j.landing) / 2, half = (j.landing - j.lip) / 2;
+    return { id: j.id, a: mid - half - 2.5, b: mid + half + 2.5 };
+  });
+  for (let i = 0; i < jumpWins.length; i++) {
+    for (let k = 0; k < jumpWins.length; k++) {
+      if (i !== k && jumpWins[i].a < jumpWins[k].b && jumpWins[i].b > jumpWins[k].a) hopsOk = false;
+    }
+    if (jumpWins[i].b > ff.start && jumpWins[i].a < ff.end) hopsOk = false;
+  }
+  addPf('camera hops', hopSpans.length + ' ordered [' + hopSpans.map(function (h) { return h.id; }).join(', ') + ']',
+    hopsOk, 'disjoint station order · finish last · clear camera windows');
+  const lmIds = (lm.items || []).map(function (it) { return it.id; });
+  const landmarksOk = lm.required > 0 && lm.missing === 0 && lm.count >= lm.required &&
+    lmIds.length === new Set(lmIds).size &&
+    race.splitGantries === expectedSplits && splitNamesOk &&
+    race.startGate === 1 && race.finishClock === 1 && race.finishCamera === 1 &&
+    race.finishBoards >= 4 && race.jumpSigns === expectedJumpSigns &&
+    race.turnChevrons === COURSE.bends.length && race.marshalPosts >= 8 &&
+    race.extraStands >= 4 && lmIds.indexOf('righiTrestle') >= 0;
+  addPf('landmarks', (lm.count || 0) + '/' + (lm.required || 0) + ' · gantries ' + (race.splitGantries || 0) +
+    ' · signs ' + (race.jumpSigns || 0) + ' · chevrons ' + (race.turnChevrons || 0), landmarksOk,
+    'all required present · split/jump/race counts valid');
+  const animatedOk = fest.groups >= 18 && fest.bursts === 8 &&
+    life.groups >= 20 && life.loop >= 6 && life.path >= 2 && life.flutter >= 14 &&
+    life.motionInvalid === 0 && life.motionValid === life.groups && life.seaClearance >= 20;
+  addPf('animated groups', 'festival ' + fest.groups + ' · life ' + life.groups + ' (' +
+    life.loop + '/' + life.path + '/' + life.flutter + ')', animatedOk,
+    'festival >=18/8 bursts · life >=20 loop/path/flutter valid');
+  const moodOk = lfr.bytes === 72144 && glfr.bytes === 72144 &&
+    lfr.mean && lfr.mean[0] >= 30 && lfr.mean[0] <= 95 && glfr.mean && glfr.mean[0] >= 30 && glfr.mean[0] <= 95 &&
+    lfr.min >= 8 && lfr.max <= 200 && glfr.min >= 8 && glfr.max <= 200 &&
+    goldMean[0] > dayMean[0] && goldMean[2] < dayMean[2] &&
+    gg.faceCount === F && gBytes === totalBytes && (gg.festival || []).length === (g.festival || []).length;
+  addPf('moods', 'day ' + JSON.stringify(lfr.mean) + ' · golden ' + JSON.stringify(glfr.mean), moodOk,
+    'both lightfields in bounds · golden warmer · geometry parity');
+  const budgetOk = F > 0 && F <= 40000 && totalBytes <= 4000000 && rep.nan === 0 &&
+    ms < 500 && skinBytes > 0 && skinBytes <= 2621440 &&
+    skinManifest === skinUrls.length && skyLoaded === 2;
+  addPf('budgets', F + ' faces · ' + (totalBytes / 1024).toFixed(0) + ' KB · ' + ms + ' ms · skin ' +
+    (skinBytes / 1024).toFixed(0) + ' KB', budgetOk,
+    '<= 40000 faces · <= 4 MB · < 500 ms · skin <= 2.5 MB loaded');
+  add('preflight result', pf.filter(Boolean).length + ' / ' + pf.length + ' rules', pf.every(Boolean), 'all pass');
   add('generation time', ms + ' ms', ms < 500, '< 500 ms');
   let bad = 0;
   const table = document.getElementById('audit');
