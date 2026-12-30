@@ -589,8 +589,8 @@
     addMapPicker();
     fixBoard();
     try {
-      if (sessionStorage.getItem('nfg.build') !== '41') {
-        sessionStorage.setItem('nfg.build', '41');
+      if (sessionStorage.getItem('nfg.build') !== '42') {
+        sessionStorage.setItem('nfg.build', '42');
         sessionStorage.removeItem(LOSS_KEY);
         sessionStorage.removeItem(FALLBACK_KEY);
         memLoss = 0;

@@ -50,7 +50,7 @@ export const COURSE = {
     [138, 154, -0.75], [154, 168, 0.35],
     [188, 206, 0.55], [208, 226, -0.55],
     [280, 296, -0.95],
-    [348, 376, 2.10],
+    [348, 376, 2.05],
     [380, 390, -0.65], [390, 400, 0.65]
   ],
   banks: [
@@ -67,7 +67,8 @@ export const COURSE = {
   jumps: [
     { id: 'j1', start: 112, lip: 118.5, landing: 125.5, end: 138, takeWidth: 0.84, receiveWidth: 1.62, speed: 16.05, designSpeed: 15.2, roll: true, deck: 1.1 },
     { id: 'j3', start: 170, lip: 174.5, landing: 179, end: 184, takeWidth: 1.0, receiveWidth: 1.25, speed: 13.5, designSpeed: 13.0, roll: true, deck: 0.55 },
-    { id: 'j2', start: 252, lip: 260, landing: 268.5, end: 280, takeWidth: 1.37, receiveWidth: 1.45, speed: 13.45, designSpeed: 13.45, roll: true, deck: 1.4 }
+    { id: 'j2', start: 252, lip: 260, landing: 268.5, end: 280, takeWidth: 1.37, receiveWidth: 1.45, speed: 13.45, designSpeed: 13.45, roll: true, deck: 1.4 },
+    { id: 'jr', start: 22.2, lip: 24.6, landing: 27.2, end: 29.4, takeWidth: 1.05, receiveWidth: 1.28, speed: 10.8, designSpeed: 10.4, roll: true, deck: 0.42 }
   ],
   finishFeature: {
     start: 402, lip: 408, crest: 408.5, end: 426, halfWidth: 1.3,
@@ -75,10 +76,10 @@ export const COURSE = {
     shift: -0.58, shiftStart: 411, shiftEnd: 418, deck: 0.62
   },
   assistBrakes: [
-    [24, 9.2, 34], [58, 11.1, 68], [64, 10.5, 80], [82, 10.0, 96], [98, 10.2, 114],
-    [138, 10.5, 154], [154, 9.6, 172], [184, 9.8, 206], [208, 10.0, 226],
-    [229, 11.0, 247], [252, 12.0, 266], [280, 11.6, 302], [302, 10.8, 318], [318, 10.3, 330],
-    [332, 9.8, 350], [350, 10.2, 376], [380, 9.8, 402], [426, 9.8, 438]
+    [20, 10.4, 29.6], [29.6, 9.4, 34], [58, 11.1, 68], [64, 10.5, 80], [82, 10, 96], [98, 10.4, 121],
+    [138, 10.5, 156], [156, 9.8, 176], [184, 9.8, 206], [208, 10, 226],
+    [229, 11, 247], [252, 12, 266], [280, 11.8, 302], [302, 10.8, 318], [318, 10.3, 330],
+    [332, 9.8, 350], [350, 10.4, 377], [380, 10, 402], [402, 10.2, 426], [426, 9.8, 438]
   ],
   heightNodes: [
     [0, 0], [8, -0.14], [20, -6.14], [30, -8.64], [62, -15.52], [112, -22.52],
@@ -106,6 +107,7 @@ function jumpSpec(j) {
 const J1 = jumpSpec(COURSE.jumps[0]);
 const J3 = jumpSpec(COURSE.jumps[1]);
 const J2 = jumpSpec(COURSE.jumps[2]);
+const JR = jumpSpec(COURSE.jumps[3]);
 const FJ = {
   start: COURSE.finishFeature.start, lip: COURSE.finishFeature.lip,
   crest: COURSE.finishFeature.crest, end: COURSE.finishFeature.end,
@@ -158,9 +160,12 @@ function env(s, a, b, c, d) {
 // the finish festival square. Everything else keeps the base corridor width.
 function widenExtra(s) {
   let e = 0;
-  e = Math.max(e, env(s, 154, 160, 216, 224) * 2.6);
+  e = Math.max(e, env(s, 148, 158, 216, 228) * 2.6);
+  e = Math.max(e, env(s, 63, 66, 94, 99) * 0.16);
   e = Math.max(e, env(s, 126, 128, 138, 142) * 0.7);
   e = Math.max(e, env(s, 269, 271, 281, 286) * 0.7);
+  e = Math.max(e, env(s, 346, 350, 374, 378) * 0.22);
+  e = Math.max(e, env(s, 379, 382, 397, 400) * 0.12);
   e = Math.max(e, env(s, 442, 448, 494, 499) * 0.6);
   return e;
 }
@@ -531,6 +536,10 @@ export function buildCourse(baseRoute, baseCorridor) {
     const aL = w[0] + e, aR = w[1] + e;
     arch[i] = [aL, aR];
     let L = aL, R = aR;
+    if (s > JR.start - 1.2 && s < JR.end + 0.6) {
+      L = jumpSideHalf(s, aL, JR, JR.start - 1.2, JR.end + 0.6);
+      R = jumpSideHalf(s, aR, JR, JR.start - 1.2, JR.end + 0.6);
+    }
     if (s > J1.start - 5 && s < J1.end + 2.2) {
       L = jumpSideHalf(s, aL, J1, J1.start - 5, J1.end + 2.2);
       R = jumpSideHalf(s, aR, J1, J1.start - 5, J1.end + 2.2);
@@ -3715,6 +3724,35 @@ export function buildGeometry(route, walls, surface, archWalls) {
   // Start terrace parapet (open right side)
   balustradeRun(0.4, 26, 1, function (s) { return apronAt(s, 1) + 0.08; }, 1.0, [166, 160, 148]);
 
+  // --------------------------------------------- Righi trestle roller beat
+  rampFascia(JR.start, JR.end, [[112, 90, 66], [196, 188, 172], [98, 78, 58], [176, 64, 52]]);
+  paintFeature(JR, JR.start - 0.6, JR.end + 0.5, false);
+  for (const side of [-1, 1]) {
+    barrierRun(21.5, 29.8, side, function (s) { return physEdge(s, side, 0.07); }, { step: 0.95, h: 0.88, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [226, 182, 66]] });
+  }
+  for (const ss of [JR.lip + 0.25, (JR.lip + JR.landing) * 0.5, JR.landing - 0.20]) {
+    const f = frame(ss), deckH = deckHeightAt(ss), groundY = f.y - deckH;
+    const halfW = Math.max(0.45, Math.min(f.pL, f.pR) - 0.02);
+    boxAt(ss, 0, groundY + deckH * 0.42, halfW, 0.10, deckH * 0.42, M.wood.id, [98, 72, 44]);
+    for (const side of [-1, 1]) {
+      const lat = side * ((side < 0 ? f.pL : f.pR) + 0.17);
+      boxAt(ss, lat, groundY - 0.08, 0.055, 0.065, Math.max(0.28, deckH + 0.04), M.wood.id, [86, 60, 38]);
+      addRect(ss - 0.08, ss + 0.08, Math.min(lat - 0.07, lat + 0.07), Math.max(lat - 0.07, lat + 0.07));
+      addQuad(M.wood.id, ss,
+        [pAbs(ss - 0.04, lat, groundY + 0.02), pAbs(ss + 0.04, lat, groundY + 0.02),
+         pAbs(ss + 0.04, lat, groundY + Math.max(0.18, deckH * 0.52)), pAbs(ss - 0.04, lat, groundY + Math.max(0.18, deckH * 0.52))],
+        [[0, 0], [0.08, 0], [0.08, 0.28], [0, 0.28]], [18, 18, 20], nRoad(f, side), 0.86, 1);
+    }
+  }
+  for (const ss of [JR.lip + 0.45, (JR.lip + JR.landing) * 0.5, JR.landing - 0.35]) {
+    const f = frame(ss), top = f.y + 0.012;
+    const halfW = Math.max(0.45, Math.min(f.pL, f.pR) - 0.03);
+    addQuad(M.wood.id, ss,
+      [pAbs(ss - 0.12, -halfW, top), pAbs(ss + 0.12, -halfW, top), pAbs(ss + 0.12, halfW, top), pAbs(ss - 0.12, halfW, top)],
+      [[0, 0], [0.12, 0], [0.12, 1.2], [0, 1.2]], [88, 62, 40], [0, 1, 0], 0.92, 1);
+  }
+  noteLandmark('righiTrestle', (JR.start + JR.end) * 0.5, 1, 'facade', null, null);
+
   // ------------------------------------------------------- jump 1 set piece
   rampFascia(J1.start, J1.end, [[112, 90, 66], [196, 188, 172], [98, 78, 58], [176, 64, 52]]);
   paintFeature(J1, J1.start - 5, J1.end + 2.2, false);
@@ -4767,7 +4805,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
   ).toFixed(3);
   if (globalThis.NFG) globalThis.NFG.genPropRects = propRects;
   const requiredLandmarks = [
-    'righiFunicular', 'muraBastion', 'spianataBelvedere', 'spianataSightline',
+    'righiFunicular', 'righiTrestle', 'muraBastion', 'spianataBelvedere', 'spianataSightline',
     'caruggiPorticoes', 'caruggiShrines', 'caruggiMurals', 'caruggiSigns',
     'carbonaraScaffold', 'carbonaraWorks', 'vicoVault', 'wallridePanels',
     'finishStage', 'finishPergolaPodium', 'harbourBreakwater', 'harbourCranes',
@@ -4804,6 +4842,32 @@ export function buildGeometry(route, walls, surface, archWalls) {
   }
   if (raceHead === 99) raceHead = 0;
   if (racePad === 99) racePad = 0;
+  let wallrideDelta = 0;
+  for (const b of COURSE.bends) {
+    if (b[0] === COURSE.wallride[0] && b[1] === COURSE.wallride[1]) wallrideDelta = b[2];
+  }
+  const wallrideAngleDeg = +(wallrideDelta * 180 / Math.PI).toFixed(1);
+  let jumpsOrdered = true, jumpsRoll = 0;
+  for (const j of COURSE.jumps) {
+    if (!(j.start < j.lip && j.lip < j.landing && j.landing < j.end && j.deck > 0)) jumpsOrdered = false;
+    if (j.roll === true) jumpsRoll++;
+  }
+  let assistSorted = true, assistMissing = 0;
+  for (let i = 0; i < COURSE.assistBrakes.length; i++) {
+    const a = COURSE.assistBrakes[i];
+    if (a[0] > a[2] || a[1] < 8 || a[1] > 14 || (i > 0 && a[2] <= COURSE.assistBrakes[i - 1][2])) assistSorted = false;
+  }
+  for (const b of COURSE.bends) {
+    const mid = (b[0] + b[1]) * 0.5;
+    let hit = false;
+    for (const a of COURSE.assistBrakes) if (mid >= a[0] && mid <= a[2]) { hit = true; break; }
+    if (!hit) assistMissing++;
+  }
+  for (const j of COURSE.jumps) {
+    let hit = false;
+    for (const a of COURSE.assistBrakes) if (a[0] <= j.start + 0.01 && a[2] >= j.lip - 0.01) { hit = true; break; }
+    if (!hit) assistMissing++;
+  }
   const report = {
     faceCount: F,
     bytes: totalBytes,
@@ -4815,6 +4879,7 @@ export function buildGeometry(route, walls, surface, archWalls) {
       finish: straight(FJ.start, FJ.end), finishLine: straight(FINISH + 1, 470)
     },
     walls: {
+      lipR: wallAt(JR.lip), landingR: wallAt(JR.landing),
       lip1: wallAt(J1.lip), landing1: wallAt(J1.landing),
       lip3: wallAt(J3.lip), landing3: wallAt(J3.landing),
       lip2: wallAt(J2.lip), landing2: wallAt(J2.landing),
@@ -4861,6 +4926,15 @@ export function buildGeometry(route, walls, surface, archWalls) {
       extraStands: raceStats.extraStands,
       headroom: +raceHead.toFixed(3),
       padClearance: +racePad.toFixed(3)
+    },
+    flow: {
+      wallrideAngleDeg: wallrideAngleDeg,
+      jumpsOrdered: jumpsOrdered,
+      jumpsRoll: jumpsRoll,
+      assistCues: COURSE.assistBrakes.length,
+      assistSorted: assistSorted,
+      assistMissing: assistMissing,
+      assistOk: assistSorted && assistMissing === 0
     },
     checks: {
       finishArchClear: finishArchClear,

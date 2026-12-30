@@ -171,6 +171,7 @@ try {
   pc.font = 'bold 13px system-ui, sans-serif';
   const marks = [
     [COURSE.startDeck[0], 'start'],
+    [COURSE.jumps[3].lip, 'JR'],
     [COURSE.splits[0].s, 'split 1'],
     [COURSE.jumps[0].lip, 'J1'],
     [COURSE.jumps[1].lip, 'K3'],
@@ -305,6 +306,8 @@ try {
   add('landing jump 2', w.landing2 && JSON.stringify(w.landing2.phys), wallOK('landing2', 1.57, 1.57), '1.57 / 1.57');
   add('finish feature start', w.finishA && JSON.stringify(w.finishA.phys), wallOK('finishA', 1.4, 1.4), '1.4 / 1.4');
   add('finish feature end', w.finishC && JSON.stringify(w.finishC.phys), wallOK('finishC', 2.8, 1.64), '2.8 / 1.64');
+  add('lip righi roller', w.lipR && JSON.stringify(w.lipR.phys), wallOK('lipR', 1.15, 1.15), '1.15 / 1.15');
+  add('landing righi roller', w.landingR && JSON.stringify(w.landingR.phys), wallOK('landingR', 1.40, 1.40), '1.40 / 1.40');
   const ckp = rep.checks || {};
   add('finish arch clear', ckp.finishArchClear, ckp.finishArchClear >= 0.04, '>= 0.04 m');
   add('truss leg clear', ckp.trussClear, ckp.trussClear >= 0.1, '>= 0.10 m');
@@ -329,11 +332,21 @@ try {
   add('start/finish gates', (race.startGate || 0) + '/' + (race.finishClock || 0) + '/' + (race.finishCamera || 0),
     race.startGate === 1 && race.finishClock === 1 && race.finishCamera === 1, 'start, clock, camera');
   add('finish boards', race.finishBoards, race.finishBoards >= 4, '>= 4');
-  add('jump warning signs', race.jumpSigns, race.jumpSigns === 8, '8');
+  const expectedJumpSigns = (COURSE.jumps.length + 1) * 2;
+  add('jump warning signs', race.jumpSigns, race.jumpSigns === expectedJumpSigns, String(expectedJumpSigns));
   add('turn chevrons', race.turnChevrons, race.turnChevrons === COURSE.bends.length, String(COURSE.bends.length));
   add('marshal posts', race.marshalPosts, race.marshalPosts >= 8, '>= 8');
   add('extra grandstand bays', race.extraStands, race.extraStands >= 4, '>= 4');
   add('race pad clearance', race.padClearance, race.padClearance >= 0.30, '>= 0.30 m');
+  const flow = rep.flow || {};
+  const jr = COURSE.jumps[3];
+  add('righi roller', jr ? jr.start + '..' + jr.end + (jr.roll ? ' roll' : '') : 'missing',
+    !!jr && jr.roll === true && jr.start < jr.lip && jr.lip < jr.landing && jr.landing < jr.end, '22.2..29.4 roll');
+  add('jump roll-over', (flow.jumpsRoll || 0) + ' / ' + COURSE.jumps.length, flow.jumpsRoll === COURSE.jumps.length, 'all roll');
+  add('wallride angle', flow.wallrideAngleDeg + ' deg', flow.wallrideAngleDeg >= 110 && flow.wallrideAngleDeg <= 120, '110..120 deg');
+  add('assist cues', (flow.assistCues || 0) + ' cues, ' + (flow.assistMissing || 0) + ' gaps', flow.assistOk === true, 'all bends/jumps covered');
+  add('supported beat', (lm.missingIds || []).indexOf('righiTrestle') < 0 ? 'righiTrestle' : 'missing',
+    (lm.missingIds || []).indexOf('righiTrestle') < 0, 'present');
   globalThis.NFG = globalThis.NFG || {};
   const synth = [];
   for (let i = 0; i < 20; i++) {
