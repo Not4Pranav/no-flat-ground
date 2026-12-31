@@ -1,13 +1,14 @@
-// Generated second course: Castelletto (Genova urban downhill).
-// Route follows the real Genova Cerro Abajo storyline: Righi terrace start,
-// Mura Nuove, Spianata Castelletto, Corso Carbonara, Vico dell'Incarnazione
-// and the Largo della Zecca finish. Physics stations of the engine are kept;
-// every jump, stair set and banked turn gets a real structure around it.
+// Generated second course: Castelletto — Harbour Vertical (Genova).
+// A hilltop-to-harbour festival descent: Righi sky terrace, Mura tunnel,
+// boardwalk trestle, Canal Gap, Piazza del Porto, Crane Yard container gap,
+// Lanterna wallride and the Largo Festival finish. Physics stations of the
+// engine are kept; every jump, stair set and banked turn gets a real
+// structure around it.
 
 export const CASTELLETTO = {
   id: 'castelletto',
   label: 'Castelletto',
-  splits: ['Mura Nuove', 'Spianata Castelletto', "Vico dell'Incarnazione"]
+  splits: ['Mura Tunnel', 'Piazza del Porto', 'Lanterna Wallride']
 };
 
 // Castelletto-only CC0 skin (Poly Haven sources prepared by
@@ -36,57 +37,57 @@ const BLOCK_MAX = 20;
 export const COURSE = {
   id: 'castelletto',
   length: 500,
-  drop: 72,
-  finishLine: 438,
+  drop: 86,
+  finishLine: 440,
   runoutEnd: 500,
   splits: [
-    { s: 88, name: 'Mura Nuove' },
-    { s: 196, name: 'Spianata Castelletto' },
-    { s: 330, name: "Vico dell'Incarnazione" }
+    { s: 120, name: 'Mura Tunnel' },
+    { s: 232, name: 'Piazza del Porto' },
+    { s: 340, name: 'Lanterna Wallride' }
   ],
   startDeck: [5.2, 24],
   startRamp: [8, 20],
   bends: [
-    [64, 80, 1.05], [82, 96, -1.0], [96, 108, 0.95],
-    [138, 154, -0.75], [154, 168, 0.35],
-    [188, 206, 0.55], [208, 226, -0.55],
-    [280, 296, -0.95],
-    [348, 376, 2.05],
-    [380, 390, -0.65], [390, 400, 0.65]
+    [24, 46, -1.0], [72, 96, 0.5],
+    [156, 182, 1.35], [186, 224, -1.9],
+    [248, 270, -0.85],
+    [328, 348, -1.1], [352, 386, 2.6]
   ],
   banks: [
-    [0, 6.4, 2, 1], [64, 80, 1, 0.9], [82, 96, 1, 0.86], [96, 108, 1, 0.84],
-    [138, 154, 1, 0.82], [154, 168, 1, 0.78], [188, 206, 1, 0.82], [208, 226, 1, 0.8],
-    [280, 296, 1, 0.88], [348, 376, 2, 0.95], [380, 390, 1, 0.86], [390, 400, 1, 0.86],
-    [410, 438, 2, 1]
+    [0, 6.4, 2, 1], [24, 46, 1, 0.9], [72, 96, 1, 0.84],
+    [156, 182, 1, 0.82], [186, 224, 2, 0.84],
+    [248, 270, 1, 0.86], [328, 348, 1, 0.88], [352, 386, 2, 0.95],
+    [404, 440, 2, 1]
   ],
-  stairs: [[30, 62, 0.215], [228, 250, 0.21], [292, 344, 0.25]],
-  cobbles: [154, 226],
-  bridge: [316, 328],
-  wallride: [348, 376],
-  piazza: [154, 226],
+  stairs: [[272, 292, 0.24], [388, 402, 0.22]],
+  cobbles: [184, 226],
+  tunnel: [78, 106],
+  trestle: [106, 126],
+  wallride: [352, 386],
+  piazza: [184, 226],
   jumps: [
-    { id: 'j1', start: 112, lip: 118.5, landing: 125.5, end: 138, takeWidth: 0.84, receiveWidth: 1.62, speed: 16.05, designSpeed: 15.2, roll: true, deck: 1.1 },
-    { id: 'j3', start: 170, lip: 174.5, landing: 179, end: 184, takeWidth: 1.0, receiveWidth: 1.25, speed: 13.5, designSpeed: 13.0, roll: true, deck: 0.55 },
-    { id: 'j2', start: 252, lip: 260, landing: 268.5, end: 280, takeWidth: 1.37, receiveWidth: 1.45, speed: 13.45, designSpeed: 13.45, roll: true, deck: 1.4 },
-    { id: 'jr', start: 22.2, lip: 24.6, landing: 27.2, end: 29.4, takeWidth: 1.05, receiveWidth: 1.28, speed: 10.8, designSpeed: 10.4, roll: true, deck: 0.42 }
+    { id: 'jk', start: 54, lip: 57.5, landing: 61.5, end: 68, takeWidth: 1.05, receiveWidth: 1.3, speed: 14.6, designSpeed: 14.0, roll: true, deck: 0.5 },
+    { id: 'j1', start: 124, lip: 131.5, landing: 139.5, end: 152, takeWidth: 1.15, receiveWidth: 1.7, speed: 16.8, designSpeed: 16.2, roll: true, deck: 1.2 },
+    { id: 'j3', start: 228, lip: 232, landing: 236.5, end: 242, takeWidth: 1.0, receiveWidth: 1.3, speed: 14.2, designSpeed: 13.6, roll: true, deck: 0.7 },
+    { id: 'j2', start: 298, lip: 304.5, landing: 313.5, end: 326, takeWidth: 1.35, receiveWidth: 1.65, speed: 15.2, designSpeed: 14.6, roll: true, deck: 1.6 }
   ],
   finishFeature: {
-    start: 402, lip: 408, crest: 408.5, end: 426, halfWidth: 1.3,
-    open: 0.82, openStart: 411, openEnd: 418,
-    shift: -0.58, shiftStart: 411, shiftEnd: 418, deck: 0.62
+    start: 404, lip: 411, crest: 411.5, end: 430, halfWidth: 1.45,
+    open: 0.95, openStart: 414, openEnd: 422,
+    shift: -0.7, shiftStart: 414, shiftEnd: 422, deck: 0.7
   },
   assistBrakes: [
-    [20, 10.4, 29.6], [29.6, 9.4, 34], [58, 11.1, 68], [64, 10.5, 80], [82, 10, 96], [98, 10.4, 121],
-    [138, 10.5, 156], [156, 9.8, 176], [184, 9.8, 206], [208, 10, 226],
-    [229, 11, 247], [252, 12, 266], [280, 11.8, 302], [302, 10.8, 318], [318, 10.3, 330],
-    [332, 9.8, 350], [350, 10.4, 377], [380, 10, 402], [402, 10.2, 426], [426, 9.8, 438]
+    [20, 10.2, 24], [24, 9.6, 46], [46, 10.4, 56], [54, 10.2, 70],
+    [70, 10.2, 98], [98, 10, 124], [124, 11.5, 152], [152, 10.4, 158],
+    [156, 9.8, 184], [184, 10, 226], [226, 9.8, 232], [228, 10, 244],
+    [244, 10.2, 270], [270, 10.8, 298], [298, 11.8, 326], [326, 10.2, 350],
+    [350, 10.4, 386], [386, 9.8, 404], [404, 10.4, 430], [430, 9.8, 440]
   ],
   heightNodes: [
-    [0, 0], [8, -0.14], [20, -6.14], [30, -8.64], [62, -15.52], [112, -22.52],
-    [138, -26.16], [154, -28.08], [226, -37.44], [250, -42.48], [280, -47.28],
-    [292, -48.96], [344, -61.96], [348, -62.44], [376, -65.24], [402, -68.36],
-    [426, -71.48], [438, -72], [500, -74.67]
+    [0, 0], [8, -0.14], [20, -6.14], [50, -11.4], [78, -17.6], [106, -22.4],
+    [126, -26.2], [152, -31.2], [184, -37.8], [226, -43], [242, -45.2],
+    [270, -51.4], [292, -57], [326, -63.4], [352, -68.8], [386, -75],
+    [402, -78.2], [430, -82.8], [440, -84.2], [500, -86]
   ]
 };
 
@@ -99,22 +100,34 @@ const COBBLE_ZONE = COURSE.cobbles;
 const START_DECK = COURSE.startDeck;
 const START_RAMP = COURSE.startRamp;
 const PIAZZA = COURSE.piazza;
-const BRIDGE = COURSE.bridge;
+const BRIDGE = COURSE.tunnel;
+const TRESTLE = COURSE.trestle;
 const WALLRIDE_S = COURSE.wallride;
 const FINISH = COURSE.finishLine;
 function jumpSpec(j) {
   return { start: j.start, lip: j.lip, landing: j.landing, end: j.end, take: j.takeWidth, recv: j.receiveWidth };
 }
-const J1 = jumpSpec(COURSE.jumps[0]);
-const J3 = jumpSpec(COURSE.jumps[1]);
-const J2 = jumpSpec(COURSE.jumps[2]);
-const JR = jumpSpec(COURSE.jumps[3]);
+const J_SPECS = COURSE.jumps.map(jumpSpec);
+const JR = J_SPECS[0];
+const J1 = J_SPECS[1];
+const J3 = J_SPECS[2];
+const J2 = J_SPECS[3];
 const FJ = {
   start: COURSE.finishFeature.start, lip: COURSE.finishFeature.lip,
   crest: COURSE.finishFeature.crest, end: COURSE.finishFeature.end,
   half: COURSE.finishFeature.halfWidth, openA: COURSE.finishFeature.openStart, openB: COURSE.finishFeature.openEnd,
   shift: COURSE.finishFeature.shift
 };
+// Rideable wooden decks that move under the rider (physics + visuals).
+const BRIDGE_DEFS = [
+  { id: 'startDeck', kind: 'deck', start: START_DECK[0], end: START_DECK[1], omega: 15, zeta: 0.55, drive: 0.5, maxY: 0.014, maxLat: 0, maxTwist: 0 },
+  { id: 'righiKicker', kind: 'ramp', start: JR.start, end: JR.end, omega: 16, zeta: 0.55, drive: 0.72, maxY: 0.03, maxLat: 0, maxTwist: 0 },
+  { id: 'harbourTrestle', kind: 'trestle', start: TRESTLE[0], end: TRESTLE[1], omega: 6.2, zeta: 0.24, drive: 1.0, maxY: 0.12, maxLat: 0.06, maxTwist: 0.025 },
+  { id: 'canalGap', kind: 'ramp', start: J1.start, end: J1.end, omega: 15, zeta: 0.55, drive: 0.72, maxY: 0.032, maxLat: 0, maxTwist: 0 },
+  { id: 'piazzaKicker', kind: 'ramp', start: J3.start, end: J3.end, omega: 16, zeta: 0.55, drive: 0.72, maxY: 0.028, maxLat: 0, maxTwist: 0 },
+  { id: 'containerGap', kind: 'ramp', start: J2.start, end: J2.end, omega: 15, zeta: 0.55, drive: 0.72, maxY: 0.032, maxLat: 0, maxTwist: 0 },
+  { id: 'finishDeck', kind: 'ramp', start: FJ.start, end: FJ.end, omega: 15, zeta: 0.55, drive: 0.72, maxY: 0.032, maxLat: 0, maxTwist: 0 }
+];
 export const EXTRA_JUMPS = [Object.assign({ ramp: COURSE.jumps[1].deck }, COURSE.jumps[1])];
 if (globalThis.NFG && globalThis.NFG.gen) {
   globalThis.NFG.genCourse = COURSE;
@@ -124,30 +137,30 @@ if (globalThis.NFG && globalThis.NFG.gen) {
 
 // Building rows skipped because a custom set piece owns that frontage.
 const SKIPS = {
-  '-1': [[-6, 62], [BRIDGE[0], BRIDGE[1]], [340, 382]],
-  '1': [[-6, 26], [154, 224], [250, 291], [BRIDGE[0], BRIDGE[1]], [380, 400], [454, 496]]
+  '-1': [[-6, 30], [72, 108], [268, 500]],
+  '1': [[-6, 26], [70, 244], [268, 500]]
 };
 
 const PALETTE = [
-  [204, 154, 90], [184, 106, 72], [172, 84, 66], [216, 200, 166],
-  [214, 186, 118], [200, 150, 132], [146, 160, 118], [162, 148, 126],
-  [202, 130, 84], [174, 190, 158], [190, 144, 102], [214, 178, 130]
+  [228, 196, 142], [212, 146, 104], [206, 118, 92], [236, 224, 192],
+  [232, 206, 146], [224, 178, 156], [162, 190, 168], [192, 176, 152],
+  [226, 162, 108], [186, 208, 186], [214, 174, 132], [228, 198, 162]
 ];
 const ROOF_PALETTE = [
-  [180, 96, 72], [166, 88, 66], [192, 112, 82], [158, 86, 70],
-  [188, 118, 88], [118, 130, 146], [102, 114, 132]
+  [206, 112, 80], [192, 100, 74], [212, 128, 92], [184, 102, 80],
+  [206, 134, 98], [128, 152, 166], [112, 134, 150]
 ];
-const FAR_PALETTE = [[150, 140, 124], [142, 132, 118], [160, 150, 134], [132, 124, 112]];
-const SHUTTERS = [[58, 78, 62], [82, 62, 44], [90, 98, 104], [116, 54, 44], [66, 84, 58]];
-const STONE_GROUND = [[94, 90, 84], [106, 100, 92], [86, 82, 76], [116, 110, 98]];
-const SPONSOR = [[218, 212, 198], [182, 50, 40], [220, 176, 64], [56, 84, 122], [228, 224, 214], [66, 108, 80]];
-const TREE_KINDS = [0, 1, 2];
-const TREE_CELLS = [0, 1, 4];
+const FAR_PALETTE = [[178, 166, 144], [168, 152, 132], [184, 172, 152], [158, 146, 126]];
+const SHUTTERS = [[56, 104, 96], [92, 84, 60], [66, 112, 122], [150, 74, 58], [82, 108, 70], [118, 88, 128]];
+const STONE_GROUND = [[134, 126, 112], [148, 138, 122], [124, 116, 104], [160, 148, 128]];
+const SPONSOR = [[228, 222, 206], [196, 72, 54], [232, 188, 70], [58, 100, 132], [236, 232, 220], [72, 122, 92]];
+const TREE_KINDS = [0, 1, 2, 3];
+const TREE_CELLS = [0, 1, 4, 9];
 
-const LINE_STATIONS = [70, 82, 94, 106, 142, 148, 230, 242, 300, 310, 332, 410, 426, 444];
-const BUNTING_STATIONS = [20, 78, 110, 124, 142, 150, 160, 178, 194, 210, 222, 236, 264, 296, 312, 330, 344, 350, 388, 404, 434, 444, 450, 457, 464, 472, 480, 488, 494];
-const LIFE_BUNTING = [78, 194, 350, 457];
-const LIFE_LAUNDRY = [70, 106, 142, 444];
+const LINE_STATIONS = [34, 42, 50, 248, 256, 264];
+const BUNTING_STATIONS = [12, 28, 38, 48, 64, 92, 114, 136, 150, 166, 182, 198, 214, 236, 252, 262, 284, 306, 322, 338, 354, 374, 392, 410, 424, 444, 456, 468, 480, 492];
+const LIFE_BUNTING = [38, 198, 338, 468];
+const LIFE_LAUNDRY = [42, 256];
 
 function smoothstep(e0, e1, x) {
   if (e0 === e1) return x < e0 ? 0 : 1;
@@ -159,22 +172,28 @@ function env(s, a, b, c, d) {
   return smoothstep(a, b, s) * (1 - smoothstep(c, d, s));
 }
 
-// Modest corridor widening only: the Spianata square, jump landing aprons and
-// the finish festival square. Everything else keeps the base corridor width.
-function widenExtra(s) {
-  let e = 0;
-  e = Math.max(e, env(s, 148, 158, 216, 228) * 2.6);
-  e = Math.max(e, env(s, 63, 66, 94, 99) * 0.16);
-  e = Math.max(e, env(s, 126, 128, 138, 142) * 0.7);
-  e = Math.max(e, env(s, 269, 271, 281, 286) * 0.7);
-  e = Math.max(e, env(s, 346, 350, 374, 378) * 0.22);
-  e = Math.max(e, env(s, 379, 382, 397, 400) * 0.12);
-  e = Math.max(e, env(s, 442, 448, 494, 499) * 0.6);
-  return e;
+// Independent Castelletto corridor: wide terraces, a tight tunnel and stair
+// chutes, an open piazza and a broad festival runout. Widths are authored
+// here and do not inherit Centro's route or corridor arrays.
+const WIDTH_NODES = [
+  [0, 2.8], [18, 2.4], [30, 1.9], [66, 1.8], [74, 1.65], [104, 1.65], [110, 1.45], [124, 1.6],
+  [150, 2.2], [160, 2.1], [178, 2.3], [188, 3.3], [220, 3.3], [236, 2.5], [246, 2.0], [268, 2.0],
+  [274, 1.75], [292, 1.75], [298, 2.0], [326, 2.2], [332, 2.0], [350, 2.0], [370, 2.05], [386, 2.05],
+  [392, 1.85], [402, 1.85], [408, 2.35], [430, 2.5], [438, 2.9], [446, 3.4], [500, 4.0]
+];
+function halfWidthAt(s) {
+  if (s <= WIDTH_NODES[0][0]) return WIDTH_NODES[0][1];
+  for (let i = 1; i < WIDTH_NODES.length; i++) {
+    const a = WIDTH_NODES[i - 1], b = WIDTH_NODES[i];
+    if (s <= b[0]) return a[1] + (b[1] - a[1]) * smoothstep(a[0], b[0], s);
+  }
+  return WIDTH_NODES[WIDTH_NODES.length - 1][1];
 }
-
-function widenWidth(s, base) {
-  return base + widenExtra(s);
+function widenExtra(s) {
+  return Math.max(0, halfWidthAt(s) - 2.0);
+}
+function widenWidth(s) {
+  return halfWidthAt(s);
 }
 
 // Shared feature bounds: used by the physical corridor walls, the painted
@@ -334,7 +353,13 @@ function rectBlocked(rects, s, lat, margin) {
 // Unique standing spots on the pedestrian aprons, clear of set pieces.
 export function crowdSlots(route, walls, arch, rects) {
   const slots = [];
-  const zones = [[1, 1.2, 24.6], [1, 156, 224.5], [1, 441.5, 496.5], [-1, 441.5, 496.5]];
+  const zones = [
+    [1, 1.2, 25.5], [-1, 1.2, 25.5],
+    [1, 180, 230], [-1, 180, 230],
+    [1, 296, 330], [-1, 296, 330],
+    [1, 346, 394],
+    [1, 438, 497], [-1, 438, 497]
+  ];
   const stepS = 0.62, stepL = 0.62;
   for (const z of zones) {
     const side = z[0];
@@ -457,16 +482,16 @@ export function genFixCrowd(list, route, propRects, wallsOpt, archOpt) {
 export function apronAt(s, side) {
   let a = 0;
   if (side > 0) {
-    if (s <= 30) a = Math.max(a, 3.4 * smoothstep(-4, 0, s) * (1 - smoothstep(24, 28, s)));
-    a = Math.max(a, 4.6 * env(s, 154, 160, 216, 224));
-    a = Math.max(a, 2.4 * env(s, 250, 253, 279, 283));
-    a = Math.max(a, 2.2 * env(s, 280, 282, 290, 293));
-    a = Math.max(a, 2.45 * env(s, 382, 384, 396, 399));
-    a = Math.max(a, 3.4 * env(s, 441, 446, 494, 499));
+    a = Math.max(a, 4.0 * smoothstep(-4, 0, s) * (1 - smoothstep(24, 28, s)));
+    a = Math.max(a, 4.6 * env(s, 180, 186, 222, 230));
+    a = Math.max(a, 2.6 * env(s, 296, 300, 322, 330));
+    a = Math.max(a, 3.2 * env(s, 346, 352, 384, 394));
+    a = Math.max(a, 4.2 * env(s, 438, 444, 496, 500));
   } else {
-    a = Math.max(a, 2.2 * env(s, 281, 283, 290, 293));
-    if (s >= 346 && s <= 378) a = Math.max(a, 2.5 * env(s, 348, 350, 374, 378));
-    a = Math.max(a, 3.4 * env(s, 441, 446, 494, 499));
+    a = Math.max(a, 2.0 * smoothstep(-4, 0, s) * (1 - smoothstep(24, 28, s)));
+    a = Math.max(a, 3.4 * env(s, 180, 186, 222, 230));
+    a = Math.max(a, 2.4 * env(s, 296, 300, 322, 330));
+    a = Math.max(a, 3.8 * env(s, 438, 444, 496, 500));
   }
   return a;
 }
@@ -502,6 +527,9 @@ function inRange(s, a, b) {
 function inBridge(s) {
   return s >= BRIDGE[0] && s <= BRIDGE[1];
 }
+function inTrestle(s) {
+  return s >= TRESTLE[0] && s <= TRESTLE[1];
+}
 
 function skipAt(side, s) {
   const list = SKIPS[String(side)];
@@ -518,7 +546,6 @@ function nextSkipStart(side, s) {
 
 export function buildCourse(baseRoute, baseCorridor) {
   const n = baseRoute.length;
-  if (baseCorridor.length !== n) throw new Error('Corridor length mismatch');
   const profile = buildCourseProfile(n);
   const route = new Array(n);
   const walls = new Array(n);
@@ -531,37 +558,24 @@ export function buildCourse(baseRoute, baseCorridor) {
       x += Math.sin(hm) * STEP;
       z += Math.cos(hm) * STEP;
     }
-    const b = baseRoute[i];
     const s = i * STEP;
-    const e = widenExtra(s);
-    const w = baseCorridor[i];
-    route[i] = [x, z, profile.y[i], h, widenWidth(s, b[4]), deckHeightAt(s), profile.grade[i]];
-    const aL = w[0] + e, aR = w[1] + e;
-    arch[i] = [aL, aR];
-    let L = aL, R = aR;
-    if (s > JR.start - 1.2 && s < JR.end + 0.6) {
-      L = jumpSideHalf(s, aL, JR, JR.start - 1.2, JR.end + 0.6);
-      R = jumpSideHalf(s, aR, JR, JR.start - 1.2, JR.end + 0.6);
-    }
-    if (s > J1.start - 5 && s < J1.end + 2.2) {
-      L = jumpSideHalf(s, aL, J1, J1.start - 5, J1.end + 2.2);
-      R = jumpSideHalf(s, aR, J1, J1.start - 5, J1.end + 2.2);
-    }
-    if (s > J3.start - 1 && s < J3.end + 1.4) {
-      L = jumpSideHalf(s, aL, J3, J3.start - 1, J3.end + 1.4);
-      R = jumpSideHalf(s, aR, J3, J3.start - 1, J3.end + 1.4);
-    }
-    if (s > J2.start - 2.6 && s < J2.end + 2.4) {
-      L = jumpSideHalf(s, aL, J2, J2.start - 2.6, J2.end + 2.4);
-      R = jumpSideHalf(s, aR, J2, J2.start - 2.6, J2.end + 2.4);
+    const w = halfWidthAt(s);
+    route[i] = [x, z, profile.y[i], h, w, deckHeightAt(s), profile.grade[i]];
+    arch[i] = [w, w];
+    let L = w, R = w;
+    for (const j of J_SPECS) {
+      const a0 = Math.max(0, j.start - 2.2), a1 = j.end + 1.6;
+      if (s > a0 && s < a1) {
+        L = jumpSideHalf(s, w, j, a0, a1);
+        R = jumpSideHalf(s, w, j, a0, a1);
+      }
     }
     if (s > FJ.start - 4.2 && s < FJ.end + 4.2) {
-      L = finishSideHalf(s, aL, -1, FJ.start - 4.2, FJ.end + 4.2);
-      R = finishSideHalf(s, aR, 1, FJ.start - 4.2, FJ.end + 4.2);
+      L = finishSideHalf(s, w, -1, FJ.start - 4.2, FJ.end + 4.2);
+      R = finishSideHalf(s, w, 1, FJ.start - 4.2, FJ.end + 4.2);
     }
-    L = Math.min(L, slalomSideHalf(s, aL, -1));
-    R = Math.min(R, slalomSideHalf(s, aR, 1));
     walls[i] = [L, R];
+    if (L > w || R > w) arch[i] = [Math.max(w, L), Math.max(w, R)];
   }
   return { route: route, walls: walls, arch: arch };
 }
@@ -605,48 +619,43 @@ function buildLightfield(rows, mood) {
   }
   function heights(s) {
     let hl = 13.5, hr = 13.5;
+    if (inBridge(s)) return [10.5, 10.5];
     if (skipAt(-1, s)) {
-      if (s >= 0 && s <= 26) hl = 1.0;
-      else if (s >= 10 && s <= 62) hl = 5.5;
-      else if (s >= BRIDGE[0] && s <= BRIDGE[1]) hl = 11;
-      else if (s >= 340 && s <= 382) hl = 12.5;
-      else hl = 11;
+      if (s >= 438) hl = 2.0;
+      else if (s >= 268 && s < 330) hl = 8.5;
+      else if (s >= 30 && s <= 72) hl = 7.0;
+      else hl = 5.0;
     }
     if (skipAt(1, s)) {
-      if (s <= 26) hr = 1.0;
-      else if (s >= 154 && s <= 224) hr = 1.0;
-      else if (s >= 250 && s <= 291) hr = 2.6;
-      else if (s >= BRIDGE[0] && s <= BRIDGE[1]) hr = 11;
-      else if (s >= 380 && s <= 400) hr = 11.5;
-      else if (s >= 454 && s <= 496) hr = 1.0;
-      else hr = 11;
+      if (s >= 438) hr = 1.0;
+      else if (s >= 180 && s <= 230) hr = 1.0;
+      else if (s >= 330 && s <= 396) hr = 1.0;
+      else if (s >= 106 && s <= 130) hr = 1.6;
+      else hr = 2.0;
     }
-    if (s >= BRIDGE[0] && s <= BRIDGE[1]) { hl = 11; hr = 11; }
     return [hl, hr];
   }
   function zoneBoost(s) {
-    if (s < 26) return 2.05;
-    if (s >= 316 && s <= 328) return 0.24;
-    if (s >= 112 && s <= 140) return 1.32;
-    if (s >= 252 && s <= 282) return 1.32;
-    if (s >= 402 && s <= 428) return 1.25;
-    if (s >= 170 && s <= 186) return 1.24;
-    if (s >= 154 && s <= 224) return 1.36;
-    if (s >= 440) return 1.38;
-    if (s >= 292 && s <= 344) return 0.86;
+    if (s < 26) return 1.45;
+    if (inBridge(s)) return 0.34;
+    if (s >= 184 && s <= 226) return 1.28;
+    if (s >= 438) return 1.36;
+    if (s >= 268 && s <= 330) return 0.94;
+    if (J_SPECS.some(function (j) { return s >= j.start && s <= j.end; })) return 1.18;
+    if (s >= 350 && s <= 390) return 1.12;
     return 1;
   }
   function zoneWarm(s) {
     let w = 1;
-    if (s >= 154 && s <= 224) w = 1.2;
-    if (s >= 440) w = 1.22;
+    if (s >= 184 && s <= 226) w = 1.22;
+    if (s >= 438) w = 1.26;
     if (s < 26) w = 1.12;
-    if (s >= 316 && s <= 328) w = 0.88;
-    if (s >= 292 && s <= 344) w = 0.94;
+    if (inBridge(s)) w = 0.92;
+    if (s >= 268 && s <= 330) w = 1.05;
     if (golden) {
       if (s < 26) w = Math.max(w, 1.45);
-      if (s >= 154 && s <= 224) w = Math.max(w, 1.5);
-      if (s >= 440) w = Math.max(w, 1.55);
+      if (s >= 184 && s <= 226) w = Math.max(w, 1.5);
+      if (s >= 438) w = Math.max(w, 1.55);
     }
     return w;
   }
@@ -817,6 +826,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   };
   function noteModel(kind) { geoStats.models[kind] = (geoStats.models[kind] || 0) + 1; }
   let faceGroup = null;
+  let activeBridge = null;
   const festivalMeta = new Map();
 
   function beginFestival(id, pivot, mode, extra) {
@@ -893,7 +903,6 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   }
 
   function hasFacade(side, s) {
-    if (side < 0 && s >= 10 && s <= 58) return true;
     return !skipAt(side, s);
   }
 
@@ -1576,7 +1585,10 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     const phase = opts.phase || 0;
     const yC = surface(s) + yRel;
     const H = R * 2.2;
-    beginFestival(groupId, pAbs(s, lat, yC), 'bob', { phase: phase });
+    beginFestival(groupId, pAbs(s, lat, yC), 'bob', {
+      phase: phase,
+      bob: { heave: 0.56, sway: 0.28, roll: 0.045, pitch: 0.045, speed: 1.18 }
+    });
     const pts = [];
     for (let i = 0; i <= 6; i++) pts.push(pAbs(s, lat, yC - H * 0.5 + H * i / 6));
     sphereAlong(pts, R, 10, M.banner.id, function (i, j) { return colors[j % colors.length]; }, { s: s, amb: 1.02, open: 1 });
@@ -1610,38 +1622,6 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       endFestival();
       noteSpec();
     }
-  }
-
-  function blimpAt(s, lat, yRel) {
-    const f = frame(s);
-    const yC = surface(s) + yRel;
-    beginFestival('blimp', pAbs(s, lat, yC), 'blimp', { phase: 0.6 });
-    const pts = [];
-    for (let i = 0; i <= 8; i++) pts.push(pAbs(s, lat - 11 + 22 * i / 8, yC));
-    sphereAlong(pts, 3.5, 10, M.banner.id, function (i, j) {
-      if (i === 3 || i === 5) return j % 2 === 0 ? [32, 36, 44] : [238, 232, 218];
-      if (i === 1 || i === 7) return [188, 52, 42];
-      return [238, 230, 214];
-    }, { s: s, amb: 1.02, open: 1 });
-    addTri(M.banner.id, s, [pAbs(s, lat + 8.5, yC + 2.1), pAbs(s, lat + 10.6, yC + 2.3), pAbs(s, lat + 10.9, yC + 5.9)], [[0, 0], [0.4, 0], [0.2, 0.6]], [188, 52, 42], null, 1, 1);
-    addTri(M.banner.id, s, [pAbs(s, lat + 8.5, yC - 2.1), pAbs(s, lat + 10.6, yC - 2.3), pAbs(s, lat + 10.9, yC - 5.9)], [[0, 0], [0.4, 0], [0.2, 0.6]], [188, 52, 42], null, 1, 1);
-    addTri(M.banner.id, s, [pAbs(s + 1.7, lat + 8.7, yC), pAbs(s + 1.9, lat + 10.2, yC + 1.4), pAbs(s + 3.0, lat + 10.4, yC)], [[0, 0], [0.3, 0], [0.15, 0.4]], [188, 52, 42], null, 1, 1);
-    addTri(M.banner.id, s, [pAbs(s - 1.7, lat + 8.7, yC), pAbs(s - 1.9, lat + 10.2, yC + 1.4), pAbs(s - 3.0, lat + 10.4, yC)], [[0, 0], [0.3, 0], [0.15, 0.4]], [188, 52, 42], null, 1, 1);
-    boxAt(s, lat, yC - 4.9, 2.6, 0.95, 1.18, M.banner.id, [168, 48, 42]);
-    for (let k = -2; k <= 2; k++) {
-      addQuad(M.glass.id, s,
-        [pAbs(s - 0.99, lat + k * 0.85 - 0.3, yC - 4.35), pAbs(s - 0.99, lat + k * 0.85 + 0.3, yC - 4.35),
-         pAbs(s - 0.99, lat + k * 0.85 + 0.3, yC - 3.92), pAbs(s - 0.99, lat + k * 0.85 - 0.3, yC - 3.92)],
-        [[0, 0], [0.3, 0], [0.3, 0.2], [0, 0.2]], [255, 226, 140], nBack(f), 1.1, 1);
-    }
-    for (const k of [-1.8, 0, 1.8]) {
-      for (const ss of [-0.65, 0.65]) {
-        tube([pAbs(s + ss, lat + k, yC - 2.7), pAbs(s + ss * 1.25, lat + k * 1.15, yC - 4.9)],
-          function () { return 0.04; }, 4, M.iron.id, [58, 56, 52], { s: s, amb: 0.82, open: 1 });
-      }
-    }
-    endFestival();
-    noteSpec();
   }
 
   function trophyAt(s, side) {
@@ -1773,123 +1753,21 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       const p0 = seaPoint(s - w, d, 0.1), p1 = seaPoint(s + w, d + (wrng() - 0.5) * 0.6, 0.1), p2 = seaPoint(s, d + 0.42, 0.1);
       addTri(M.banner.id, s, [p0, p1, p2], [[0, 0], [0.2, 0], [0.1, 0.2]], [184, 216, 222], [0, 1, 0], 1.05, 1);
     }
-    // Lanterna lighthouse
-    {
-      const ls = 190, latL = seaLat(ls, 26, 1);
-      const rockPts = [];
-      for (let i = 0; i <= 2; i++) rockPts.push(pAbs(ls, latL, SEA_Y - 0.4 + i * 2.6));
-      tube(rockPts, function (t) { return 5.4 - t * 2.0; }, 7, M.stone.id, function (i) { return i === 0 ? [78, 76, 72] : [102, 98, 90]; }, { s: ls, amb: 0.85, open: 1 });
-      const baseY = SEA_Y + 4.8, topY = -14;
-      const tw = [];
-      for (let i = 0; i <= 10; i++) tw.push(pAbs(ls, latL, baseY + (topY - baseY) * i / 10));
-      tube(tw, function (t) { return 2.95 - 1.05 * t; }, 8, M.stone.id, function (i) {
-        return Math.floor(i / 2) % 2 === 0 ? [204, 190, 162] : [168, 154, 130];
-      }, { s: ls, amb: 0.95, open: 1 });
-      tube([pAbs(ls, latL, topY), pAbs(ls, latL, topY + 1.7)], function (t) { return t < 0.45 ? 3.25 : 2.1; }, 8, M.stone.id, [188, 176, 152], { s: ls, amb: 0.95, open: 1 });
-      tube([pAbs(ls, latL, topY + 1.7), pAbs(ls, latL, topY + 2.1)], function () { return 1.45; }, 8, M.stone.id, [214, 204, 182], { s: ls, amb: 0.95, open: 1 });
-      tube([pAbs(ls, latL, topY + 2.1), pAbs(ls, latL, topY + 5.5)], function () { return 1.35; }, 8, M.glass.id, moodColor([252, 236, 168], [255, 230, 152]), { s: ls, amb: 1.15, open: 1 });
-      tube([pAbs(ls, latL, topY + 5.5), pAbs(ls, latL, topY + 8.2)], function (t) { return 1.85 - 1.75 * t; }, 8, M.roof.id, [88, 102, 118], { s: ls, amb: 0.95, open: 1 });
-      tube([pAbs(ls, latL, topY + 8.2), pAbs(ls, latL, topY + 9.7)], function (t) { return 0.5 - 0.32 * t; }, 6, M.glass.id, moodColor([255, 216, 92], [255, 226, 124]), { s: ls, amb: 1.2, open: 1 });
-      foamRing(ls, latL, 7.4, 0x11a);
-      noteSpec();
+    // harbour festival sky: balloons and fireworks over the course
+    balloonAt(18, seaLat(18, 8, 1), 27, 4.0, [[58, 120, 176], [244, 198, 78], [242, 238, 228]], { group: 'balloonStart', phase: 0.3 });
+    balloonAt(136, seaLat(136, 10, 1), 25, 4.3, [[54, 126, 80], [242, 238, 226], [192, 52, 44]], { group: 'balloonCanal', phase: 1.1 });
+    balloonAt(208, seaLat(208, 16, 1), 27, 4.6, [[56, 128, 82], [240, 236, 224], [194, 54, 46]], { group: 'balloonPiazza', phase: 1.7 });
+    balloonAt(314, seaLat(314, 8, 1), 26, 4.2, [[58, 120, 176], [244, 198, 78], [242, 238, 228]], { group: 'balloonYard', phase: 2.4 });
+    balloonAt(488, seaLat(488, 18, 1), 28, 4.5, [[58, 120, 176], [244, 198, 78], [242, 238, 228]], { group: 'balloonFinish', phase: 3.1 });
+    const fwStations = [[60, 54, 44], [122, 120, 46], [136, 131.5, 44], [233, 232, 48], [308, 304.5, 46], [342, 340, 44], [414, 411, 46], [446, 440, 48]];
+    for (let i = 0; i < fwStations.length; i++) {
+      const fwx = fwStations[i];
+      const pal = i % 3 === 0 ? [[255, 90, 140], [255, 214, 86], [255, 255, 240]] :
+        i % 3 === 1 ? [[92, 220, 255], [255, 214, 86], [180, 255, 150]] :
+        [[255, 232, 120], [255, 110, 92], [160, 255, 190]];
+      fireworkBurst(fwx[0], seaLat(fwx[0], 12, 1), fwx[2], 6.0 + (i % 3) * 0.35, pal, 0x921 + i, fwx[1], 'burst' + i);
     }
-    // giant rubber duck
-    {
-      const ds = 203, dC = seaLat(ds, 20, 1);
-      const bodyY = SEA_Y + 4.0;
-      const bpts = [];
-      for (let i = 0; i <= 6; i++) bpts.push(pAbs(ds, dC - 7 + 14 * i / 6, bodyY));
-      sphereAlong(bpts, 4.2, 9, M.banner.id, [248, 206, 60], { s: ds, amb: 1.05, open: 1 });
-      const hLat = dC - 5.6, hY = SEA_Y + 9.8;
-      const hpts = [];
-      for (let i = 0; i <= 6; i++) hpts.push(pAbs(ds, hLat, hY - 3.1 + 6.2 * i / 6));
-      sphereAlong(hpts, 3.1, 9, M.banner.id, [250, 210, 66], { s: ds, amb: 1.05, open: 1 });
-      const bp = [];
-      for (let i = 0; i <= 4; i++) bp.push(pAbs(ds, hLat - 2.4 - i * 0.95, hY - 0.5 - i * 0.35));
-      tube(bp, function (t) { return 1.35 - 1.05 * t; }, 5, M.banner.id, [238, 130, 36], { s: ds, amb: 1.05, open: 1 });
-      const f = frame(ds);
-      for (const sd of [-1, 1]) {
-        const sL = ds + sd * 1.35;
-        addQuad(M.glass.id, ds,
-          [pAbs(sL - 1.02, hLat - 3.22, hY + 0.15), pAbs(sL + 1.02, hLat - 3.22, hY + 0.15),
-           pAbs(sL + 1.02, hLat - 3.22, hY + 0.95), pAbs(sL - 1.02, hLat - 3.22, hY + 0.95)],
-          [[0, 0], [0.4, 0], [0.4, 0.3], [0, 0.3]], [18, 20, 26], nRoad(f, 1), 1.05, 1);
-      }
-      addQuad(M.glass.id, ds,
-        [pAbs(ds - 0.34, hLat - 3.26, hY + 0.42), pAbs(ds + 0.34, hLat - 3.26, hY + 0.42),
-         pAbs(ds + 0.34, hLat - 3.26, hY + 0.78), pAbs(ds - 0.34, hLat - 3.26, hY + 0.78)],
-        [[0, 0], [0.3, 0], [0.3, 0.1], [0, 0.1]], [18, 20, 26], nRoad(f, 1), 1.05, 1);
-      foamRing(ds, dC, 10.5, 0xd0c);
-      noteSpec();
-    }
-    // whale tail
-    {
-      const ws = 490, wC = seaLat(ws, 20, 1);
-      beginFestival('whale', pAbs(ws, wC, SEA_Y), 'sway', { phase: 1.1 });
-      const stemRel = [[0, 0, 0], [0.1, 0.05, 3], [0.25, 0.1, 6.8], [0.42, 0.08, 10.5], [0.55, -0.03, 13.8], [0.62, -0.12, 16.4]];
-      const stemPts = stemRel.map(function (o) { return pAbs(ws + o[0], wC + o[1], SEA_Y + o[2]); });
-      tube(stemPts, function (t) { return 2.25 - 1.15 * t; }, 6, M.banner.id, function (i) {
-        return i % 2 === 0 ? [42, 74, 100] : [74, 110, 134];
-      }, { s: ws, amb: 0.98, open: 1 });
-      for (const sign of [-1, 1]) {
-        const lobeRel = [[0, 16.2], [0.75, 17.3], [2.1, 19.1], [3.8, 20.5], [5.5, 21.3], [6.6, 21.8]];
-        const lobe = lobeRel.map(function (o) { return pAbs(ws + sign * o[0], wC + sign * o[0] * 0.015, SEA_Y + o[1]); });
-        tube(lobe, function (t) { return 0.45 + 1.65 * Math.sin(Math.PI * (0.12 + 0.78 * t)); }, 6, M.banner.id, function (i) {
-          return i % 2 === 0 ? [40, 72, 98] : [96, 132, 156];
-        }, { s: ws, amb: 0.98, open: 1, scaleN: 0.2, scaleB: 1 });
-      }
-      endFestival();
-      foamRing(ws, wC, 7.2, 0x7a11);
-      noteSpec();
-    }
-    // kraken
-    {
-      const teal = [30, 100, 104], mint = [152, 214, 196];
-      const tentacle = function (s0, dLat, offs, r0, r1, baseCol, bandCol, seed, id) {
-        const lat0 = seaLat(s0, dLat, 1);
-        const pts = offs.map(function (o) { return pAbs(s0 + o[0], lat0 + o[1], SEA_Y + o[2]); });
-        beginFestival(id, pAbs(s0, lat0, SEA_Y), 'sway', { phase: s0 * 0.13 + dLat * 0.04 });
-        tube(pts, function (t) { return r0 + (r1 - r0) * t; }, 6, M.banner.id, function (i) {
-          return i % 2 === 0 ? baseCol : bandCol;
-        }, { s: s0, amb: 0.98, open: 1 });
-        endFestival();
-        foamRing(s0, lat0, 4.5 + r0 * 1.8, seed);
-        return { s0: s0, lat0: lat0, offs: offs, r0: r0, r1: r1 };
-      };
-      tentacle(454, 10, [[0, 0, 0], [0.1, 0.9, 2.5], [0.3, 1.8, 6], [0.7, 2.4, 9.5], [1.3, 2.2, 12], [2.0, 1.0, 13.6], [2.6, -0.6, 14], [3.0, -2.2, 12.2]], 1.55, 0.22, teal, mint, 0x7e1, 'kraken1');
-      const arch = tentacle(462, 8, [[0, 0, 0], [0.2, -0.4, 4.5], [0.5, -1.8, 9.5], [0.8, -4.2, 14.5], [1.1, -7.2, 19.5], [1.35, -10.4, 23.6], [1.55, -13.4, 26], [1.7, -15.6, 25.2], [1.8, -17.2, 22.5]], 1.7, 0.26, [46, 104, 116], [164, 222, 204], 0x7e2, 'kraken2');
-      let minClear = 99;
-      for (let i = 0; i < arch.offs.length; i++) {
-        const o = arch.offs[i];
-        const ss = arch.s0 + o[0];
-        const lat = arch.lat0 + o[1];
-        const fw = frame(ss);
-        if (lat <= fw.R + 1.0 && lat >= -(fw.L + 1.0)) {
-          const y = SEA_Y + o[2];
-          const rad = arch.r0 + (arch.r1 - arch.r0) * (i / (arch.offs.length - 1));
-          const clear = y - rad - surface(ss);
-          if (clear < minClear) minClear = clear;
-        }
-      }
-      if (minClear === 99) minClear = 16;
-      tentacle(474, 22, [[0, 0, 0], [0.2, 0.8, 4], [0.6, 1.4, 9], [1.2, 0.8, 13], [1.8, -0.8, 15.5], [2.4, -2.4, 14.2]], 1.25, 0.2, teal, mint, 0x7e3, 'kraken3');
-      tentacle(484, 12, [[0, 0, 0], [0.1, 1.0, 4], [0.4, 1.8, 9], [0.8, 1.4, 13.5], [1.3, 0.2, 16.5], [1.9, -1.4, 17.6], [2.5, -2.8, 15.6]], 1.35, 0.22, [46, 104, 116], [164, 222, 204], 0x7e4, 'kraken4');
-      noteSpec(minClear);
-    }
-    // sky parade
-    balloonAt(18, seaLat(18, 7, 1), 28, 4.2, [[56, 128, 82], [240, 236, 224], [194, 54, 46]], { group: 'balloonStart', phase: 0.3 });
-    balloonAt(195, seaLat(195, 16, 1), 24, 4.6, [[54, 126, 80], [242, 238, 226], [192, 52, 44]], { group: 'balloonPiazza', phase: 1.7, disco: true });
-    balloonAt(492, seaLat(492, 26, 1), 26, 4.4, [[58, 120, 176], [244, 198, 78], [242, 238, 228]], { group: 'balloonFinish', phase: 3.1 });
-    blimpAt(466, 0, 40);
-    fireworkBurst(88, -6, 44, 5.5, [[255, 90, 140], [255, 214, 86], [255, 255, 240]], 0x921, 88, 'burst0');
-    fireworkBurst(124, 16, 46, 6.2, [[92, 220, 255], [255, 214, 86], [180, 255, 150]], 0x922, 118.5, 'burst1');
-    fireworkBurst(177, 16, 46, 6.0, [[255, 96, 150], [126, 224, 255], [255, 232, 120]], 0x923, 174.5, 'burst2');
-    fireworkBurst(196, 20, 48, 6.8, [[255, 96, 150], [126, 224, 255], [255, 232, 120]], 0x924, 196, 'burst3');
-    fireworkBurst(264, 16, 46, 6.4, [[255, 232, 120], [255, 110, 92], [160, 255, 190]], 0x925, 260, 'burst4');
-    fireworkBurst(330, -6, 44, 5.8, [[150, 220, 255], [255, 120, 180], [255, 240, 180]], 0x926, 330, 'burst5');
-    fireworkBurst(408, 12, 44, 6.0, [[255, 96, 150], [255, 232, 120], [140, 220, 255]], 0x927, 408, 'burst6');
-    fireworkBurst(444, -10, 46, 7.0, [[255, 232, 120], [255, 110, 92], [160, 255, 190]], 0x928, 438, 'burst7');
-    // force banner and masts
+    // force banner and masts at the finish
     {
       const bs = FINISH + 12;
       const f = frame(bs), y0 = surface(bs);
@@ -1919,14 +1797,12 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       tube([pAbs(bs, latL, y0 + 10.15), pAbs(bs, latC - halfW * 0.92, yTop - 0.05)], function () { return 0.04; }, 4, M.iron.id, [58, 56, 52], { s: bs, amb: 0.85, open: 1 });
       noteSpec(7.2);
     }
-    trophyAt(FINISH + 40, 1);
-    const sA1 = (COURSE.jumps[0].lip + COURSE.jumps[0].landing) / 2;
-    const sA3 = (COURSE.jumps[1].lip + COURSE.jumps[1].landing) / 2;
-    const sA2 = (COURSE.jumps[2].lip + COURSE.jumps[2].landing) / 2;
-    const fA = frame(sA1); flameCrown(sA1, -(fA.L - 0.05), fA.R - 0.05, fA.y + 5.35 - 0.02, 6, 1.25, 'flame1');
-    const fB = frame(sA3); flameCrown(sA3, -(fB.L - 0.05), fB.R - 0.05, fB.y + 5.0 - 0.02, 6, 1.25, 'flame3');
-    const fC = frame(sA2); flameCrown(sA2, -(fC.L - 0.05), fC.R - 0.05, fC.y + 6.15 - 0.02, 6, 1.35, 'flame2');
-    const fD = frame(FINISH); flameCrown(FINISH, -(fD.L + 0.02), fD.R + 0.02, fD.y + 5.03, 7, 1.45, 'flameF');
+    trophyAt(483.2, 1);
+    const sCanal = (J1.lip + J1.landing) / 2, sPiazza = (J3.lip + J3.landing) / 2, sContainer = (J2.lip + J2.landing) / 2;
+    const fA = frame(sCanal); flameCrown(sCanal, -(fA.L - 0.05), fA.R - 0.05, fA.y + 5.85, 6, 1.25, 'flameCanal');
+    const fB = frame(sPiazza); flameCrown(sPiazza, -(fB.L - 0.05), fB.R - 0.05, fB.y + 5.05, 6, 1.25, 'flamePiazza');
+    const fC = frame(sContainer); flameCrown(sContainer, -(fC.L - 0.05), fC.R - 0.05, fC.y + 6.15, 6, 1.35, 'flameContainer');
+    const fD = frame(FINISH); flameCrown(FINISH, -(fD.L + 0.02), fD.R + 0.02, fD.y + 5.03, 7, 1.45, 'flameFinish');
   }
 
   function buildHarbourWorks() {
@@ -1951,10 +1827,10 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
         boxAt(bs, lat, SEA_Y + 5.2, 0.18, 0.18, 0.5, M.glass.id, moodColor([238, 206, 110], [255, 218, 134]));
       }
     }
-    arm(173, 211, 40);
-    arm(428, 496, 41);
-    noteLandmark('harbourBreakwater', 190, 1, 'sea', 30, null);
-    const cranes = [[184, 40, 1.0], [201, 40, 0.92], [468, 41, 0.95]];
+    arm(168, 228, 40);
+    arm(434, 496, 41);
+    noteLandmark('harbourBreakwater', 198, 1, 'sea', 30, null);
+    const cranes = [[284, 40, 1.0], [302, 41, 0.92], [470, 41, 0.95]];
     for (const cr of cranes) {
       const cs = cr[0], cd = cr[1], sc = cr[2];
       const lat = seaLat(cs, cd - 0.3, 1);
@@ -1975,7 +1851,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
          pAbs(cs + 0.12, lat + 3.8 * sc, topY + 0.80 * sc), pAbs(cs - 0.12, lat + 3.8 * sc, topY + 0.80 * sc)],
         [[0, 0], [0.24, 0], [0.24, 0.7], [0, 0.7]], moodColor([255, 232, 160], [255, 236, 174]), nBack(f), 1.12, 1);
     }
-    noteLandmark('harbourCranes', 190, 1, 'sea', 30, null);
+    noteLandmark('harbourCranes', 302, 1, 'sea', 30, null);
   }
 
   function buildLife() {
@@ -2176,9 +2052,10 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     }
     boatAt(138, 33, 0);
     boatAt(252, 36, 1);
-    boatAt(372, 34, 2);
-    gullFlock(165, 32, 0);
-    gullFlock(320, 34, 1);
+    boatAt(366, 34, 2);
+    boatAt(462, 36, 3);
+    gullFlock(112, 34, 0);
+    gullFlock(312, 34, 1);
     ferry();
   }
 
@@ -2189,10 +2066,11 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   function openAt(s) {
     const f = frame(s);
     const hw = (f.L + f.R) * 0.5;
-    let o = 0.8 + 0.2 * Math.max(0, Math.min(1, (hw - 1.3) / 2.2));
-    if ((s >= 154 && s <= 224) || s >= 442 || (s >= 0 && s <= 26)) o = Math.max(o, 0.95);
-    if (s >= 292 && s <= 344) o = Math.min(o, 0.86);
-    return Math.max(0.78, Math.min(1, o));
+    let o = 0.86 + 0.14 * Math.max(0, Math.min(1, (hw - 1.3) / 2.2));
+    if ((s >= 184 && s <= 226) || s >= 438 || (s >= 0 && s <= 26)) o = Math.max(o, 0.95);
+    if (inBridge(s) || inTrestle(s)) o = Math.min(o, 0.74);
+    if (s >= 268 && s <= 330) o = Math.min(o, 0.86);
+    return Math.max(0.72, Math.min(1, o));
   }
 
   function addQuad(mat, s, pts, uvs, tint, nrm, amb, open) {
@@ -2200,7 +2078,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       m: mat, b: blockOf(s), pts: pts, uvs: uvs, tint: tint,
       nrm: nrm || null, amb: amb === undefined ? 1 : amb,
       open: open === undefined ? openAt(s) : open,
-      g: faceGroup, quad: true
+      g: faceGroup, bridge: activeBridge, quad: true
     });
   }
 
@@ -2209,8 +2087,18 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       m: mat, b: blockOf(s), pts: pts, uvs: uvs, tint: tint,
       nrm: nrm || null, amb: amb === undefined ? 1 : amb,
       open: open === undefined ? openAt(s) : open,
-      g: faceGroup, quad: false
+      g: faceGroup, bridge: activeBridge, quad: false
     });
+  }
+
+  function bridgeForS(s) {
+    for (const b of BRIDGE_DEFS) if (s >= b.start - 1e-6 && s <= b.end + 1e-6) return b;
+    return null;
+  }
+  function withBridge(id, fn) {
+    const prev = activeBridge;
+    activeBridge = id;
+    try { fn(); } finally { activeBridge = prev; }
   }
 
   // ------------------------------------------------------- route distance grid
@@ -2366,12 +2254,12 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       const ss = s + ds, fs = frame(ss);
       const lat = fs.R + apronAt(ss, 1) + 0.08;
       const y = fs.y + 1.05;
-      landmarkRect('spianataSightline', ss - 0.18, ss + 0.18, lat - 0.18, lat + 0.18, 1, 'ground');
+      landmarkRect('piazzaSightline', ss - 0.18, ss + 0.18, lat - 0.18, lat + 0.18, 1, 'ground');
       boxAt(ss, lat, y, 0.18, 0.18, 2.1, M.stone.id, [178, 172, 158]);
       boxAt(ss, lat, y + 2.1, 0.24, 0.24, 0.22, M.stone.id, [196, 190, 176]);
     }
     boxAt(s, latB, yB + 2.1, 0.15, 2.98, 0.24, M.stone.id, [184, 178, 164]);
-    landmarkRect('spianataSightline', s - 0.2, s + 0.2, latB - 0.18, latB + 0.18, 1, 'ground');
+    landmarkRect('piazzaSightline', s - 0.2, s + 0.2, latB - 0.18, latB + 0.18, 1, 'ground');
     boxAt(s, latB, yB + 0.02, 0.14, 0.14, 0.56, M.iron.id, [58, 60, 64]);
     tube([pAbs(s, latB - 0.12, yB + 0.62), pAbs(s, latB + 0.36, yB + 0.72)],
       function () { return 0.07; }, 5, M.glass.id, [212, 164, 70], { s: s, amb: 1.08, open: 1 });
@@ -2384,136 +2272,6 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   function facadeOff(s, side, off) {
     const f = frame(s);
     return side * ((side < 0 ? f.L : f.R) + apronAt(s, side) + off);
-  }
-
-  function porticoRun(s0, s1, side) {
-    const bays = 4;
-    const posts = [];
-    for (let k = 0; k <= bays; k++) posts.push(s0 + (s1 - s0) * k / bays);
-    for (const ps of posts) {
-      const f = frame(ps);
-      const yBot = f.y - 0.12, yTop = f.y + 3.14;
-      const latF = facadeOff(ps, side, 0.08), latB = facadeOff(ps, side, 0.42);
-      const hs = 0.16;
-      addRect(ps - hs, ps + hs, Math.min(latF, latB), Math.max(latF, latB));
-      addQuad(M.stone.id, ps,
-        [pAbs(ps - hs, latF, yBot), pAbs(ps + hs, latF, yBot), pAbs(ps + hs, latF, yTop), pAbs(ps - hs, latF, yTop)],
-        [[0, 0], [0.32, 0], [0.32, 3.0], [0, 3.0]], [166, 160, 146], nRoad(f, side), 0.93, 0.9);
-      for (const ss of [ps - hs, ps + hs]) {
-        addQuad(M.darkStone.id, ps,
-          [pAbs(ss, latF, yBot), pAbs(ss, latB, yBot), pAbs(ss, latB, yTop), pAbs(ss, latF, yTop)],
-          [[0, 0], [0.34, 0], [0.34, 3.0], [0, 3.0]], [128, 122, 110], ss < ps ? nBack(f) : nFwd(f), 0.85, 0.88);
-      }
-      noteLandmark('caruggiPorticoes', ps, side, 'facade', null, null);
-    }
-    for (let k = 0; k < bays; k++) {
-      const sa = posts[k], sb = posts[k + 1], sm = (sa + sb) * 0.5;
-      const fa = frame(sa), fb = frame(sb), fm = frame(sm);
-      const latA = facadeOff(sa, side, 0.06), latB = facadeOff(sb, side, 0.06);
-      const outA = facadeOff(sa, side, 0.44), outB = facadeOff(sb, side, 0.44);
-      const yA = fa.y + 3.14, yB = fb.y + 3.14;
-      addQuad(M.stone.id, sm,
-        [pAbs(sa, latA, yA), pAbs(sb, latB, yB), pAbs(sb, latB, yB + 0.48), pAbs(sa, latA, yA + 0.48)],
-        [[0, 0], [1.2, 0], [1.2, 0.22], [0, 0.22]], [158, 152, 138], nRoad(fm, side), 0.93, 0.9);
-      addQuad(M.darkStone.id, sm,
-        [pAbs(sa, latA, yA), pAbs(sb, latB, yB), pAbs(sb, outB, yB), pAbs(sa, outA, yA)],
-        [[0, 0], [1.2, 0], [1.2, 0.36], [0, 0.36]], [96, 92, 84], [0, -1, 0], 0.72, 0.6);
-      addQuad(M.stone.id, sm,
-        [pAbs(sa, latA, yA + 0.48), pAbs(sb, latB, yB + 0.48), pAbs(sb, outB, yB + 0.48), pAbs(sa, outA, yA + 0.48)],
-        [[0, 0], [1.2, 0], [1.2, 0.36], [0, 0.36]], [140, 134, 120], [0, 1, 0], 0.9, 0.9);
-    }
-  }
-
-  function shrineAt(s, side) {
-    const f = frame(s), y = f.y;
-    const latF = facadeOff(s, side, 0.13), latPanel = facadeOff(s, side, 0.11);
-    const nR = nRoad(f, side);
-    addQuad(M.darkStone.id, s,
-      [pAbs(s - 0.38, latF, y + 2.40), pAbs(s + 0.38, latF, y + 2.40), pAbs(s + 0.38, latF, y + 3.28), pAbs(s - 0.38, latF, y + 3.28)],
-      [[0, 0], [0.76, 0], [0.76, 0.88], [0, 0.88]], [88, 80, 68], nR, 0.95, 0.9);
-    addQuad(M.banner.id, s,
-      [pAbs(s - 0.24, latPanel, y + 2.50), pAbs(s + 0.24, latPanel, y + 2.50), pAbs(s + 0.24, latPanel, y + 3.13), pAbs(s - 0.24, latPanel, y + 3.13)],
-      [[0, 0], [0.48, 0], [0.48, 0.63], [0, 0.63]], [54, 46, 40], nR, 0.9, 0.8);
-    addQuad(M.glass.id, s,
-      [pAbs(s - 0.085, facadeOff(s, side, 0.095), y + 2.74), pAbs(s + 0.085, facadeOff(s, side, 0.095), y + 2.74),
-       pAbs(s + 0.085, facadeOff(s, side, 0.095), y + 3.02), pAbs(s - 0.085, facadeOff(s, side, 0.095), y + 3.02)],
-      [[0, 0], [0.17, 0], [0.17, 0.28], [0, 0.28]], moodColor([255, 214, 126], [255, 226, 150]), nR, 1.16, 1);
-    for (const ds of [-0.42, 0.42]) {
-      addQuad(M.stone.id, s,
-        [pAbs(s + ds - 0.055, latF, y + 2.38), pAbs(s + ds + 0.055, latF, y + 2.38),
-         pAbs(s + ds + 0.055, latF, y + 3.32), pAbs(s + ds - 0.055, latF, y + 3.32)],
-        [[0, 0], [0.11, 0], [0.11, 0.94], [0, 0.94]], [190, 180, 158], nR, 0.96, 0.9);
-    }
-    addTri(M.stone.id, s,
-      [pAbs(s - 0.50, latF, y + 3.30), pAbs(s + 0.50, latF, y + 3.30), pAbs(s, latF, y + 3.64)],
-      [[0, 0], [1, 0], [0.5, 0.34]], [188, 178, 156], nR, 0.96, 0.9);
-    noteLandmark('caruggiShrines', s, side, 'facade', null, null);
-  }
-
-  function muralAt(sA, sB, side, variant) {
-    const fa = frame(sA), fb = frame(sB), fm = frame((sA + sB) * 0.5);
-    const nR = nRoad(fm, side);
-    const yA0 = fa.y + 1.35, yB0 = fb.y + 1.35;
-    const yA1 = fa.y + 3.30, yB1 = fb.y + 3.30;
-    const sm = (sA + sB) * 0.5;
-    const baseCols = [[202, 176, 128], [188, 142, 116], [156, 174, 150], [190, 158, 124]];
-    const base = baseCols[variant % baseCols.length];
-    addQuad(M.banner.id, sm,
-      [pAbs(sA, facadeOff(sA, side, 0.115), yA0), pAbs(sB, facadeOff(sB, side, 0.115), yB0),
-       pAbs(sB, facadeOff(sB, side, 0.115), yB1), pAbs(sA, facadeOff(sA, side, 0.115), yA1)],
-      [[0, 0], [1.4, 0], [1.4, 1.02], [0, 1.02]], base, nR, 0.96, 0.85);
-    addQuad(M.darkStone.id, sm,
-      [pAbs(sA, facadeOff(sA, side, 0.10), yA0), pAbs(sB, facadeOff(sB, side, 0.10), yB0),
-       pAbs(sB, facadeOff(sB, side, 0.10), yB0 + 0.18), pAbs(sA, facadeOff(sA, side, 0.10), yA0 + 0.18)],
-      [[0, 0], [1.4, 0], [1.4, 0.1], [0, 0.1]], base.map(function (c) { return Math.round(c * 0.72); }), nR, 0.9, 0.82);
-    addQuad(M.stone.id, sm,
-      [pAbs(sA, facadeOff(sA, side, 0.10), yA1 - 0.16), pAbs(sB, facadeOff(sB, side, 0.10), yB1 - 0.16),
-       pAbs(sB, facadeOff(sB, side, 0.10), yB1), pAbs(sA, facadeOff(sA, side, 0.10), yA1)],
-      [[0, 0], [1.4, 0], [1.4, 0.12], [0, 0.12]], [220, 212, 192], nR, 1.0, 0.88);
-    if (variant % 2 === 0) {
-      const midA = sA + (sB - sA) * 0.22, midB = sA + (sB - sA) * 0.78;
-      const lmA = facadeOff(midA, side, 0.098), lmB = facadeOff(midB, side, 0.098);
-      addQuad(M.banner.id, sm,
-        [pAbs(midA, lmA, fa.y + 1.62), pAbs(midB, lmB, fb.y + 1.62),
-         pAbs(midB, lmB, fb.y + 2.86), pAbs(midA, lmA, fa.y + 2.86)],
-        [[0, 0], [1, 0], [1, 0.95], [0, 0.95]], variant === 0 ? [58, 84, 118] : [86, 116, 92], nR, 0.96, 0.85);
-      addQuad(M.banner.id, sm,
-        [pAbs(midA + 0.22, lmA, fa.y + 1.76), pAbs(midB - 0.22, lmB, fb.y + 1.76),
-         pAbs(midB - 0.22, lmB, fb.y + 2.72), pAbs(midA + 0.22, lmA, fa.y + 2.72)],
-        [[0, 0], [0.8, 0], [0.8, 0.9], [0, 0.9]], [188, 190, 178], nR, 1.02, 0.85);
-      addTri(M.banner.id, sm,
-        [pAbs(midA, lmA, fa.y + 2.86), pAbs(midB, lmB, fb.y + 2.86), pAbs((midA + midB) * 0.5, lmA, fa.y + 3.18)],
-        [[0, 0], [1, 0], [0.5, 0.32]], [176, 66, 52], nR, 1.0, 0.85);
-    } else {
-      for (let k = 0; k < 3; k++) {
-        const sa = sA + (sB - sA) * (0.16 + k * 0.25), sb = sa + (sB - sA) * 0.17;
-        const la2 = facadeOff(sa, side, 0.098), lb2 = facadeOff(sb, side, 0.098);
-        addQuad(M.banner.id, (sa + sb) * 0.5,
-          [pAbs(sa, la2, fa.y + 1.64 + k * 0.12), pAbs(sb, lb2, fb.y + 1.64 + k * 0.12),
-           pAbs(sb, lb2, fb.y + 2.58 + k * 0.12), pAbs(sa, la2, fa.y + 2.58 + k * 0.12)],
-          [[0, 0], [0.4, 0], [0.4, 0.7], [0, 0.7]], k % 2 ? [64, 92, 124] : [198, 150, 84], nR, 0.98, 0.85);
-      }
-    }
-    noteLandmark('caruggiMurals', sm, side, 'facade', null, null);
-  }
-
-  function shopSignAt(s, side, tint) {
-    const f = frame(s), y = f.y;
-    const latIn = facadeOff(s, side, 0.10), latOut = facadeOff(s, side, 0.56);
-    addQuad(M.iron.id, s,
-      [pAbs(s - 0.015, latIn, y + 3.06), pAbs(s + 0.015, latIn, y + 3.06),
-       pAbs(s + 0.015, latOut, y + 3.06), pAbs(s - 0.015, latOut, y + 3.06)],
-      [[0, 0], [0.04, 0], [0.04, 0.45], [0, 0.45]], [52, 54, 58], [0, 1, 0], 0.9, 0.9);
-    for (const ss of [s - 0.025, s + 0.025]) {
-      addQuad(M.banner.id, s,
-        [pAbs(ss, latIn, y + 2.48), pAbs(ss, latOut, y + 2.48), pAbs(ss, latOut, y + 3.0), pAbs(ss, latIn, y + 3.0)],
-        [[0, 0], [0.46, 0], [0.46, 0.52], [0, 0.52]], tint, ss < s ? nBack(f) : nFwd(f), 1.0, 0.95);
-    }
-    addQuad(M.banner.id, s,
-      [pAbs(s - 0.035, latIn + side * 0.04, y + 2.62), pAbs(s - 0.035, latOut - side * 0.04, y + 2.62),
-       pAbs(s - 0.035, latOut - side * 0.04, y + 2.86), pAbs(s - 0.035, latIn + side * 0.04, y + 2.86)],
-      [[0, 0], [0.5, 0], [0.5, 0.24], [0, 0.24]], [240, 232, 210], nBack(f), 1.04, 0.95);
-    noteLandmark('caruggiSigns', s, side, 'facade', null, null);
   }
 
   function scaffoldAt(sA, sB, side) {
@@ -2578,16 +2336,19 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
         if (fa.y - baseA < 0.04 && fb.y - baseB < 0.04) continue;
         const la = physEdge(sa, side, 0.07), lb = physEdge(sb, side, 0.07);
         const tint = cols[g % cols.length];
-        addQuad(M.wood.id, (sa + sb) * 0.5,
-          [pAbs(sa, la, baseA), pAbs(sb, lb, baseB), pAbs(sb, lb, fb.y + 0.02), pAbs(sa, la, fa.y + 0.02)],
-          [[sa * 0.5, 0], [sb * 0.5, 0], [sb * 0.5, (fa.y - baseA) * 0.55 + 0.25], [sa * 0.5, (fa.y - baseA) * 0.55 + 0.25]],
-          tint, nRoad(frame((sa + sb) * 0.5), side), 0.78, 0.55);
-        if (g % 2 === 0 && fa.y - baseA > 0.35) {
-          const l2 = physEdge(sa, side, 0.04), l2b = physEdge(sb, side, 0.04);
+        const bT = bridgeForS((sa + sb) * 0.5);
+        withBridge(bT ? bT.id : null, function () {
           addQuad(M.wood.id, (sa + sb) * 0.5,
-            [pAbs(sa, l2, baseA + 0.04), pAbs(sb, l2b, baseB + 0.04), pAbs(sb, l2b, baseB + 0.16), pAbs(sa, l2, baseA + 0.16)],
-            [[0, 0], [0.8, 0], [0.8, 0.08], [0, 0.08]], [86, 68, 48], nRoad(frame((sa + sb) * 0.5), side), 0.75, 0.5);
-        }
+            [pAbs(sa, la, baseA), pAbs(sb, lb, baseB), pAbs(sb, lb, fb.y + 0.02), pAbs(sa, la, fa.y + 0.02)],
+            [[sa * 0.5, 0], [sb * 0.5, 0], [sb * 0.5, (fa.y - baseA) * 0.55 + 0.25], [sa * 0.5, (fa.y - baseA) * 0.55 + 0.25]],
+            tint, nRoad(frame((sa + sb) * 0.5), side), 0.78, 0.55);
+          if (g % 2 === 0 && fa.y - baseA > 0.35) {
+            const l2 = physEdge(sa, side, 0.04), l2b = physEdge(sb, side, 0.04);
+            addQuad(M.wood.id, (sa + sb) * 0.5,
+              [pAbs(sa, l2, baseA + 0.04), pAbs(sb, l2b, baseB + 0.04), pAbs(sb, l2b, baseB + 0.16), pAbs(sa, l2, baseA + 0.16)],
+              [[0, 0], [0.8, 0], [0.8, 0.08], [0, 0.08]], [86, 68, 48], nRoad(frame((sa + sb) * 0.5), side), 0.75, 0.5);
+          }
+        });
       }
     }
   }
@@ -2603,27 +2364,30 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
         const hw = finish ? finishSideHalf(ss, edge, side, a0, a1) : jumpSideHalf(ss, edge, j, a0, a1);
         return side * Math.max(0.22, hw - 0.2);
       };
-      for (const side of [-1, 1]) {
-        const l0 = latOf(s, side), l1 = latOf(s1, side);
-        const y0 = fa.y + 0.02, y1 = fb.y + 0.02;
-        addQuad(M.banner.id, sm,
-          [pAbs(s, l0 - 0.055, y0), pAbs(s, l0 + 0.055, y0), pAbs(s1, l1 + 0.055, y1), pAbs(s1, l1 - 0.055, y1)],
-          [[0, 0], [0.11, 0], [0.11, 1], [0, 1]], white, [0, 1, 0], 1, 1);
-      }
-      if (Math.floor((s - a0) / 2) % 2 === 0) {
-        const cs0 = finish ? finishShift(s) : 0, cs1 = finish ? finishShift(s1) : 0;
-        const y0 = fa.y + 0.02, y1 = fb.y + 0.02;
-        addQuad(M.banner.id, sm,
-          [pAbs(s, cs0 - 0.07, y0), pAbs(s, cs0 + 0.07, y0), pAbs(s1, cs1 + 0.07, y1), pAbs(s1, cs1 - 0.07, y1)],
-          [[0, 0], [0.14, 0], [0.14, 1], [0, 1]], amber, [0, 1, 0], 1, 1);
-      }
-      if (Math.floor((s - a0) / 5) !== Math.floor((s + 1 - a0) / 5)) {
-        const cc = finish ? finishShift(s1) : 0;
-        const yC = fb.y + 0.025;
-        const tip = pAbs(s1 + 0.55, cc, yC);
-        const bl = pAbs(s1 - 0.35, cc - 0.42, yC), br = pAbs(s1 - 0.35, cc + 0.42, yC);
-        addTri(M.banner.id, s1, [bl, br, tip], [[0, 0], [0.8, 0], [0.4, 0.8]], white, [0, 1, 0], 1, 1);
-      }
+      const bT = bridgeForS(sm) || bridgeForS(s1);
+      withBridge(bT ? bT.id : null, function () {
+        for (const side of [-1, 1]) {
+          const l0 = latOf(s, side), l1 = latOf(s1, side);
+          const y0 = fa.y + 0.02, y1 = fb.y + 0.02;
+          addQuad(M.banner.id, sm,
+            [pAbs(s, l0 - 0.055, y0), pAbs(s, l0 + 0.055, y0), pAbs(s1, l1 + 0.055, y1), pAbs(s1, l1 - 0.055, y1)],
+            [[0, 0], [0.11, 0], [0.11, 1], [0, 1]], white, [0, 1, 0], 1, 1);
+        }
+        if (Math.floor((s - a0) / 2) % 2 === 0) {
+          const cs0 = finish ? finishShift(s) : 0, cs1 = finish ? finishShift(s1) : 0;
+          const y0 = fa.y + 0.02, y1 = fb.y + 0.02;
+          addQuad(M.banner.id, sm,
+            [pAbs(s, cs0 - 0.07, y0), pAbs(s, cs0 + 0.07, y0), pAbs(s1, cs1 + 0.07, y1), pAbs(s1, cs1 - 0.07, y1)],
+            [[0, 0], [0.14, 0], [0.14, 1], [0, 1]], amber, [0, 1, 0], 1, 1);
+        }
+        if (Math.floor((s - a0) / 5) !== Math.floor((s + 1 - a0) / 5)) {
+          const cc = finish ? finishShift(s1) : 0;
+          const yC = fb.y + 0.025;
+          const tip = pAbs(s1 + 0.55, cc, yC);
+          const bl = pAbs(s1 - 0.35, cc - 0.42, yC), br = pAbs(s1 - 0.35, cc + 0.42, yC);
+          addTri(M.banner.id, s1, [bl, br, tip], [[0, 0], [0.8, 0], [0.4, 0.8]], white, [0, 1, 0], 1, 1);
+        }
+      });
     }
   }
 
@@ -2731,7 +2495,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       [[0, 0], [1.2, 0], [1.2, 0.12], [0, 0.12]], [196, 56, 46], nRoad(f, side), 0.98, 1);
     beginFestival('awning' + s, pAbs(s, frontLat, y + 2.28), 'flutter', {
       kind: 'life', phase: s * 0.19,
-      flutter: { axis: [Math.sin(f.h), 0, -Math.cos(f.h)], amp: 0.12, speed: 1.7, twist: 0.05 }
+      flutter: { axis: [Math.sin(f.h), 0, -Math.cos(f.h)], amp: 0.18, speed: 2.35, twist: 0.08 }
     });
     for (let k = 0; k < 6; k++) {
       const sa0 = sA + (sB - sA) * k / 6, sa1 = sA + (sB - sA) * (k + 1) / 6;
@@ -3092,7 +2856,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
          pAbs(pss + 0.22, side * (latC + 1.33), y + 1.86), pAbs(pss - 0.22, side * (latC + 1.33), y + 1.86)],
         [[0, 0], [0.44, 0], [0.44, 0.44], [0, 0.44]], [230, 188, 78], n, 1.0, 1);
     }
-    noteLandmark('finishPergolaPodium', s, side, 'ground', frameClear(s - 2.4, s + 2.4, side * latC, side * (latC + 1.3), side), null);
+    noteLandmark('finishPodium', s, side, 'ground', frameClear(s - 2.4, s + 2.4, side * latC, side * (latC + 1.3), side), null);
   }
 
   function festivalStageAt(s, side) {
@@ -3230,103 +2994,6 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     }
     pixelBannerLine('RIGHI', sA, latC, y + 2.36, 0.045, 0.045, M.banner.id, [246, 238, 214], -0.06);
     noteModel('funicular');
-  }
-
-  function muraWall(s0, s1, side) {
-    const step = 2;
-    let k = 0;
-    for (let s = s0; s < s1 - 0.01; s += step, k++) {
-      const s1b = Math.min(s1, s + step), sm = (s + s1b) * 0.5;
-      const fa = frame(s), fb = frame(s1b), fm = frame(sm);
-      const la = edgeLat(s, side, 0.18), lb = edgeLat(s1b, side, 0.18);
-      const n = nRoad(fm, side);
-      const topA = fa.y + 6.0, topB = fb.y + 6.0;
-      const midA = fa.y + 4.3, midB = fb.y + 4.3;
-      const bLatA = edgeLat(s, side, 0.62), bLatB = edgeLat(s1b, side, 0.62);
-      addQuad(M.darkStone.id, sm,
-        [pAbs(s, bLatA, fa.y - 1.2), pAbs(s1b, bLatB, fb.y - 1.2), pAbs(s1b, lb, fb.y + 1.05), pAbs(s, la, fa.y + 1.05)],
-        [[s * 0.34, 0], [s1b * 0.34, 0], [s1b * 0.34, 1.4 * 0.34], [s * 0.34, 1.4 * 0.34]],
-        [132, 128, 116], n, 0.82, 0.7);
-      addQuad(M.stone.id, sm,
-        [pAbs(s, la, fa.y - 1.2), pAbs(s1b, lb, fb.y - 1.2), pAbs(s1b, lb, midB), pAbs(s, la, midA)],
-        [[s * 0.34, 0], [s1b * 0.34, 0], [s1b * 0.34, 5.5 * 0.34], [s * 0.34, 5.5 * 0.34]],
-        [146, 142, 132], n, 0.86, 0.72);
-      addQuad(M.stone.id, sm,
-        [pAbs(s, la, midA), pAbs(s1b, lb, midB), pAbs(s1b, lb, topB), pAbs(s, la, topA)],
-        [[s * 0.34, 0], [s1b * 0.34, 0], [s1b * 0.34, 1.7 * 0.34], [s * 0.34, 1.7 * 0.34]],
-        [160, 156, 146], n, 0.9, 0.78);
-      addQuad(M.stone.id, sm,
-        [pAbs(s, la, midA - 0.18), pAbs(s1b, lb, midB - 0.18), pAbs(s1b, lb, midB + 0.04), pAbs(s, la, midA + 0.04)],
-        [[s * 0.4, 0], [s1b * 0.4, 0], [s1b * 0.4, 0.1], [s * 0.4, 0.1]], [128, 124, 114], n, 0.85, 0.75);
-      if (k % 2 === 0) {
-        const sB = Math.min(s1b, s + 1.6);
-        const topB1 = frame(sB).y + 6.0;
-        const ma = pAbs(s + 0.2, la, topA), mb = pAbs(sB, edgeLat(sB, side, 0.18), topB1);
-        addQuad(M.stone.id, sm,
-          [[ma[0], topA, ma[2]], [mb[0], topB1, mb[2]], [mb[0], topB1 + 0.7, mb[2]], [ma[0], topA + 0.7, ma[2]]],
-          [[0, 0], [0.5, 0], [0.5, 0.25], [0, 0.25]], [156, 152, 142], n, 0.95, 0.85);
-      }
-      if (k % 4 === 1) {
-        const vA = pAbs(s + 0.4, la, fa.y + 1.3), vB = pAbs(s + 1.4, edgeLat(s + 1.4, side, 0.18), frame(s + 1.4).y + 1.3);
-        const vC = pAbs(s + 1.4, edgeLat(s + 1.4, side, 0.18), frame(s + 1.4).y + 3.1), vD = pAbs(s + 0.4, la, fa.y + 3.1);
-        addQuad(M.banner.id, sm, [vA, vB, vC, vD], [[0, 0], [0.5, 0], [0.5, 0.9], [0, 0.9]], [62, 88, 54], n, 0.85, 0.7);
-      }
-      if (k % 6 === 3) {
-        const bA = pAbs(s + 0.4, side * ((side < 0 ? frame(s + 0.4).L : frame(s + 0.4).R) + 0.12), frame(s + 0.4).y - 1.0);
-        const bB = pAbs(s + 1.1, side * ((side < 0 ? frame(s + 1.1).L : frame(s + 1.1).R) + 0.12), frame(s + 1.1).y - 1.0);
-        addQuad(M.stone.id, sm,
-          [[bA[0], bA[1], bA[2]], [bB[0], bB[1], bB[2]], [bB[0], frame(s + 1.1).y + 4.55, bB[2]], [bA[0], frame(s + 0.4).y + 4.55, bA[2]]],
-          [[0, 0], [0.35, 0], [0.35, 2.1], [0, 2.1]], [124, 120, 110], n, 0.82, 0.68);
-      }
-    }
-  }
-
-  function muraGate(sg) {
-    const f = frame(sg), y = f.y;
-    const latL = -(f.pL + 0.10), latR = f.pR + 0.10;
-    const sF = sg - 0.30, sB = sg + 0.30;
-    const spring = 4.35, rise = 0.72, ring = 0.62, wallH = 5.85;
-    const N = 8;
-    const back = nBack(f), fwd = nFwd(f);
-    for (const side of [-1, 1]) {
-      const latIn = side < 0 ? latL : latR;
-      const latC = latIn + side * 0.26;
-      boxAt(sg, latC, y - 0.5, 0.26, 0.34, spring + 0.5, M.stone.id, [150, 144, 132]);
-    }
-    for (let i = 0; i < N; i++) {
-      const t0 = i / N, t1 = (i + 1) / N;
-      const l0 = latL + (latR - latL) * t0, l1 = latL + (latR - latL) * t1;
-      const u0 = y + spring + rise * Math.sin(Math.PI * t0);
-      const u1 = y + spring + rise * Math.sin(Math.PI * t1);
-      const r0 = u0 + ring, r1 = u1 + ring;
-      const wallY = y + wallH;
-      const tint = i % 2 ? [150, 146, 134] : [166, 160, 148];
-      addQuad(M.stone.id, sg,
-        [pAbs(sF, l0, u0), pAbs(sF, l1, u1), pAbs(sF, l1, r1), pAbs(sF, l0, r0)],
-        [[l0 * 0.4, 0], [l1 * 0.4, 0], [l1 * 0.4, ring * 0.5], [l0 * 0.4, ring * 0.5]], tint, back, 0.92, 0.78);
-      addQuad(M.stone.id, sg,
-        [pAbs(sB, l0, u0), pAbs(sB, l1, u1), pAbs(sB, l1, r1), pAbs(sB, l0, r0)],
-        [[l0 * 0.4, 0], [l1 * 0.4, 0], [l1 * 0.4, ring * 0.5], [l0 * 0.4, ring * 0.5]], tint.map(function (c) { return Math.round(c * 0.95); }), fwd, 0.9, 0.78);
-      addQuad(M.stone.id, sg,
-        [pAbs(sF, l0, r0), pAbs(sF, l1, r1), pAbs(sF, l1, wallY), pAbs(sF, l0, wallY)],
-        [[l0 * 0.35, 0], [l1 * 0.35, 0], [l1 * 0.35, (wallY - r1) * 0.35], [l0 * 0.35, (wallY - r0) * 0.35]], tint.map(function (c) { return Math.round(c * 0.9); }), back, 0.88, 0.76);
-      addQuad(M.stone.id, sg,
-        [pAbs(sB, l0, r0), pAbs(sB, l1, r1), pAbs(sB, l1, wallY), pAbs(sB, l0, wallY)],
-        [[l0 * 0.35, 0], [l1 * 0.35, 0], [l1 * 0.35, (wallY - r1) * 0.35], [l0 * 0.35, (wallY - r0) * 0.35]], tint.map(function (c) { return Math.round(c * 0.86); }), fwd, 0.86, 0.76);
-      addQuad(M.darkStone.id, sg,
-        [pAbs(sF, l0, u0), pAbs(sB, l0, u0), pAbs(sB, l1, u1), pAbs(sF, l1, u1)],
-        [[sF * 0.35, 0], [sB * 0.35, 0], [sB * 0.35, 0.5], [sF * 0.35, 0.5]], [108, 104, 96], [0, -1, 0], 0.68, 0.5);
-    }
-    const latMid = (latL + latR) * 0.5, halfSpan = (latR - latL) * 0.5;
-    boxAt(sg, latMid, y + wallH, halfSpan + 0.52, 0.42, 0.34, M.stone.id, [164, 158, 144]);
-    for (const dl of [-0.32, 0, 0.32]) {
-      boxAt(sg, latMid + dl * halfSpan, y + wallH + 0.34, 0.30, 0.26, 0.55, M.stone.id, [154, 148, 136]);
-    }
-    addQuad(M.stone.id, sg,
-      [pAbs(sF - 0.025, -0.34, y + spring + rise + 0.04), pAbs(sF - 0.025, 0.34, y + spring + rise + 0.04),
-       pAbs(sF - 0.025, 0.34, y + spring + rise + 0.46), pAbs(sF - 0.025, -0.34, y + spring + rise + 0.46)],
-      [[0, 0], [0.68, 0], [0.68, 0.42], [0, 0.42]], [212, 202, 176], back, 0.98, 0.82);
-    noteLandmark('muraBastion', sg, -1, 'overhead', null, spring);
   }
 
   function bridgeHouse(s0, s1) {
@@ -3467,59 +3134,6 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     }
   }
 
-  function bridgeVaultDetails(s0, s1) {
-    const yTop = frame(s0).y + 3.2;
-    const ribs = [s0 + 2.6, (s0 + s1) * 0.5, s1 - 2.2];
-    for (const rs of ribs) {
-      const f = frame(rs);
-      const latL = -(f.L + 0.04), latR = f.R + 0.04;
-      const nSeg = 5;
-      const back = nBack(f), fwd = nFwd(f);
-      for (let i = 0; i < nSeg; i++) {
-        const t0 = i / nSeg, t1 = (i + 1) / nSeg;
-        const l0 = latL + (latR - latL) * t0, l1 = latL + (latR - latL) * t1;
-        const y0 = yTop - 0.28 + 0.18 * Math.sin(Math.PI * t0);
-        const y1 = yTop - 0.28 + 0.18 * Math.sin(Math.PI * t1);
-        addQuad(M.darkStone.id, rs,
-          [pAbs(rs - 0.18, l0, y0), pAbs(rs - 0.18, l1, y1), pAbs(rs - 0.18, l1, yTop + 0.02), pAbs(rs - 0.18, l0, yTop + 0.02)],
-          [[l0 * 0.35, 0], [l1 * 0.35, 0], [l1 * 0.35, 0.34], [l0 * 0.35, 0.34]], [134, 128, 116], back, 0.8, 0.6);
-        addQuad(M.darkStone.id, rs,
-          [pAbs(rs + 0.18, l0, y0), pAbs(rs + 0.18, l1, y1), pAbs(rs + 0.18, l1, yTop + 0.02), pAbs(rs + 0.18, l0, yTop + 0.02)],
-          [[l0 * 0.35, 0], [l1 * 0.35, 0], [l1 * 0.35, 0.34], [l0 * 0.35, 0.34]], [120, 114, 102], fwd, 0.78, 0.58);
-        addQuad(M.stone.id, rs,
-          [pAbs(rs - 0.18, l0, y0), pAbs(rs + 0.18, l0, y0), pAbs(rs + 0.18, l1, y1), pAbs(rs - 0.18, l1, y1)],
-          [[0, 0], [0.36, 0], [0.36, 1.2], [0, 1.2]], [104, 98, 88], [0, -1, 0], 0.62, 0.45);
-      }
-      const fs = frame(rs);
-      for (const side of [-1, 1]) {
-        const ls = side * ((side < 0 ? fs.L : fs.R) + 0.02);
-        const yb = fs.y + 2.12;
-        addQuad(M.iron.id, rs,
-          [pAbs(rs - 0.03, ls, yb), pAbs(rs + 0.03, ls, yb), pAbs(rs + 0.03, ls, yb + 0.26), pAbs(rs - 0.03, ls, yb + 0.26)],
-          [[0, 0], [0.06, 0], [0.06, 0.26], [0, 0.26]], [54, 54, 58], nBack(fs), 0.86, 0.8);
-      }
-    }
-    for (const ls of [s0 + 4.1, (s0 + s1) * 0.5 + 1.1, s1 - 2.7]) {
-      const f = frame(ls);
-      const side = ls < (s0 + s1) * 0.5 + 0.3 ? -1 : 1;
-      const lat = side * ((side < 0 ? f.L : f.R) + 0.03);
-      const yl = f.y + 2.34;
-      addQuad(M.glass.id, ls,
-        [pAbs(ls - 0.13, lat, yl), pAbs(ls + 0.13, lat, yl), pAbs(ls + 0.13, lat, yl + 0.34), pAbs(ls - 0.13, lat, yl + 0.34)],
-        [[0, 0], [0.26, 0], [0.26, 0.34], [0, 0.34]], [255, 212, 124], nRoad(f, side), 1.16, 1);
-    }
-    {
-      const ps = s0 - 0.6, f = frame(ps), lat = -(f.L + 0.04), y = f.y + 2.2;
-      addQuad(M.stone.id, ps,
-        [pAbs(ps - 0.45, lat, y), pAbs(ps + 0.45, lat, y), pAbs(ps + 0.45, lat, y + 0.42), pAbs(ps - 0.45, lat, y + 0.42)],
-        [[0, 0], [0.9, 0], [0.9, 0.32], [0, 0.32]], [202, 192, 170], nRoad(f, -1), 0.96, 0.86);
-      addQuad(M.banner.id, ps,
-        [pAbs(ps - 0.30, lat + 0.025, y + 0.10), pAbs(ps + 0.30, lat + 0.025, y + 0.10), pAbs(ps + 0.30, lat + 0.025, y + 0.30), pAbs(ps - 0.30, lat + 0.025, y + 0.30)],
-        [[0, 0], [0.6, 0], [0.6, 0.18], [0, 0.18]], [108, 88, 60], nRoad(f, -1), 0.95, 0.86);
-    }
-    noteLandmark('vicoVault', (s0 + s1) * 0.5, -1, 'overhead', null, 3.2);
-  }
-
   function wallrideWall(s0, s1, side) {
     const panelCols = [[230, 226, 214], [188, 52, 42], [228, 184, 68], [58, 88, 128], [232, 230, 222], [72, 114, 84]];
     let k = 0;
@@ -3576,90 +3190,6 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
         [[0, 0], [0.1, 0], [0.1, 1.5], [0, 1.5]], [70, 54, 36], nRoad(f, side), 0.82, 0.72);
     }
     noteLandmark('wallridePanels', (s0 + s1) * 0.5, side, 'facade', null, null);
-  }
-
-  function pergola(s0, s1) {
-    for (let s = s0; s <= s1 + 0.01; s += 4) {
-      const ss = Math.min(s1, s);
-      const f = frame(ss);
-      for (const side of [-1, 1]) {
-        const lat = edgeLat(ss, side, 0.15);
-        const a = pAbs(ss - 0.09, lat, f.y), b = pAbs(ss + 0.09, lat, f.y);
-        addQuad(M.wood.id, ss,
-          [[a[0], f.y, a[2]], [b[0], f.y, b[2]], [b[0], f.y + 4.95, b[2]], [a[0], f.y + 4.95, a[2]]],
-          [[0, 0], [0.16, 0], [0.16, 2.2], [0, 2.2]], [86, 62, 40], nBack(f), 0.9);
-      }
-      const yB = f.y + 4.62;
-      const bl = pAbs(ss, edgeLat(ss, -1, 0.15), yB), br = pAbs(ss, edgeLat(ss, 1, 0.15), yB);
-      addQuad(M.wood.id, ss,
-        [[bl[0], yB, bl[2]], [br[0], yB, br[2]], [br[0], yB + 0.3, br[2]], [bl[0], yB + 0.3, bl[2]]],
-        [[0, 0], [3.2, 0], [3.2, 0.25], [0, 0.25]], [98, 72, 46], nBack(f), 0.88);
-      for (const dl of [-0.52, 0.52]) {
-        const lLat = dl < 0 ? dl * (f.L + 0.30) : dl * (f.R + 0.30);
-        addQuad(M.glass.id, ss,
-          [pAbs(ss - 0.085, lLat, yB - 0.36), pAbs(ss + 0.085, lLat, yB - 0.36), pAbs(ss + 0.085, lLat, yB - 0.08), pAbs(ss - 0.085, lLat, yB - 0.08)],
-          [[0, 0], [0.17, 0], [0.17, 0.28], [0, 0.28]], [255, 224, 138], nBack(f), 1.16, 1);
-      }
-      if (ss >= s1) break;
-    }
-    for (const bs of [s0 + 4, s1 - 4]) {
-      const fb = frame(bs);
-      const yB = fb.y + 4.25;
-      for (const side of [-1, 1]) {
-        const lat = edgeLat(bs, side, 0.19);
-        addQuad(M.banner.id, bs,
-          [pAbs(bs - 0.55, lat, yB), pAbs(bs + 0.55, lat, yB), pAbs(bs + 0.55, lat, yB + 0.62), pAbs(bs - 0.55, lat, yB + 0.62)],
-          [[0, 0], [0.6, 0], [0.6, 0.5], [0, 0.5]], side < 0 ? [188, 56, 46] : [58, 88, 126], nRoad(fb, side), 0.97, 0.9);
-      }
-    }
-    noteLandmark('finishPergolaPodium', (s0 + s1) * 0.5, -1, 'overhead', null, 4.58);
-    for (let s = s0; s < s1; s += 2) {
-      const s1b = Math.min(s1, s + 2), sm = (s + s1b) * 0.5;
-      const fa = frame(s), fb = frame(s1b);
-      for (const fr of [-0.46, 0, 0.46]) {
-        const la = fr < 0 ? fr * (fa.L + 0.28) : fr * (fa.R + 0.28);
-        const lb = fr < 0 ? fr * (fb.L + 0.28) : fr * (fb.R + 0.28);
-        const p0 = pAbs(s, la - 0.07, fa.y + 4.58), p1 = pAbs(s, la + 0.07, fa.y + 4.58);
-        const p2 = pAbs(s1b, lb + 0.07, fb.y + 4.58), p3 = pAbs(s1b, lb - 0.07, fb.y + 4.58);
-        addQuad(M.wood.id, sm, [p0, p1, p2, p3],
-          [[s * 0.5, 0], [s * 0.5, 0.2], [s1b * 0.5, 0.2], [s1b * 0.5, 0]], [76, 54, 36], [0, -1, 0], 0.82, 0.7);
-      }
-    }
-    // bougainvillea and ivy hanging from the pergola sides
-    const cols = [[204, 86, 132], [64, 92, 58], [208, 92, 138], [72, 104, 62]];
-    for (let i = 0; i < 8; i++) {
-      const ss = s0 + 2 + i * ((s1 - s0 - 4) / 7);
-      const side = i % 2 === 0 ? -1 : 1;
-      const f = frame(ss);
-      const lat = edgeLat(ss, side, 0.12);
-      const y = f.y + 4.35 - (i % 3) * 0.12;
-      const a = pAbs(ss - 0.75, lat, y + 0.1), b = pAbs(ss + 0.75, lat, y + 0.1);
-      addQuad(M.banner.id, ss,
-        [[a[0], y + 0.1, a[2]], [b[0], y + 0.1, b[2]], [b[0], y - 0.72, b[2]], [a[0], y - 0.72, a[2]]],
-        [[0, 0], [0.8, 0], [0.8, 0.5], [0, 0.5]], cols[i % cols.length], nRoad(f, side), 0.95, 0.9);
-    }
-  }
-
-  function archRib(s, span, h) {
-    const f = frame(s), y = f.y;
-    const la = edgeLat(s, -1, 0.10), lb = edgeLat(s, 1, 0.10);
-    const bot = y + span;
-    const back = nBack(f), fwd = nFwd(f);
-    addQuad(M.stone.id, s,
-      [pAbs(s - 0.45, la, bot), pAbs(s - 0.45, lb, bot), pAbs(s - 0.45, lb, bot + h), pAbs(s - 0.45, la, bot + h)],
-      [[0, 0], [1.2, 0], [1.2, 0.3], [0, 0.3]], [166, 160, 148], back, 0.9, 0.78);
-    addQuad(M.stone.id, s,
-      [pAbs(s + 0.45, la, bot), pAbs(s + 0.45, lb, bot), pAbs(s + 0.45, lb, bot + h), pAbs(s + 0.45, la, bot + h)],
-      [[0, 0], [1.2, 0], [1.2, 0.3], [0, 0.3]], [150, 146, 134], fwd, 0.85, 0.75);
-    addQuad(M.darkStone.id, s,
-      [pAbs(s - 0.45, la, bot), pAbs(s - 0.45, lb, bot), pAbs(s + 0.45, lb, bot), pAbs(s + 0.45, la, bot)],
-      [[0, 0], [1.2, 0], [1.2, 0.25], [0, 0.25]], [100, 96, 88], [0, -1, 0], 0.72, 0.55);
-    for (const side of [-1, 1]) {
-      const lat = side > 0 ? f.R + 0.10 : -(f.L + 0.10);
-      addQuad(M.darkStone.id, s,
-        [pAbs(s - 0.45, lat, bot - 0.55), pAbs(s + 0.45, lat, bot - 0.55), pAbs(s + 0.45, lat, bot + h), pAbs(s - 0.45, lat, bot + h)],
-        [[0, 0], [0.3, 0], [0.3, 0.4], [0, 0.4]], [132, 126, 114], nRoad(f, side), 0.85, 0.72);
-    }
   }
 
   function finishArch(s) {
@@ -3745,7 +3275,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     if (life) {
       beginFestival('laundry' + s, pAbs(s, 0, ym - 0.15), 'flutter', {
         kind: 'life', phase: s * 0.17,
-        flutter: { axis: [Math.cos(f.h), 0, Math.sin(f.h)], amp: 0.10, speed: 1.55 + (s % 7) * 0.04, twist: 0.04 }
+        flutter: { axis: [Math.cos(f.h), 0, Math.sin(f.h)], amp: 0.16, speed: 2.2 + (s % 7) * 0.05, twist: 0.07 }
       });
     }
     for (const side of [-1, 1]) {
@@ -3772,7 +3302,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     else if (s >= 442) {
       extL = f.L + apronAt(s, -1) + 0.12;
       extR = f.R + apronAt(s, 1) + 0.12;
-    }
+    } else if (s >= WALLRIDE_S[0] && s <= WALLRIDE_S[1]) extL = f.L + 1.0;
     let yRel = 5.1;
     if (s >= 154 && s <= 226) yRel = 5.7;
     if (s >= 442) yRel = 5.7;
@@ -3802,7 +3332,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     if (life) {
       beginFestival('bunting' + s, pAbs(s, 0, y), 'flutter', {
         kind: 'life', phase: index * 0.77,
-        flutter: { axis: [Math.cos(f.h), 0, Math.sin(f.h)], amp: 0.11, speed: 1.65 + (index % 5) * 0.05, twist: 0.04 }
+        flutter: { axis: [Math.cos(f.h), 0, Math.sin(f.h)], amp: 0.17, speed: 2.3 + (index % 5) * 0.06, twist: 0.07 }
       });
     }
     const cols = [[214, 60, 48], [238, 206, 86], [70, 128, 186], [236, 232, 222], [86, 156, 102]];
@@ -3842,8 +3372,8 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       const wA = apronAt(s, side), wB = apronAt(s + 1, side);
       if (wA < 0.04 && wB < 0.04) continue;
       const fa = frame(s), fb = frame(s + 1);
-      const mat = (s >= COBBLE_ZONE[0] && s <= COBBLE_ZONE[1]) ? M.cobble : (s >= 442 || s <= 30) ? M.stone : M.concrete;
-      const tint = mat === M.cobble ? [210, 202, 188] : mat === M.stone ? [164, 158, 146] : [138, 136, 130];
+      const mat = (s >= COBBLE_ZONE[0] && s <= COBBLE_ZONE[1]) ? M.cobble : (s >= FINISH || s <= 30) ? M.stone : M.concrete;
+      const tint = mat === M.cobble ? [218, 208, 190] : mat === M.stone ? [176, 168, 150] : [152, 148, 138];
       const la0 = edgeLat(s, side, 0.0), la1 = edgeLat(s, side, Math.max(0.1, wA));
       const lb0 = edgeLat(s + 1, side, 0.0), lb1 = edgeLat(s + 1, side, Math.max(0.1, wB));
       addQuad(mat.id, s + 0.5,
@@ -3859,13 +3389,13 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       const s1 = s + 1, sm = s + 0.5;
       const wA = apronAt(s, side), wB = apronAt(s1, side);
       const fa = frame(s), fb = frame(s1);
-      const hasWall = hasFacade(side, sm) || (side < 0 && sm >= 10 && sm <= 62);
+      const hasWall = hasFacade(side, sm);
       const baseA = wA > 0.04 ? wA : 0.17;
       const baseB = wB > 0.04 ? wB : 0.17;
       const outA = baseA + (hasWall ? 0.34 : 0.12);
       const outB = baseB + (hasWall ? 0.34 : 0.12);
-      const mat = (sm >= COBBLE_ZONE[0] && sm <= COBBLE_ZONE[1]) ? M.cobble : (sm >= 442 || sm <= 30) ? M.stone : M.concrete;
-      const tint = mat === M.cobble ? [210, 202, 188] : mat === M.stone ? [164, 158, 146] : [138, 136, 130];
+      const mat = (sm >= COBBLE_ZONE[0] && sm <= COBBLE_ZONE[1]) ? M.cobble : (sm >= FINISH || sm <= 30) ? M.stone : M.concrete;
+      const tint = mat === M.cobble ? [218, 208, 190] : mat === M.stone ? [176, 168, 150] : [152, 148, 138];
       const l0a = edgeLat(s, side, baseA), l1a = edgeLat(s, side, outA);
       const l0b = edgeLat(s1, side, baseB), l1b = edgeLat(s1, side, outB);
       addQuad(mat.id, sm,
@@ -3888,10 +3418,12 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     const s0 = i * STEP, s1 = (i + 1) * STEP, sm = (s0 + s1) * 0.5;
     let m = M.road;
     if (s0 >= START_DECK[0] && s0 < START_DECK[1]) m = M.deck;
+    else if (inTrestle(s0)) m = M.deck;
     else if (inZone(s0, RAMP_ZONES)) m = M.deck;
     else if (s0 >= COBBLE_ZONE[0] && s0 < COBBLE_ZONE[1]) m = M.cobble;
     else if (inZone(s0, STAIR_ZONES)) m = M.stone;
     const tunnel = inBridge(sm);
+    const bridgeTag = m === M.deck ? bridgeForS(sm) : null;
     const a = rows[i], b = rows[i + 1];
     const la = [a.L, a.R], lb = [b.L, b.R];
     for (let k = 0; k < lateralFrac.length - 1; k++) {
@@ -3911,14 +3443,16 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
         [lat0a * sc, s0 * sc], [lat1a * sc, s0 * sc],
         [lat1b * sc, s1 * sc], [lat0b * sc, s1 * sc]
       ];
-      addQuad(m.id, sm, [p0, p1, p2, p3], uvs, m.tint, [0, 1, 0], tunnel ? 0.72 : 1, tunnel ? 0.45 : 1);
+      withBridge(bridgeTag ? bridgeTag.id : null, function () {
+        addQuad(m.id, sm, [p0, p1, p2, p3], uvs, m.tint, [0, 1, 0], tunnel ? 0.72 : 1, tunnel ? 0.45 : 1);
+      });
     }
   }
 
   // ------------------------------------------------------------------ kerbs
   for (let si = 0; si < n - 4; si += 4) {
     const s0 = si * STEP, s1 = Math.min(500, s0 + 1), sm = (s0 + s1) * 0.5;
-    const kerbSkip = inZone(sm, RAMP_ZONES) || inZone(sm, STAIR_ZONES) || (sm >= COBBLE_ZONE[0] && sm <= COBBLE_ZONE[1]) || inBridge(sm);
+    const kerbSkip = inZone(sm, RAMP_ZONES) || inZone(sm, STAIR_ZONES) || (sm >= COBBLE_ZONE[0] && sm <= COBBLE_ZONE[1]) || inBridge(sm) || inTrestle(sm);
     if (kerbSkip) continue;
     const fa = frame(s0), fb = frame(s1);
     for (const side of [-1, 1]) {
@@ -3988,95 +3522,314 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     }
   }
 
-  // ------------------------------------------------- events: slalom gates & containers
-  for (const side of [-1, 1]) {
-    barrierRun(138, 148.2, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.0, h: 0.9, postEvery: 2, cols: [[232, 228, 216], [226, 182, 66], [182, 52, 42]] });
-    barrierRun(280.5, 291.5, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.0, h: 0.9, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42]] });
-  }
-  // paline gate bollards on the wall line
-  for (const st of [140.3, 145.1]) {
-    for (const side of [-1, 1]) {
-      const fl3 = frame(st), latB = physEdge(st, side, 0.05), yb = fl3.y;
-      const a = pAbs(st - 0.09, latB, yb), b = pAbs(st + 0.09, latB, yb);
-      addQuad(M.banner.id, st,
-        [[a[0], yb, a[2]], [b[0], yb, b[2]], [b[0], yb + 1.0, b[2]], [a[0], yb + 1.0, a[2]]],
-        [[0, 0], [0.18, 0], [0.18, 1], [0, 1]], [232, 186, 68], nRoad(fl3, side), 0.95, 1);
-      addQuad(M.banner.id, st,
-        [[a[0], yb + 0.62, a[2]], [b[0], yb + 0.62, b[2]], [b[0], yb + 0.86, b[2]], [a[0], yb + 0.86, a[2]]],
-        [[0, 0], [0.18, 0], [0.18, 0.24], [0, 0.24]], [42, 44, 48], nRoad(fl3, side), 0.95, 1);
+  // ------------------------------------------------------- harbour kit
+  function containerAt(s, lat, yBase, len, wid, hgt, col, opt) {
+    opt = opt || {};
+    const sA = s - len / 2, sB = s + len / 2;
+    const latA = lat - wid / 2, latB = lat + wid / 2;
+    const gr = groundRange(sA, sB);
+    const baseY = yBase === undefined ? gr.hi : yBase;
+    plinth(sA, sB, latA, latB, baseY, Math.min(gr.lo - 0.12, baseY - 0.2), [118, 114, 104]);
+    prismBox(sA, sB, latA, latB, baseY, baseY + hgt, M.banner.id, col, { amb: 0.92 });
+    const facing = lat < 0 ? latB : latA;
+    const outDir = lat < 0 ? 1 : -1;
+    for (let r = 0; r < 3; r++) {
+      const rs = sA + len * (r + 0.5) / 3;
+      prismBox(rs - 0.045, rs + 0.045, Math.min(facing + outDir * 0.02, facing + outDir * 0.055),
+        Math.max(facing + outDir * 0.02, facing + outDir * 0.055), baseY + 0.12, baseY + hgt - 0.12,
+        M.banner.id, col.map(function (c) { return Math.round(c * 0.78); }), { amb: 0.86 });
     }
+    const faceLat = facing + outDir * 0.045;
+    addQuad(M.banner.id, s,
+      [pAbs(sA + len * 0.12, faceLat, baseY + 0.35), pAbs(sB - len * 0.42, faceLat, baseY + 0.35),
+       pAbs(sB - len * 0.42, faceLat, baseY + 0.95), pAbs(sA + len * 0.12, faceLat, baseY + 0.95)],
+      [[0, 0], [0.8, 0], [0.8, 0.42], [0, 0.42]], [238, 234, 222], nRoad(frame(s), lat < 0 ? -1 : 1), 0.98, 1);
+    addRect(sA - 0.05, sB + 0.05, Math.min(latA, latB) - 0.05, Math.max(latA, latB) + 0.05);
+    noteModel('container');
   }
-  // container squeeze boxes
-  for (const cfg of [[284.0, 1, 4.0, 2.5, [52, 88, 138]], [289.0, -1, 3.4, 2.35, [166, 102, 52]]]) {
-    const cs = cfg[0], sd = cfg[1], len = cfg[2], hgt = cfg[3], col = cfg[4];
-    const fc = frame(cs);
-    const edge = (sd < 0 ? fc.L : fc.R) + 0.45;
-    const latC = sd * edge;
-    const sA = cs - len / 2, sB = cs + len / 2;
-    const gc = groundRange(sA, sB);
-    const yc = gc.hi;
-    const nR = nRoad(fc, sd);
-    const innerLat = latC - sd * 0.92;
-    const outerLat = latC + sd * 0.92;
-    addRect(sA - 0.05, sB + 0.05, Math.min(innerLat, outerLat), Math.max(innerLat, outerLat));
-    plinth(sA, sB, innerLat, outerLat, yc + 0.10, gc.lo - 0.1, col.map(function (c) { return Math.round(c * 0.78); }));
-    addQuad(M.banner.id, cs,
-      [pAbs(sA, innerLat, yc + 0.1), pAbs(sB, innerLat, yc + 0.1), pAbs(sB, innerLat, yc + hgt), pAbs(sA, innerLat, yc + hgt)],
-      [[0, 0], [len * 0.42, 0], [len * 0.42, hgt * 0.42], [0, hgt * 0.42]], col, nR, 0.92, 1);
-    for (let rb = 0; rb < 3; rb++) {
-      const rs = sA + len * (rb + 0.5) / 3;
-      prismBox(rs - 0.05, rs + 0.05, Math.min(innerLat - sd * 0.045, innerLat + sd * 0.04), Math.max(innerLat - sd * 0.045, innerLat + sd * 0.04),
-        yc + 0.16, yc + hgt - 0.14, M.iron.id, col.map(function (c) { return Math.round(c * 0.72); }), { amb: 0.86 });
-    }
-    addQuad(M.banner.id, sA,
-      [pAbs(sA, innerLat, yc + 0.1), pAbs(sA, latC + sd * 0.92, yc + 0.1), pAbs(sA, latC + sd * 0.92, yc + hgt), pAbs(sA, innerLat, yc + hgt)],
-      [[0, 0], [1.8, 0], [1.8, hgt * 0.8], [0, hgt * 0.8]], col.map(function (c) { return Math.round(c * 0.82); }), nBack(fc), 0.85, 1);
-    addQuad(M.banner.id, sB,
-      [pAbs(sB, innerLat, yc + 0.1), pAbs(sB, latC + sd * 0.92, yc + 0.1), pAbs(sB, latC + sd * 0.92, yc + hgt), pAbs(sB, innerLat, yc + hgt)],
-      [[0, 0], [1.8, 0], [1.8, hgt * 0.8], [0, hgt * 0.8]], col.map(function (c) { return Math.round(c * 0.82); }), nFwd(fc), 0.85, 1);
-    addQuad(M.iron.id, cs,
-      [pAbs(sA, innerLat - sd * 0.05, yc + hgt + 0.02), pAbs(sB, innerLat - sd * 0.05, yc + hgt + 0.02),
-       pAbs(sB, latC + sd * 0.95, yc + hgt + 0.02), pAbs(sA, latC + sd * 0.95, yc + hgt + 0.02)],
-      [[0, 0], [len * 0.4, 0], [len * 0.4, 0.8], [0, 0.8]], [110, 112, 118], [0, 1, 0], 0.94, 1);
-    addQuad(M.banner.id, cs,
-      [pAbs(sA, latC + sd * 0.92, yc + 0.1), pAbs(sB, latC + sd * 0.92, yc + 0.1),
-       pAbs(sB, latC + sd * 0.92, yc + hgt), pAbs(sA, latC + sd * 0.92, yc + hgt)],
-      [[0, 0], [len * 0.42, 0], [len * 0.42, hgt * 0.42], [0, hgt * 0.42]],
-      col.map(function (c) { return Math.round(c * 0.72); }), nRoad(fc, -sd), 0.86, 1);
-    for (const ds of [-len * 0.34, len * 0.34]) {
-      for (const dl of [-0.85, 0.85]) {
-        boxAt(cs + ds, latC + sd * dl, yc + 0.08, 0.11, 0.24, 0.3, M.iron.id, [42, 44, 48]);
+
+  function gantryCraneAt(s, side, sc) {
+    const f = frame(s), edge = side < 0 ? f.L : f.R, ap = apronAt(s, side);
+    const latC = side * (edge + Math.max(1.5, ap * 0.62));
+    const y = f.y;
+    const halfS = 1.9 * sc, halfL = 1.05 * sc, h = 7.2 * sc;
+    for (const ds of [-halfS, halfS]) {
+      for (const dl of [-halfL, halfL]) {
+        tube([pAbs(s + ds, latC + dl, y), pAbs(s + ds, latC + dl, y + h)], function () { return 0.13 * sc; }, 4,
+          M.iron.id, [238, 178, 54], { s: s, amb: 0.95, open: 1 });
       }
     }
-    noteModel('container');
-    const bLat = innerLat - sd * 0.03;
-    const idCols = sd > 0 ? [[236, 232, 220], [188, 56, 46]] : [[236, 232, 220], [226, 182, 66]];
-    addQuad(M.banner.id, cs,
-      [pAbs(sA + 0.32, bLat, yc + 1.0), pAbs(sA + 1.46, bLat, yc + 1.0), pAbs(sA + 1.46, bLat, yc + 1.42), pAbs(sA + 0.32, bLat, yc + 1.42)],
-      [[0, 0], [0.9, 0], [0.9, 0.34], [0, 0.34]], idCols[0], nR, 0.97, 1);
-    addQuad(M.banner.id, cs,
-      [pAbs(sB - 1.38, bLat, yc + 1.0), pAbs(sB - 0.28, bLat, yc + 1.0), pAbs(sB - 0.28, bLat, yc + 1.42), pAbs(sB - 1.38, bLat, yc + 1.42)],
-      [[0, 0], [0.9, 0], [0.9, 0.34], [0, 0.34]], idCols[1], nR, 0.97, 1);
-    for (let ch = 0; ch < 3; ch++) {
-      const sx = sA + len * 0.27 + ch * 0.48;
-      addQuad(M.banner.id, cs,
-        [pAbs(sx, bLat, yc + 0.42), pAbs(sx + 0.26, bLat, yc + 0.42), pAbs(sx + 0.10, bLat, yc + 0.82), pAbs(sx - 0.16, bLat, yc + 0.82)],
-        [[0, 0], [0.26, 0], [0.26, 0.4], [0, 0.4]], [242, 236, 218], nR, 0.98, 1);
+    for (const dl of [-halfL, halfL]) {
+      tube([pAbs(s - halfS, latC + dl, y + h), pAbs(s + halfS, latC + dl, y + h)], function () { return 0.16 * sc; }, 4,
+        M.iron.id, [238, 178, 54], { s: s, amb: 0.95, open: 1 });
     }
-    noteLandmark('carbonaraWorks', cs, sd, 'facade', null, null);
+    for (const ds of [-halfS, halfS]) {
+      tube([pAbs(s + ds, latC - halfL, y + h), pAbs(s + ds, latC + halfL, y + h)], function () { return 0.12 * sc; }, 4,
+        M.iron.id, [226, 164, 46], { s: s, amb: 0.92, open: 1 });
+    }
+    boxAt(s, latC, y + h + 0.05, 0.45 * sc, 0.75 * sc, 0.4 * sc, M.iron.id, [64, 66, 72]);
+    tube([pAbs(s, latC, y + h + 0.1), pAbs(s, latC, y + 3.3 * sc)], function () { return 0.05 * sc; }, 4,
+      M.iron.id, [58, 60, 66], { s: s, amb: 0.85, open: 1 });
+    prismBox(s - 0.8 * sc, s + 0.8 * sc, latC - 0.45 * sc, latC + 0.45 * sc, y + 2.1 * sc, y + 3.3 * sc,
+      M.banner.id, [204, 76, 54], { amb: 0.94 });
+    addRect(s - halfS - 0.1, s + halfS + 0.1, Math.min(latC - halfL, latC + halfL) - 0.1, Math.max(latC - halfL, latC + halfL) + 0.1);
+    noteModel('gantryCrane');
   }
 
-  // --------------------------------------------------------- pass barriers
+  function harbourTunnel(s0, s1) {
+    const step = 2, wallH = 4.15, apex = 0.45;
+    for (let s = s0; s < s1 - 0.01; s += step) {
+      const sb = Math.min(s1, s + step), sm = (s + sb) * 0.5;
+      const fa = frame(s), fb = frame(sb), fm = frame(sm);
+      for (const side of [-1, 1]) {
+        const latA = edgeLat(s, side, 0.12), latB = edgeLat(sb, side, 0.12);
+        addQuad(M.stone.id, sm,
+          [pAbs(s, latA, fa.y - 1.2), pAbs(sb, latB, fb.y - 1.2), pAbs(sb, latB, fb.y + wallH), pAbs(s, latA, fa.y + wallH)],
+          [[s * 0.32, 0], [sb * 0.32, 0], [sb * 0.32, wallH * 0.32], [s * 0.32, wallH * 0.32]],
+          [138, 132, 120], nRoad(fm, side), 0.7, 0.55);
+        addQuad(M.darkStone.id, sm,
+          [pAbs(s, latA, fa.y), pAbs(sb, latB, fb.y), pAbs(sb, latB, fb.y + 1.15), pAbs(s, latA, fa.y + 1.15)],
+          [[s * 0.32, 0], [sb * 0.32, 0], [sb * 0.32, 0.4], [s * 0.32, 0.4]],
+          [112, 106, 96], nRoad(fm, side), 0.68, 0.55);
+      }
+      const aL0 = -(fa.L + 0.12), aR0 = fa.R + 0.12, bL0 = -(fb.L + 0.12), bR0 = fb.R + 0.12;
+      const roofSpans = [[aL0, 0, bL0, 0], [0, aR0, 0, bR0]];
+      for (let k = 0; k < 2; k++) {
+        const sp = roofSpans[k];
+        const yA0 = fa.y + wallH + (k === 1 ? apex : 0), yA1 = fa.y + wallH + (k === 0 ? apex : 0);
+        const yB0 = fb.y + wallH + (k === 1 ? apex : 0), yB1 = fb.y + wallH + (k === 0 ? apex : 0);
+        addQuad(M.darkStone.id, sm,
+          [pAbs(s, sp[0], yA0), pAbs(sb, sp[2], yB0), pAbs(sb, sp[3], yB1), pAbs(s, sp[1], yA1)],
+          [[0, 0], [sb * 0.3, 0], [sb * 0.3, 1.2], [0, 1.2]], [86, 82, 78], [0, -1, 0], 0.62, 0.42);
+      }
+    }
+    for (let s = s0; s <= s1 + 0.01; s += 6) {
+      const f = frame(s), eL = f.L + 0.16, eR = f.R + 0.16;
+      for (const side of [-1, 1]) {
+        prismBox(s - 0.16, s + 0.16, side < 0 ? -(eL + 0.18) : eR, side < 0 ? -eL : eR + 0.18,
+          f.y - 0.2, f.y + wallH + 0.1, M.stone.id, [154, 146, 130], { amb: 0.76, open: 0.6 });
+      }
+      prismBox(s - 0.12, s + 0.12, -(eL + 0.16), eR + 0.16, f.y + wallH - 0.06, f.y + wallH + 0.16,
+        M.stone.id, [148, 140, 126], { amb: 0.72, open: 0.55, bottom: true });
+    }
+    for (let s = s0 + 5; s < s1 - 2; s += 9) {
+      const f = frame(s), y = f.y + 3.95;
+      boxAt(s, 0, y, 0.10, 0.10, 0.30, M.iron.id, [54, 54, 58]);
+      boxAt(s, 0, y - 0.30, 0.22, 0.22, 0.34, M.glass.id, moodColor([255, 214, 126], [255, 226, 150]));
+      for (const side of [-1, 1]) {
+        const lat = edgeLat(s, side, -0.18);
+        boxAt(s, lat, f.y + 1.62, 0.06, 0.06, 0.12, M.iron.id, [52, 52, 58]);
+        boxAt(s, lat, f.y + 1.74, 0.14, 0.14, 0.26, M.glass.id, moodColor([255, 198, 108], [255, 218, 142]));
+      }
+    }
+    for (const sp of [s0, s1]) {
+      const f = frame(sp);
+      for (const side of [-1, 1]) {
+        const lat = side * ((side < 0 ? f.L : f.R) + 0.42);
+        boxAt(sp, lat, f.y - 0.3, 0.34, 0.45, wallH + 0.95, M.stone.id, [170, 160, 142]);
+      }
+      const topY = f.y + wallH + 0.2;
+      prismBox(sp - 0.42, sp + 0.42, -(f.L + 0.55), f.R + 0.55, topY, topY + 0.55, M.stone.id,
+        [160, 150, 134], { amb: 0.86, bottom: true });
+    }
+    noteLandmark('muraTunnel', (s0 + s1) / 2, -1, 'overhead', null, wallH);
+    noteModel('tunnel');
+  }
+
+  function harbourTrestle(s0, s1) {
+    for (const side of [-1, 1]) {
+      let prev = null;
+      for (let s = s0 + 0.6; s <= s1 - 0.2; s += 1.8) {
+        const f = frame(s), lat = edgeLat(s, side, 0.12);
+        const a = pAbs(s - 0.06, lat, f.y), b = pAbs(s + 0.06, lat, f.y);
+        withBridge('harbourTrestle', function () {
+          addQuad(M.wood.id, s,
+            [[a[0], f.y, a[2]], [b[0], f.y, b[2]], [b[0], f.y + 1.05, b[2]], [a[0], f.y + 1.05, a[2]]],
+            [[0, 0], [0.08, 0], [0.08, 1], [0, 1]], [98, 74, 48], nRoad(f, side), 0.9, 1);
+          if (prev !== null) {
+            const fa = frame(prev), la = edgeLat(prev, side, 0.12);
+            addQuad(M.wood.id, s,
+              [pAbs(prev, la, fa.y + 1.02), pAbs(s, lat, f.y + 1.02), pAbs(s, lat, f.y + 1.13), pAbs(prev, la, fa.y + 1.13)],
+              [[0, 0], [0.4, 0], [0.4, 0.1], [0, 0.1]], [120, 88, 54], nRoad(f, side), 0.95, 1);
+          }
+        });
+        prev = s;
+      }
+    }
+    for (let s = s0 + 1.5; s < s1; s += 6) {
+      const f = frame(s);
+      for (const side of [-1, 1]) {
+        const lat = edgeLat(s, side, 0.35);
+        const a = pAbs(s - 0.18, lat, f.y), b = pAbs(s + 0.18, lat, f.y);
+        addQuad(M.wood.id, s,
+          [[a[0], f.y - 7.0, a[2]], [b[0], f.y - 7.0, b[2]], [b[0], f.y, b[2]], [a[0], f.y, a[2]]],
+          [[0, 0], [0.12, 0], [0.12, 4.2], [0, 4.2]], [86, 64, 42], nRoad(f, side), 0.86, 1);
+      }
+      const lA = pAbs(s - 0.25, edgeLat(s, -1, 0.3), f.y - 0.2), rA = pAbs(s - 0.25, edgeLat(s, 1, 0.3), f.y - 0.2);
+      const lB = pAbs(s + 0.25, edgeLat(s, -1, 0.3), f.y - 4.8), rB = pAbs(s + 0.25, edgeLat(s, 1, 0.3), f.y - 4.8);
+      addQuad(M.wood.id, s,
+        [[lB[0], lB[1], lB[2]], [rB[0], rB[1], rB[2]], [rA[0], rA[1], rA[2]], [lA[0], lA[1], lA[2]]],
+        [[0, 0], [1.4, 0], [1.4, 0.3], [0, 0.3]], [90, 68, 46], nFwd(f), 0.85, 1);
+    }
+    for (const sp of [s0 + 0.5, s1 - 0.5]) {
+      const s = sp, f = frame(s);
+      for (const side of [-1, 1]) {
+        const lat = edgeLat(s, side, 0.18);
+        tube([pAbs(s, lat, f.y), pAbs(s, lat, f.y + 4.4)], function () { return 0.09; }, 4,
+          M.iron.id, [74, 76, 82], { s: s, amb: 0.9, open: 1 });
+      }
+      addQuad(M.banner.id, s,
+        [pAbs(s - 0.04, -(f.L + 0.18), f.y + 4.28), pAbs(s - 0.04, f.R + 0.18, f.y + 4.28),
+         pAbs(s - 0.04, f.R + 0.18, f.y + 5.02), pAbs(s - 0.04, -(f.L + 0.18), f.y + 5.02)],
+        [[0, 0], [2.2, 0], [2.2, 0.5], [0, 0.5]], [38, 92, 110], nBack(f), 0.98, 1);
+      pixelBannerLine(s === s0 + 0.5 ? 'PORTO' : 'MARE', s - 0.05, 0, f.y + 4.46, 0.055, 0.055, M.banner.id, [246, 240, 220], -0.06);
+    }
+    // Suspension stays from the end masts down to the deck edge; they flex with the deck.
+    withBridge('harbourTrestle', function () {
+      for (const side of [-1, 1]) {
+        const fa = frame(s0 + 0.5), fb = frame(s1 - 0.5);
+        const la = edgeLat(s0 + 0.5, side, 0.18), lb = edgeLat(s1 - 0.5, side, 0.18);
+        const topA = pAbs(s0 + 0.5, la, fa.y + 4.25), topB = pAbs(s1 - 0.5, lb, fb.y + 4.25);
+        for (const u of [0.36, 0.64]) {
+          const ss = s0 + (s1 - s0) * u, f = frame(ss), lat = edgeLat(ss, side, 0.12);
+          const deckPt = pAbs(ss, lat, f.y + 1.02);
+          tube([topA, deckPt], function (t) { return 0.03 + 0.014 * (1 - t); }, 4, M.iron.id, [98, 78, 54], { s: ss, amb: 0.9, open: 1 });
+          tube([topB, deckPt], function (t) { return 0.03 + 0.014 * t; }, 4, M.iron.id, [98, 78, 54], { s: ss, amb: 0.9, open: 1 });
+        }
+      }
+    });
+    noteLandmark('harbourTrestle', (s0 + s1) / 2, -1, 'ground', null, null);
+    noteModel('trestle');
+  }
+
+  function ferrisWheelAt(s, latC, baseY, R) {
+    const hubY = baseY + R + 1.5;
+    for (const sd of [-1, 1]) {
+      tube([pAbs(s + sd * 1.7, latC, baseY), pAbs(s, latC, hubY)], function () { return 0.16; }, 4,
+        M.iron.id, [226, 228, 232], { s: s, amb: 0.95, open: 1 });
+      tube([pAbs(s + sd * 1.7, latC - 1.2, baseY), pAbs(s, latC, hubY)], function () { return 0.12; }, 4,
+        M.iron.id, [226, 228, 232], { s: s, amb: 0.95, open: 1 });
+      tube([pAbs(s + sd * 1.7, latC + 1.2, baseY), pAbs(s, latC, hubY)], function () { return 0.12; }, 4,
+        M.iron.id, [226, 228, 232], { s: s, amb: 0.95, open: 1 });
+    }
+    const hub = pAbs(s, latC, hubY);
+    const fWheel = frame(s);
+    const wheelSpeed = 0.32;
+    const axleAxis = [-Math.sin(fWheel.h), 0, Math.cos(fWheel.h)];
+    const latVec = [Math.cos(fWheel.h), 0, Math.sin(fWheel.h)];
+    const upVec = [0, 1, 0];
+    beginFestival('ferrisWheel', hub, 'axle', {
+      phase: 0,
+      axle: { axis: axleAxis, speed: wheelSpeed }
+    });
+    const N = 20, rim = [], inner = [];
+    for (let i = 0; i <= N; i++) {
+      const a = i / N * Math.PI * 2;
+      rim.push(pAbs(s, latC + Math.cos(a) * R, hubY + Math.sin(a) * R));
+      inner.push(pAbs(s, latC + Math.cos(a) * R * 0.72, hubY + Math.sin(a) * R * 0.72));
+    }
+    tube(rim, function () { return 0.11; }, 3, M.iron.id, [238, 240, 244], { s: s, amb: 1.04, open: 1 });
+    tube(inner, function () { return 0.06; }, 3, M.glass.id, [255, 232, 150], { s: s, amb: 1.12, open: 1 });
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2;
+      const lx = latC + Math.cos(a) * R, ly = hubY + Math.sin(a) * R;
+      tube([pAbs(s, latC, hubY), pAbs(s, lx, ly)], function () { return 0.055; }, 3,
+        M.iron.id, [236, 238, 242], { s: s, amb: 1.0, open: 1 });
+    }
+    boxAt(s, latC, hubY - 0.28, 0.42, 0.5, 0.56, M.iron.id, [202, 204, 210]);
+    endFestival();
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2;
+      const lx = latC + Math.cos(a) * R, ly = hubY + Math.sin(a) * R;
+      const col = [[208, 74, 58], [242, 196, 72], [66, 124, 150], [70, 142, 110]][i % 4];
+      beginFestival('ferrisCabin' + i, pAbs(s, lx, ly), 'orbit', {
+        phase: 0,
+        orbit: { center: hub, lat: latVec, up: upVec, radius: R, angle0: a, speed: wheelSpeed }
+      });
+      boxAt(s, lx, ly - 0.52, 0.34, 0.36, 0.48, M.banner.id, col);
+      boxAt(s, lx, ly + 0.02, 0.25, 0.27, 0.08, M.iron.id, [60, 62, 68]);
+      endFestival();
+    }
+    const pierBot = SEA_Y - 0.5;
+    plinth(s - 2.6, s + 2.6, latC - R * 0.78, latC + R * 0.78, baseY + 0.04, pierBot, [158, 150, 134]);
+    for (const dl of [-R * 0.6, 0, R * 0.6]) {
+      const p0 = pAbs(s - 2.35, latC + dl, baseY - 1.2), p1 = pAbs(s + 2.35, latC + dl, baseY - 1.2);
+      addQuad(M.stone.id, s,
+        [p0, p1, pAbs(s + 2.35, latC + dl, baseY - 4.8), pAbs(s - 2.35, latC + dl, baseY - 4.8)],
+        [[0, 0], [2.2, 0], [2.2, 1.6], [0, 1.6]], [112, 106, 96], nRoad(frame(s), 1), 0.84, 1);
+    }
+    foamRing(s, latC, R * 0.92, 0xfeA1);
+    addRect(s - 2.6, s + 2.6, latC - R * 0.78 - 0.1, latC + R * 0.78 + 0.1);
+    noteLandmark('portoFerris', s, 1, 'ground', frameClear(s - 2.6, s + 2.6, latC - R * 0.78, latC + R * 0.78, 1), null);
+    noteSpec();
+    noteModel('ferrisWheel');
+  }
+
+  function sailShadeAt(s, latC, side) {
+    const f = frame(s);
+    const gr = groundRange(s - 2.2, s + 2.2);
+    const y = gr.hi;
+    const poles = [[s - 1.9, latC - 1.5, 3.1], [s + 1.9, latC - 1.5, 2.5], [s, latC + 1.7, 4.3]];
+    for (const p of poles) {
+      tube([pAbs(p[0], p[1], y - 0.1), pAbs(p[0], p[1], y + p[2])], function (t) { return 0.09 - 0.025 * t; }, 4,
+        M.wood.id, [92, 72, 50], { s: s, amb: 0.9, open: 1 });
+    }
+    const a = pAbs(poles[0][0], poles[0][1], y + poles[0][2]);
+    const b = pAbs(poles[1][0], poles[1][1], y + poles[1][2]);
+    const c = pAbs(poles[2][0], poles[2][1], y + poles[2][2]);
+    const midAB = pAbs(s, latC - 1.35, y + 2.6);
+    addTri(M.banner.id, s, [a, b, midAB], [[0, 0], [1.4, 0], [0.7, 0.42]], [238, 232, 214], [0, 1, 0], 1.02, 1);
+    addTri(M.banner.id, s, [a, midAB, c], [[0, 0], [0.7, 0.42], [0.4, 1]], [228, 218, 196], [0, 1, 0], 1.02, 1);
+    addTri(M.banner.id, s, [midAB, b, c], [[0.7, 0.42], [1.4, 0], [0.8, 1]], [236, 226, 204], [0, 1, 0], 1.02, 1);
+    addTri(M.banner.id, s, [a, c, midAB], [[0, 0], [0.4, 1], [0.7, 0.42]], [206, 194, 172], [0, -1, 0], 0.82, 1);
+    addTri(M.banner.id, s, [midAB, c, b], [[0.7, 0.42], [0.8, 1], [1.4, 0]], [206, 194, 172], [0, -1, 0], 0.82, 1);
+    addRect(s - 2.1, s + 2.1, Math.min(latC - 1.6, latC + 1.8), Math.max(latC - 1.6, latC + 1.8));
+    noteModel('sailShade');
+  }
+
+  function lanternaAt(s, d) {
+    const latL = seaLat(s, d, 1);
+    const rockPts = [];
+    for (let i = 0; i <= 2; i++) rockPts.push(pAbs(s, latL, SEA_Y - 0.4 + i * 2.8));
+    tube(rockPts, function (t) { return 5.6 - t * 2.0; }, 7, M.stone.id,
+      function (i) { return i === 0 ? [80, 78, 74] : [108, 102, 92]; }, { s: s, amb: 0.86, open: 1 });
+    const baseY = SEA_Y + 5.0, topY = -13.5;
+    const tw = [];
+    for (let i = 0; i <= 12; i++) tw.push(pAbs(s, latL, baseY + (topY - baseY) * i / 12));
+    tube(tw, function (t) { return 3.0 - 0.95 * t; }, 8, M.stone.id, function (i) {
+      return Math.floor(i / 2) % 2 === 0 ? [238, 232, 216] : [196, 72, 58];
+    }, { s: s, amb: 0.98, open: 1 });
+    tube([pAbs(s, latL, topY), pAbs(s, latL, topY + 1.7)], function (t) { return t < 0.45 ? 3.3 : 2.1; }, 8, M.stone.id, [228, 220, 202], { s: s, amb: 0.96, open: 1 });
+    tube([pAbs(s, latL, topY + 1.7), pAbs(s, latL, topY + 2.1)], function () { return 1.45; }, 8, M.stone.id, [238, 232, 214], { s: s, amb: 0.96, open: 1 });
+    const lampY = topY + 3.9;
+    tube([pAbs(s, latL, topY + 2.1), pAbs(s, latL, topY + 5.7)], function () { return 1.35; }, 8, M.glass.id, moodColor([255, 238, 170], [255, 234, 160]), { s: s, amb: 1.2, open: 1 });
+    tube([pAbs(s, latL, topY + 5.7), pAbs(s, latL, topY + 8.4)], function (t) { return 1.85 - 1.75 * t; }, 8, M.roof.id, [96, 108, 122], { s: s, amb: 0.95, open: 1 });
+    tube([pAbs(s, latL, topY + 8.4), pAbs(s, latL, topY + 9.9)], function (t) { return 0.5 - 0.32 * t; }, 6, M.glass.id, moodColor([255, 220, 104], [255, 230, 132]), { s: s, amb: 1.22, open: 1 });
+    beginFestival('lanternaBeam', pAbs(s, latL, lampY), 'loop', {
+      phase: 0.4,
+      loop: { turn: 0.8, heave: 0, sway: 0, roll: 0, pitch: 0, freq: 1, pulse: 0 }
+    });
+    for (const dir of [1, -1]) {
+      addQuad(M.glass.id, s,
+        [pAbs(s, latL, lampY), pAbs(s, latL + dir * 2.0, lampY - 0.55),
+         pAbs(s, latL + dir * 14, lampY - 5.5), pAbs(s, latL + dir * 14, lampY - 2.6)],
+        [[0, 0], [0.2, 0], [1, 0.2], [1, 0.8]], [255, 242, 184], [0, 0.5, 1], 1.25, 1);
+    }
+    endFestival();
+    foamRing(s, latL, 7.6, 0x1a2);
+    noteLandmark('lanterna', s, 1, 'sea', 12, null);
+    noteSpec();
+    noteModel('lighthouse');
+  }
+
+  // --------------------------------------------------------- start & Righi terrace
   for (const side of [-1, 1]) {
-    barrierRun(6.5, 21.5, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.05, h: 0.82, cols: [[232, 228, 216], [182, 52, 42]], postEvery: 2 });
-    barrierRun(64, 108, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.3, h: 0.86 });
-    barrierRun(148.2, 154, side, function (s) { return physEdge(s, side, 0.07); }, { h: 0.86 });
+    barrierRun(1.0, 21.5, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.05, h: 0.82, cols: [[232, 228, 216], [182, 52, 42]], postEvery: 2 });
+    barrierRun(21.5, 30, side, function (s) { return physEdge(s, side, 0.07); }, { step: 0.95, h: 0.88, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [226, 182, 66]] });
+    barrierRun(70, 78, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.2, h: 0.86 });
   }
-  // start terrace hoarding boards on the ramp are the barrier run above
-
-  // Mura Nuove bastion wall (left side, from the gate at 29.7 to 62)
-  muraWall(29.7, 62, -1);
-  muraGate(29.7);
+  balustradeRun(0.4, 26, 1, function (s) { return apronAt(s, 1) + 0.08; }, 1.0, [166, 160, 148]);
+  balustradeRun(0.4, 26, -1, function (s) { return apronAt(s, -1) + 0.08; }, 1.0, [166, 160, 148]);
 
   // Start terrace: level stone platform carries the funicular cabin and canopy.
   {
@@ -4090,282 +3843,242 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     plinth(p0, p1, l0, l1, baseY, botY, [150, 144, 132]);
     funicularAt(pm, baseY);
     startCanopy(pm, baseY);
+    noteLandmark('righiTerrace', pm, -1, 'ground', frameClear(1, 25, -(frame(13).L + 0.8), -(frame(13).L + 1.9), -1), null);
   }
+  // terrace props on the open left lookout and around the funicular
+  lampAt(5.5, -(frame(5.5).L + apronAt(5.5, -1) - 0.45), -1);
+  lampAt(18.5, -(frame(18.5).L + apronAt(18.5, -1) - 0.45), -1);
+  planterAt(22.8, -(frame(22.8).L + apronAt(22.8, -1) - 0.5), [64, 94, 60]);
+  addTree(21.0, -1, frame(21.0).L + Math.max(0.5, apronAt(21.0, -1) - 0.55), 0.95, 3);
+  cafeTable(8.2, -(frame(8.2).L + 1.35), [58, 88, 126]);
 
-  // Start terrace parapet (open right side)
-  balustradeRun(0.4, 26, 1, function (s) { return apronAt(s, 1) + 0.08; }, 1.0, [166, 160, 148]);
-
-  // --------------------------------------------- Righi trestle roller beat
-  rampFascia(JR.start, JR.end, [[112, 90, 66], [196, 188, 172], [98, 78, 58], [176, 64, 52]]);
-  paintFeature(JR, JR.start - 0.6, JR.end + 0.5, false);
-  for (const side of [-1, 1]) {
-    barrierRun(21.5, 29.8, side, function (s) { return physEdge(s, side, 0.07); }, { step: 0.95, h: 0.88, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [226, 182, 66]] });
-  }
-  for (const ss of [JR.lip + 0.25, (JR.lip + JR.landing) * 0.5, JR.landing - 0.20]) {
-    const f = frame(ss), deckH = deckHeightAt(ss), groundY = f.y - deckH;
-    const halfW = Math.max(0.45, Math.min(f.pL, f.pR) - 0.02);
-    boxAt(ss, 0, groundY + deckH * 0.42, halfW, 0.10, deckH * 0.42, M.wood.id, [98, 72, 44]);
+  // --------------------------------------------- Righi Kicker beat
+  {
+    const j = JR, a0 = Math.max(0, j.start - 2.2), a1 = j.end + 1.6;
+    rampFascia(j.start, j.end, [[112, 90, 66], [196, 188, 172], [98, 78, 58], [176, 64, 52]]);
+    paintFeature(j, a0, a1, false);
     for (const side of [-1, 1]) {
-      const lat = side * ((side < 0 ? f.pL : f.pR) + 0.17);
-      boxAt(ss, lat, groundY - 0.08, 0.055, 0.065, Math.max(0.28, deckH + 0.04), M.wood.id, [86, 60, 38]);
-      addRect(ss - 0.08, ss + 0.08, Math.min(lat - 0.07, lat + 0.07), Math.max(lat - 0.07, lat + 0.07));
-      addQuad(M.wood.id, ss,
-        [pAbs(ss - 0.04, lat, groundY + 0.02), pAbs(ss + 0.04, lat, groundY + 0.02),
-         pAbs(ss + 0.04, lat, groundY + Math.max(0.18, deckH * 0.52)), pAbs(ss - 0.04, lat, groundY + Math.max(0.18, deckH * 0.52))],
-        [[0, 0], [0.08, 0], [0.08, 0.28], [0, 0.28]], [18, 18, 20], nRoad(f, side), 0.86, 1);
+      barrierRun(a0, a1, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.0, h: 0.9, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [226, 182, 66]] });
+    }
+    for (const ss of [j.lip + 0.25, (j.lip + j.landing) * 0.5, j.landing - 0.20]) {
+      const f = frame(ss), deckH = deckHeightAt(ss), groundY = f.y - deckH;
+      const halfW = Math.max(0.45, Math.min(f.pL, f.pR) - 0.02);
+      boxAt(ss, 0, groundY + deckH * 0.42, halfW, 0.10, deckH * 0.42, M.wood.id, [98, 72, 44]);
+      for (const side of [-1, 1]) {
+        const lat = side * ((side < 0 ? f.pL : f.pR) + 0.17);
+        boxAt(ss, lat, groundY - 0.08, 0.055, 0.065, Math.max(0.28, deckH + 0.04), M.wood.id, [86, 60, 38]);
+      }
+    }
+    for (const side of [-1, 1]) {
+      const f = frame(j.lip);
+      const lat = physEdge(j.lip, side, 0.2);
+      const a = pAbs(j.lip, lat - 0.03, f.y + 0.92), b = pAbs(j.lip, lat + 0.03, f.y + 0.92);
+      addQuad(M.wood.id, j.lip, [[a[0], f.y + 0.92, a[2]], [b[0], f.y + 0.92, b[2]], [b[0], f.y + 3.5, b[2]], [a[0], f.y + 3.5, a[2]]],
+        [[0, 0], [0.06, 0], [0.06, 1.2], [0, 1.2]], [82, 62, 42], nBack(f), 0.9);
+      const pa = pAbs(j.lip, lat, f.y + 3.45), pb = pAbs(j.lip, lat + side * 0.9, f.y + 3.1), pc = pAbs(j.lip, lat, f.y + 2.8);
+      addTri(M.banner.id, j.lip, [pa, pb, pc], [[0, 0], [0.4, 0], [0, 0.3]], [186, 52, 42], nBack(f), 1);
     }
   }
-  for (const ss of [JR.lip + 0.45, (JR.lip + JR.landing) * 0.5, JR.landing - 0.35]) {
-    const f = frame(ss), top = f.y + 0.012;
-    const halfW = Math.max(0.45, Math.min(f.pL, f.pR) - 0.03);
-    addQuad(M.wood.id, ss,
-      [pAbs(ss - 0.12, -halfW, top), pAbs(ss + 0.12, -halfW, top), pAbs(ss + 0.12, halfW, top), pAbs(ss - 0.12, halfW, top)],
-      [[0, 0], [0.12, 0], [0.12, 1.2], [0, 1.2]], [88, 62, 40], [0, 1, 0], 0.92, 1);
-  }
-  noteLandmark('righiTrestle', (JR.start + JR.end) * 0.5, 1, 'facade', null, null);
 
-  // ------------------------------------------------------- jump 1 set piece
-  rampFascia(J1.start, J1.end, [[112, 90, 66], [196, 188, 172], [98, 78, 58], [176, 64, 52]]);
-  paintFeature(J1, J1.start - 5, J1.end + 2.2, false);
-  for (const side of [-1, 1]) {
-    barrierRun(J1.start - 5, J1.end + 2.2, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.1, h: 0.92, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [226, 182, 66]] });
-  }
-  trussArch((J1.lip + J1.landing) / 2, 5.35, 7);
-  // lip flags
-  for (const side of [-1, 1]) {
-    const f = frame(J1.lip);
-    const lat = physEdge(J1.lip, side, 0.2);
-    const a = pAbs(J1.lip, lat - 0.03, f.y + 0.92), b = pAbs(J1.lip, lat + 0.03, f.y + 0.92);
-    addQuad(M.wood.id, J1.lip, [[a[0], f.y + 0.92, a[2]], [b[0], f.y + 0.92, b[2]], [b[0], f.y + 3.5, b[2]], [a[0], f.y + 3.5, a[2]]],
-      [[0, 0], [0.06, 0], [0.06, 1.2], [0, 1.2]], [82, 62, 42], nBack(f), 0.9);
-    const pa = pAbs(J1.lip, lat, f.y + 3.45), pb = pAbs(J1.lip, lat + side * 0.9, f.y + 3.1), pc = pAbs(J1.lip, lat, f.y + 2.8);
-    addTri(M.banner.id, J1.lip, [pa, pb, pc], [[0, 0], [0.4, 0], [0, 0.3]], [186, 52, 42], nBack(f), 1);
-  }
+  // --------------------------------------------- Mura Tunnel & boardwalk trestle
+  harbourTunnel(BRIDGE[0], BRIDGE[1]);
+  harbourTrestle(TRESTLE[0], TRESTLE[1]);
 
-  // ------------------------------------------------ Spianata kicker set piece
-  rampFascia(J3.start, J3.end, [[108, 86, 64], [190, 182, 166], [96, 76, 56], [56, 84, 122]]);
-  paintFeature(J3, J3.start - 1, J3.end + 1.4, false);
-  for (const side of [-1, 1]) {
-    barrierRun(J3.start - 1, J3.end + 1.4, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.05, h: 0.9, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [58, 88, 126]] });
-  }
-  trussArch((J3.lip + J3.landing) / 2, 5.0, 7);
-  for (const side of [-1, 1]) {
-    const f = frame(J3.lip);
-    const lat = physEdge(J3.lip, side, 0.2);
-    const a = pAbs(J3.lip, lat - 0.03, f.y + 0.94), b = pAbs(J3.lip, lat + 0.03, f.y + 0.94);
-    addQuad(M.wood.id, J3.lip, [[a[0], f.y + 0.94, a[2]], [b[0], f.y + 0.94, b[2]], [b[0], f.y + 3.4, b[2]], [a[0], f.y + 3.4, a[2]]],
-      [[0, 0], [0.06, 0], [0.06, 1.2], [0, 1.2]], [82, 62, 42], nBack(f), 0.9);
-    const pa = pAbs(J3.lip, lat, f.y + 3.35), pb = pAbs(J3.lip, lat + side * 0.85, f.y + 3.0), pc = pAbs(J3.lip, lat, f.y + 2.7);
-    addTri(M.banner.id, J3.lip, [pa, pb, pc], [[0, 0], [0.4, 0], [0, 0.3]], [58, 88, 126], nBack(f), 1);
+  // --------------------------------------------- Canal Gap set piece
+  {
+    const j = J1, a0 = Math.max(0, j.start - 2.2), a1 = j.end + 1.6;
+    rampFascia(j.start, j.end, [[112, 90, 66], [196, 188, 172], [98, 78, 58], [176, 64, 52]]);
+    paintFeature(j, a0, a1, false);
+    for (const side of [-1, 1]) {
+      barrierRun(a0, a1, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.1, h: 0.92, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [226, 182, 66]] });
+    }
+    trussArch((j.lip + j.landing) / 2, 5.85, 9);
+    for (const side of [-1, 1]) {
+      const f = frame(j.lip);
+      const lat = physEdge(j.lip, side, 0.2);
+      const a = pAbs(j.lip, lat - 0.03, f.y + 0.92), b = pAbs(j.lip, lat + 0.03, f.y + 0.92);
+      addQuad(M.wood.id, j.lip, [[a[0], f.y + 0.92, a[2]], [b[0], f.y + 0.92, b[2]], [b[0], f.y + 3.5, b[2]], [a[0], f.y + 3.5, a[2]]],
+        [[0, 0], [0.06, 0], [0.06, 1.2], [0, 1.2]], [82, 62, 42], nBack(f), 0.9);
+      const pa = pAbs(j.lip, lat, f.y + 3.45), pb = pAbs(j.lip, lat + side * 0.9, f.y + 3.1), pc = pAbs(j.lip, lat, f.y + 2.8);
+      addTri(M.banner.id, j.lip, [pa, pb, pc], [[0, 0], [0.4, 0], [0, 0.3]], [186, 52, 42], nBack(f), 1);
+    }
+    noteLandmark('canalGap', (j.lip + j.landing) / 2, 1, 'facade', null, null);
   }
 
-  // ------------------------------------------------ Spianata Castelletto
-  balustradeRun(156, 222, 1, function (s) { return apronAt(s, 1) + 0.08; }, 1.05, [170, 164, 152]);
-  for (const us of [160, 169, 178, 187, 206, 214, 220]) {
+  // --------------------------------------------- approach to Piazza del Porto
+  for (const side of [-1, 1]) {
+    barrierRun(153.8, 182, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.5, h: 0.86, postEvery: 2 });
+    barrierRun(182, 225.8, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.5, h: 0.86, postEvery: 2 });
+  }
+
+  // ------------------------------------------------ Piazza del Porto
+  noteLandmark('piazzaDelPorto', 205, 1, 'ground', null, null);
+  balustradeRun(186, 200, 1, function (s) { return apronAt(s, 1) + 0.08; }, 1.05, [170, 164, 152]);
+  balustradeRun(208, 222, 1, function (s) { return apronAt(s, 1) + 0.08; }, 1.05, [170, 164, 152]);
+  for (const us of [187.5, 216, 221]) {
     const fu = frame(us);
     const latU = fu.R + apronAt(us, 1) + 0.08;
-    landmarkRect('spianataBelvedere', us - 0.20, us + 0.20, latU - 0.20, latU + 0.20, 1, 'ground');
+    landmarkRect('piazzaBelvedere', us - 0.20, us + 0.20, latU - 0.20, latU + 0.20, 1, 'ground');
     urnAt(us, latU, fu.y + 1.05, 0.95);
   }
-  sightFrameAt(196);
-  for (const side of [-1, 1]) {
-    barrierRun(164.2, 222.5, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.5, h: 0.86, postEvery: 2 });
-  }
-  // piazza props on the open right apron
-  stallAt(170, frame(170).R + 2.6);
-  stallAt(183, frame(183).R + 2.7);
-  stallAt(216, frame(216).R + 2.5);
-  bandstandAt(191, frame(191).R + 2.35);
-  fountainAt(204, frame(204).R + 2.2);
-  umbrellaAt(162, frame(162).R + 3.2, [196, 60, 48], [232, 228, 214]);
-  umbrellaAt(176, frame(176).R + 3.3, [66, 104, 140], [232, 228, 214]);
-  umbrellaAt(195, frame(195).R + 3.4, [196, 60, 48], [232, 228, 214]);
-  umbrellaAt(214, frame(214).R + 3.1, [226, 182, 66], [232, 228, 214]);
-  addTree(160, 1, frame(160).R + 3.7, 1.15, 0);
-  addTree(174, 1, frame(174).R + 3.6, 1.25, 1);
-  addTree(198, 1, frame(198).R + 3.75, 1.2, 2);
-  addTree(210, 1, frame(210).R + 3.3, 1.1, 0);
-  addTree(216.5, 1, frame(216.5).R + Math.max(0.45, apronAt(216.5, 1) - 0.65), 1.2, 1);
-  addTree(23, 1, frame(23).R + 2.75, 1.05, 0);
-  planterAt(164, frame(164).R + apronAt(164, 1) - 0.55, [58, 88, 126]);
-  planterAt(186, frame(186).R + apronAt(186, 1) - 0.55, [64, 94, 60]);
-  planterAt(208, frame(208).R + apronAt(208, 1) - 0.55, [178, 78, 118]);
-  planterAt(218, frame(218).R + Math.max(0.55, apronAt(218, 1) - 0.55), [64, 94, 60]);
-  lampAt(158, frame(158).R + apronAt(158, 1) - 0.5, 1);
-  lampAt(173, frame(173).R + apronAt(173, 1) - 0.5, 1);
-  lampAt(189, frame(189).R + apronAt(189, 1) - 0.5, 1);
-  lampAt(206, frame(206).R + apronAt(206, 1) - 0.5, 1);
-  lampAt(219.5, frame(219.5).R + Math.max(0.45, apronAt(219.5, 1) - 0.5), 1);
-  benchAt(169, frame(169).R + 3.85, 1);
-  benchAt(181, frame(181).R + 3.85, 1);
-  benchAt(201, frame(201).R + 3.85, 1);
-  cafeTable(160.6, frame(160.6).R + 2.15, [196, 60, 48]);
-  cafeTable(166.8, frame(166.8).R + 2.1, [58, 88, 126]);
-  cafeTable(178.6, frame(178.6).R + 2.15, [226, 182, 66]);
-  cafeTable(194.4, frame(194.4).R + 1.75, [66, 104, 140]);
-  cafeTable(213.6, frame(213.6).R + 1.9, [196, 60, 48]);
+  sightFrameAt(197);
+  // stalls, bandstand, fountain and café terraces on the piazza aprons
+  stallAt(188, frame(188).R + 2.55);
+  stallAt(218, frame(218).R + 2.55);
+  stallAt(212, -(frame(212).L + 2.35));
+  bandstandAt(193, frame(193).R + 2.55);
+  fountainAt(210, frame(210).R + 2.35);
+  umbrellaAt(186.4, frame(186.4).R + 3.65, [196, 60, 48], [232, 228, 214]);
+  umbrellaAt(214.8, frame(214.8).R + 3.6, [66, 104, 140], [232, 228, 214]);
+  umbrellaAt(221.2, frame(221.2).R + 3.25, [226, 182, 66], [232, 228, 214]);
+  umbrellaAt(190.5, -(frame(190.5).L + 2.4), [196, 60, 48], [232, 228, 214]);
+  addTree(186.2, 1, frame(186.2).R + Math.max(0.5, apronAt(186.2, 1) - 0.55), 1.05, 3);
+  addTree(223.2, 1, frame(223.2).R + Math.max(0.5, apronAt(223.2, 1) - 0.55), 1.1, 3);
+  addTree(200.5, -1, frame(200.5).L + 2.55, 1.05, 1);
+  planterAt(191.5, frame(191.5).R + apronAt(191.5, 1) - 0.55, [58, 88, 126]);
+  planterAt(217.0, -(frame(217.0).L + apronAt(217.0, -1) - 0.55), [64, 94, 60]);
+  lampAt(185.5, frame(185.5).R + apronAt(185.5, 1) - 0.5, 1);
+  lampAt(205.5, frame(205.5).R + apronAt(205.5, 1) - 0.5, 1);
+  lampAt(216.2, frame(216.2).R + apronAt(216.2, 1) - 0.5, 1);
+  lampAt(195.5, -(frame(195.5).L + apronAt(195.5, -1) - 0.5), -1);
+  lampAt(219.5, -(frame(219.5).L + Math.max(0.45, apronAt(219.5, -1) - 0.5)), -1);
+  benchAt(186.4, -(frame(186.4).L + 2.85), -1);
+  benchAt(217.8, -(frame(217.8).L + 2.85), -1);
+  cafeTable(187.8, -(frame(187.8).L + 1.6), [58, 88, 126]);
+  cafeTable(201.0, -(frame(201.0).L + 1.7), [196, 60, 48]);
+  cafeTable(209.2, -(frame(209.2).L + 1.6), [226, 182, 66]);
+  cafeTable(212.2, frame(212.2).R + 3.5, [66, 104, 140]);
+  ferrisWheelAt(204, frame(204).R + apronAt(204, 1) + 2.4, surface(204) + 0.06, 4.1);
 
-  // ------------------------------------------------ jump 2 set piece
-  rampFascia(J2.start, J2.end, [[104, 84, 62], [176, 168, 152], [92, 74, 54], [58, 88, 126], [112, 90, 66]]);
-  paintFeature(J2, J2.start - 2.6, J2.end + 2.4, false);
-  for (const side of [-1, 1]) {
-    barrierRun(J2.start - 2.6, J2.end + 2.4, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.1, h: 0.94, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [58, 88, 126]] });
-  }
-  trussArch((J2.lip + J2.landing) / 2, 6.15, 9);
-  scaffoldAt(274.5, 279.8, 1);
-  // container and service van on the right-hand apron bay
+  // ------------------------------------------------ Piazza Kicker set piece
   {
-    const sC = 258.65, f = frame(sC);
-    const latC = f.R + 1.35;
-    const sA = sC - 2.9, sB = sC + 2.9;
-    const gr = groundRange(sA, sB);
-    const y = gr.hi;
-    addRect(sA - 0.05, sB + 0.05, latC - 1.08, latC + 1.08);
-    plinth(sA, sB, latC - 1.05, latC + 1.05, y + 0.05, gr.lo - 0.1, [116, 114, 110]);
-    const nR = nRoad(f, 1);
-    const tintB = [52, 88, 138];
-    addQuad(M.banner.id, sC, [pAbs(sA, latC - 1.05, y + 0.05), pAbs(sB, latC - 1.05, y + 0.05), pAbs(sB, latC - 1.05, y + 2.55), pAbs(sA, latC - 1.05, y + 2.55)],
-      [[0, 0], [2.2, 0], [2.2, 0.9], [0, 0.9]], tintB, nR, 0.9, 1);
-    addQuad(M.banner.id, sA, [pAbs(sA, latC - 1.05, y + 0.05), pAbs(sA, latC + 1.05, y + 0.05), pAbs(sA, latC + 1.05, y + 2.55), pAbs(sA, latC - 1.05, y + 2.55)],
-      [[0, 0], [0.8, 0], [0.8, 0.9], [0, 0.9]], tintB.map(function (c) { return Math.round(c * 0.85); }), nBack(f), 0.82, 1);
-    addQuad(M.banner.id, sB, [pAbs(sB, latC - 1.05, y + 0.05), pAbs(sB, latC + 1.05, y + 0.05), pAbs(sB, latC + 1.05, y + 2.55), pAbs(sB, latC - 1.05, y + 2.55)],
-      [[0, 0], [0.8, 0], [0.8, 0.9], [0, 0.9]], tintB.map(function (c) { return Math.round(c * 0.85); }), nFwd(f), 0.82, 1);
-    addQuad(M.iron.id, sC, [pAbs(sA, latC - 1.1, y + 2.57), pAbs(sB, latC - 1.1, y + 2.57), pAbs(sB, latC + 1.1, y + 2.57), pAbs(sA, latC + 1.1, y + 2.57)],
-      [[0, 0], [2.4, 0], [2.4, 0.8], [0, 0.8]], [118, 118, 124], [0, 1, 0], 0.95, 1);
-    for (let r = 0; r < 3; r++) {
-      const rr = sA + 1.1 + r * 1.7;
-      addQuad(M.iron.id, sC, [pAbs(rr, latC - 1.1, y + 0.2), pAbs(rr, latC - 1.1, y + 2.4), pAbs(rr + 0.1, latC - 1.1, y + 2.4), pAbs(rr + 0.1, latC - 1.1, y + 0.2)],
-        [[0, 0], [0.1, 0], [0.1, 1], [0, 1]], [34, 48, 70], nR, 0.8, 1);
+    const j = J3, a0 = Math.max(0, j.start - 2.2), a1 = j.end + 1.6;
+    rampFascia(j.start, j.end, [[108, 86, 64], [190, 182, 166], [96, 76, 56], [56, 84, 122]]);
+    paintFeature(j, a0, a1, false);
+    for (const side of [-1, 1]) {
+      barrierRun(a0, a1, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.05, h: 0.9, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [58, 88, 126]] });
     }
-    // service van parked beside the container
-    {
-      const sV = 270.35, fv = frame(sV);
-      const latV = fv.R + 1.15;
-      const vA = sV - 1.3, vB = sV + 1.3;
-      const gv = groundRange(vA, vB);
-      const yv = gv.hi;
-      addRect(vA - 0.05, vB + 0.05, latV - 0.76, latV + 0.76);
-      plinth(vA, vB, latV - 0.72, latV + 0.72, yv + 0.25, gv.lo - 0.1, [72, 74, 78]);
-      addQuad(M.banner.id, sV,
-        [pAbs(vA, latV - 0.72, yv + 0.25), pAbs(vB, latV - 0.72, yv + 0.25), pAbs(vB, latV - 0.72, yv + 1.85), pAbs(vA, latV - 0.72, yv + 1.85)],
-        [[0, 0], [1.2, 0], [1.2, 0.7], [0, 0.7]], [222, 222, 214], nRoad(fv, 1), 0.9, 1);
-      addQuad(M.banner.id, sV,
-        [pAbs(vA, latV - 0.72, yv + 0.78), pAbs(vB, latV - 0.72, yv + 0.78), pAbs(vB, latV - 0.72, yv + 1.12), pAbs(vA, latV - 0.72, yv + 1.12)],
-        [[0, 0], [1.2, 0], [1.2, 0.2], [0, 0.2]], [58, 88, 126], nRoad(fv, 1), 0.9, 1);
-      addQuad(M.banner.id, vA,
-        [pAbs(vA, latV - 0.72, yv + 0.25), pAbs(vA, latV + 0.72, yv + 0.25), pAbs(vA, latV + 0.72, yv + 1.85), pAbs(vA, latV - 0.72, yv + 1.85)],
-        [[0, 0], [0.6, 0], [0.6, 0.7], [0, 0.7]], [206, 206, 198], nBack(fv), 0.85, 1);
-      addQuad(M.banner.id, vB,
-        [pAbs(vB, latV - 0.72, yv + 0.25), pAbs(vB, latV + 0.72, yv + 0.25), pAbs(vB, latV + 0.72, yv + 1.85), pAbs(vB, latV - 0.72, yv + 1.85)],
-        [[0, 0], [0.6, 0], [0.6, 0.7], [0, 0.7]], [206, 206, 198], nFwd(fv), 0.85, 1);
-      addQuad(M.iron.id, sV,
-        [pAbs(vA, latV - 0.76, yv + 1.87), pAbs(vB, latV - 0.76, yv + 1.87), pAbs(vB, latV + 0.76, yv + 1.87), pAbs(vA, latV + 0.76, yv + 1.87)],
-        [[0, 0], [1.2, 0], [1.2, 0.6], [0, 0.6]], [96, 98, 104], [0, 1, 0], 0.92, 1);
-      const vLat = latV - 0.75;
-      addQuad(M.banner.id, sV,
-        [pAbs(vA + 0.22, vLat, yv + 0.5), pAbs(vA + 0.94, vLat, yv + 0.5), pAbs(vA + 0.94, vLat, yv + 1.46), pAbs(vA + 0.22, vLat, yv + 1.46)],
-        [[0, 0], [0.72, 0], [0.72, 0.86], [0, 0.86]], [226, 182, 66], nRoad(fv, 1), 0.98, 1);
-      addTri(M.banner.id, sV,
-        [pAbs(vB - 0.96, vLat, yv + 0.52), pAbs(vB - 0.30, vLat, yv + 0.52), pAbs(vB - 0.63, vLat, yv + 1.12)],
-        [[0, 0], [0.52, 0], [0.26, 0.5]], [188, 52, 42], nRoad(fv, 1), 0.98, 1);
-      addQuad(M.banner.id, sV,
-        [pAbs(vA, latV + 0.72, yv + 0.25), pAbs(vB, latV + 0.72, yv + 0.25), pAbs(vB, latV + 0.72, yv + 1.85), pAbs(vA, latV + 0.72, yv + 1.85)],
-        [[0, 0], [1.2, 0], [1.2, 0.7], [0, 0.7]], [214, 214, 206], nRoad(fv, -1), 0.86, 1);
-      addQuad(M.banner.id, sV,
-        [pAbs(vB - 0.84, latV - 0.73, yv + 0.74), pAbs(vB - 0.12, latV - 0.73, yv + 0.74),
-         pAbs(vB - 0.12, latV - 0.73, yv + 1.4), pAbs(vB - 0.84, latV - 0.73, yv + 1.4)],
-        [[0, 0], [0.5, 0], [0.5, 0.5], [0, 0.5]], [32, 42, 54], nRoad(fv, 1), 0.8, 1);
-      for (const ws of [vA + 0.48, vB - 0.48]) {
-        for (const wl of [latV - 0.68, latV + 0.68]) {
-          boxAt(ws, wl, yv, 0.12, 0.28, 0.54, M.iron.id, [38, 40, 44]);
-        }
-      }
-      noteLandmark('carbonaraWorks', sV, 1, 'facade', null, null);
-      noteModel('van');
+    trussArch((j.lip + j.landing) / 2, 5.05, 7);
+    for (const side of [-1, 1]) {
+      const f = frame(j.lip);
+      const lat = physEdge(j.lip, side, 0.2);
+      const a = pAbs(j.lip, lat - 0.03, f.y + 0.94), b = pAbs(j.lip, lat + 0.03, f.y + 0.94);
+      addQuad(M.wood.id, j.lip, [[a[0], f.y + 0.94, a[2]], [b[0], f.y + 0.94, b[2]], [b[0], f.y + 3.4, b[2]], [a[0], f.y + 3.4, a[2]]],
+        [[0, 0], [0.06, 0], [0.06, 1.2], [0, 1.2]], [82, 62, 42], nBack(f), 0.9);
+      const pa = pAbs(j.lip, lat, f.y + 3.35), pb = pAbs(j.lip, lat + side * 0.85, f.y + 3.0), pc = pAbs(j.lip, lat, f.y + 2.7);
+      addTri(M.banner.id, j.lip, [pa, pb, pc], [[0, 0], [0.4, 0], [0, 0.3]], [58, 88, 126], nBack(f), 1);
     }
   }
-  // lip flags jump 2
+
+  // ------------------------------------------------ stairs to Crane Yard
   for (const side of [-1, 1]) {
-    const f = frame(J2.lip);
-    const lat = physEdge(J2.lip, side, 0.2);
-    const a = pAbs(J2.lip, lat - 0.03, f.y + 0.94), b = pAbs(J2.lip, lat + 0.03, f.y + 0.94);
-    addQuad(M.wood.id, J2.lip, [[a[0], f.y + 0.94, a[2]], [b[0], f.y + 0.94, b[2]], [b[0], f.y + 3.6, b[2]], [a[0], f.y + 3.6, a[2]]],
-      [[0, 0], [0.06, 0], [0.06, 1.2], [0, 1.2]], [82, 62, 42], nBack(f), 0.9);
-    const pa = pAbs(J2.lip, lat, f.y + 3.55), pb = pAbs(J2.lip, lat + side * 0.95, f.y + 3.2), pc = pAbs(J2.lip, lat, f.y + 2.85);
-    addTri(M.banner.id, J2.lip, [pa, pb, pc], [[0, 0], [0.4, 0], [0, 0.3]], [58, 88, 126], nBack(f), 1);
+    barrierRun(267.5, 272, side, function (s) { return physEdge(s, side, 0.07); }, { h: 0.86 });
+    barrierRun(292, 295.9, side, function (s) { return physEdge(s, side, 0.07); }, { h: 0.86 });
+    barrierRun(327.8, 352, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.3, h: 0.88, cols: [[232, 228, 216], [182, 52, 42], [226, 182, 66]], postEvery: 2 });
   }
 
-  // ------------------------------------------ Vico dell'Incarnazione
-  bridgeHouse(BRIDGE[0], BRIDGE[1]);
-  bridgeVaultDetails(BRIDGE[0], BRIDGE[1]);
+  // ------------------------------------------------ Crane Yard container gap
+  {
+    const cs = [301.8, 316.4, 320.8];
+    const cols = [[52, 92, 138], [186, 60, 48], [72, 122, 92]];
+    for (let i = 0; i < cs.length; i++) {
+      const s = cs[i], f = frame(s);
+      const latC = f.R + 1.45;
+      containerAt(s, latC, surface(s) - 0.05, 4.2, 2.0, 2.5, cols[i % cols.length]);
+      if (i === 1) containerAt(s, latC, surface(s) + 2.45, 4.2, 2.0, 2.35, [212, 168, 58]);
+    }
+    const ls = [302.2, 316.6];
+    for (let i = 0; i < ls.length; i++) {
+      const s = ls[i], f = frame(s);
+      const latC = -(f.L + 1.2);
+      containerAt(s, latC, surface(s) - 0.05, 4.2, 1.8, 2.4, cols[(i + 1) % cols.length]);
+      if (i === 1) containerAt(s, latC, surface(s) + 2.35, 4.2, 1.8, 2.2, [188, 64, 50]);
+    }
+    gantryCraneAt(308.8, 1, 0.82);
+    gantryCraneAt(309.6, -1, 0.78);
+    noteLandmark('craneYard', 310, -1, 'ground', null, null);
+  }
+  {
+    const j = J2, a0 = Math.max(0, j.start - 2.2), a1 = j.end + 1.6;
+    rampFascia(j.start, j.end, [[104, 84, 62], [176, 168, 152], [92, 74, 54], [58, 88, 126], [112, 90, 66]]);
+    paintFeature(j, a0, a1, false);
+    for (const side of [-1, 1]) {
+      barrierRun(a0, a1, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.1, h: 0.94, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42], [58, 88, 126]] });
+    }
+    trussArch((j.lip + j.landing) / 2, 6.15, 9);
+    for (const side of [-1, 1]) {
+      const f = frame(j.lip);
+      const lat = physEdge(j.lip, side, 0.2);
+      const a = pAbs(j.lip, lat - 0.03, f.y + 0.94), b = pAbs(j.lip, lat + 0.03, f.y + 0.94);
+      addQuad(M.wood.id, j.lip, [[a[0], f.y + 0.94, a[2]], [b[0], f.y + 0.94, b[2]], [b[0], f.y + 3.6, b[2]], [a[0], f.y + 3.6, a[2]]],
+        [[0, 0], [0.06, 0], [0.06, 1.2], [0, 1.2]], [82, 62, 42], nBack(f), 0.9);
+      const pa = pAbs(j.lip, lat, f.y + 3.55), pb = pAbs(j.lip, lat + side * 0.95, f.y + 3.2), pc = pAbs(j.lip, lat, f.y + 2.85);
+      addTri(M.banner.id, j.lip, [pa, pb, pc], [[0, 0], [0.4, 0], [0, 0.3]], [58, 88, 126], nBack(f), 1);
+    }
+  }
 
-  // caruggi porticoes, shrines, murals and shop signs
-  porticoRun(66, 78, -1);
-  porticoRun(86, 98, 1);
-  for (const sh of [[67, 1], [92, -1], [101, 1]]) shrineAt(sh[0], sh[1]);
-  muralAt(70, 76, 1, 0);
-  muralAt(82, 90, -1, 1);
-  muralAt(96, 102, -1, 2);
-  const signCfg = [[66.5, -1], [73, -1], [79, 1], [84, -1], [96, 1], [107, -1]];
-  const signCols = [[196, 60, 48], [58, 104, 146], [226, 182, 66], [88, 130, 94], [196, 120, 60], [130, 86, 150]];
-  for (let k = 0; k < signCfg.length; k++) shopSignAt(signCfg[k][0], signCfg[k][1], signCols[k]);
-
-  // caruggi arches overhead
-  archRib(72, 4.5, 0.9);
-  archRib(104, 4.45, 0.85);
-  archRib(336, 4.5, 0.85);
-
-  // ------------------------------------------------ wallride + tight S
+  // ------------------------------------------------ Lanterna wallride
   wallrideWall(WALLRIDE_S[0], WALLRIDE_S[1], -1);
-  backdropBlock(340, 378, -1, 2.55, 13.5, [204, 176, 132]);
-  backdropBlock(380, 400, 1, 2.5, 12.5, [190, 154, 118]);
-  hoardingRun(380.5, 397.5, 1, 0.06, 2.05, SPONSOR, 2.6);
-  barrierRun(344, 377, 1, function (s) { return physEdge(s, 1, 0.07); }, { h: 0.86 });
-  barrierRun(380, 399, -1, function (s) { return physEdge(s, -1, 0.07); }, { h: 0.86 });
+  backdropBlock(350, 388, -1, 2.55, 12.5, [206, 180, 140]);
+  barrierRun(348, 394.5, 1, function (s) { return physEdge(s, 1, 0.07); }, { h: 0.86, step: 1.3 });
+  barrierRun(384, 388, -1, function (s) { return physEdge(s, -1, 0.07); }, { h: 0.86 });
+  balustradeRun(351, 386, 1, function (s) { return apronAt(s, 1) + 0.08; }, 1.05, [170, 164, 152]);
+  lanternaAt(372, 14);
 
-  // ------------------------------------------------ pergola finish jump
+  // ------------------------------------------------ Big Air finish feature
   rampFascia(FJ.start, FJ.end, [[100, 80, 58], [186, 178, 162], [88, 70, 52], [150, 52, 44]]);
   paintFeature(FJ, FJ.start - 4.2, FJ.end + 4.2, true);
   for (const side of [-1, 1]) {
     barrierRun(FJ.start - 4.2, FJ.end + 4.2, side, function (s) { return physEdge(s, side, 0.07); }, { step: 1.05, h: 0.86, postEvery: 2, cols: [[232, 228, 216], [182, 52, 42]] });
   }
-  pergola(FJ.start - 2, FJ.end + 1);
   for (const side of [-1, 1]) {
-    barrierRun(FJ.end + 4.2, FINISH - 2.2, side, function (s) { return physEdge(s, side, 0.07); }, { h: 0.88 });
+    const f = frame(FJ.lip);
+    const lat = physEdge(FJ.lip, side, 0.2);
+    const a = pAbs(FJ.lip, lat - 0.03, f.y + 0.96), b = pAbs(FJ.lip, lat + 0.03, f.y + 0.96);
+    addQuad(M.wood.id, FJ.lip, [[a[0], f.y + 0.96, a[2]], [b[0], f.y + 0.96, b[2]], [b[0], f.y + 3.7, b[2]], [a[0], f.y + 3.7, a[2]]],
+      [[0, 0], [0.06, 0], [0.06, 1.2], [0, 1.2]], [82, 62, 42], nBack(f), 0.9);
+    const pa = pAbs(FJ.lip, lat, f.y + 3.65), pb = pAbs(FJ.lip, lat + side * 0.95, f.y + 3.3), pc = pAbs(FJ.lip, lat, f.y + 2.95);
+    addTri(M.banner.id, FJ.lip, [pa, pb, pc], [[0, 0], [0.4, 0], [0, 0.3]], [188, 56, 46], nBack(f), 1);
   }
 
-  // ------------------------------------------------------ finish straight
+  // ------------------------------------------------------ finish straight & festival
   finishArch(FINISH);
   for (const side of [-1, 1]) {
-    barrierRun(FINISH + 2.2, FINISH + 4.5, side, function (s) { return physEdge(s, side, 0.07); }, { h: 0.88 });
-    hoardingRun(FINISH + 4.5, 496, side, 0.06, 1.18, SPONSOR, 3.3);
+    barrierRun(FJ.end + 4.2, FINISH - 0.4, side, function (s) { return physEdge(s, side, 0.07); }, { h: 0.88 });
+    hoardingRun(FINISH + 9.7, 496, side, 0.06, 1.18, SPONSOR, 3.3);
   }
-  // festival aprons: grandstands, team tents, podium, balustrade and sea view
-  standAt(456, -1, 8.6);
-  standAt(476, -1, 8.6);
-  festivalStageAt(484, -1);
-  tentAt(446.5, -1, [226, 220, 208], [188, 56, 46]);
-  tentAt(465.5, -1, [226, 220, 208], [58, 88, 126]);
-  tentAt(489, -1, [226, 220, 208], [72, 116, 86]);
-  balustradeRun(453, 491, 1, function (s) { return apronAt(s, 1) + 0.08; }, 1.05, [170, 164, 152]);
+  // festival aprons: grandstands, team tents, stage, podium, sea balustrade and palms
+  standAt(455, -1, 8.4);
+  standAt(475, -1, 8.4);
+  festivalStageAt(485, -1);
+  tentAt(443.5, -1, [226, 220, 208], [188, 56, 46]);
+  tentAt(463.5, -1, [226, 220, 208], [58, 88, 126]);
+  tentAt(493, -1, [226, 220, 208], [72, 116, 86]);
+  tentAt(447, 1, [226, 220, 208], [188, 56, 46]);
+  tentAt(463, 1, [226, 220, 208], [58, 88, 126]);
+  tentAt(494.5, 1, [226, 220, 208], [72, 116, 86]);
+  balustradeRun(444, 493, 1, function (s) { return apronAt(s, 1) + 0.08; }, 1.05, [170, 164, 152]);
   podiumAt(478, 1);
-  addTree(461, 1, frame(461).R + apronAt(461, 1) - 0.45, 1.15, 1);
-  addTree(474, 1, frame(474).R + apronAt(474, 1) - 0.45, 1.2, 0);
-  addTree(488, 1, frame(488).R + apronAt(488, 1) - 0.45, 1.1, 2);
-  tentAt(493, 1, [226, 220, 208], [188, 56, 46]);
+  sailShadeAt(451.5, frame(451.5).R + 2.35, 1);
+  sailShadeAt(490, frame(490).R + 2.35, 1);
+  addTree(444.6, 1, frame(444.6).R + Math.max(0.5, apronAt(444.6, 1) - 0.55), 1.15, 3);
+  addTree(486, 1, frame(486).R + Math.max(0.5, apronAt(486, 1) - 0.55), 1.2, 3);
+  addTree(460.8, -1, frame(460.8).L + 2.95, 1.12, 1);
+  addTree(495, -1, frame(495).L + Math.max(0.5, apronAt(495, -1) - 0.65), 1.05, 0);
   lampAt(450, frame(450).R + apronAt(450, 1) - 0.5, 1);
-  lampAt(470, frame(470).R + apronAt(470, 1) - 0.5, 1);
-  lampAt(496, frame(496).R + apronAt(496, 1) - 0.5, 1);
-  lampAt(462, -(frame(462).L + apronAt(462, -1) - 0.5), -1);
-  lampAt(492, -(frame(492).L + apronAt(492, -1) - 0.5), -1);
-  planterAt(482, frame(482).R + apronAt(482, 1) - 0.55, [178, 78, 118]);
-  cafeTable(450.6, frame(450.6).R + 2.0, [58, 88, 126]);
-  cafeTable(472.8, frame(472.8).R + 1.7, [196, 60, 48]);
-  planterAt(465.5, frame(465.5).R + apronAt(465.5, 1) - 0.55, [64, 94, 60]);
-  planterAt(479.5, frame(479.5).R + apronAt(479.5, 1) - 0.55, [178, 78, 118]);
+  lampAt(459.5, frame(459.5).R + apronAt(459.5, 1) - 0.5, 1);
+  lampAt(450.5, -(frame(450.5).L + apronAt(450.5, -1) - 0.5), -1);
+  lampAt(489.8, -(frame(489.8).L + apronAt(489.8, -1) - 0.5), -1);
+  planterAt(466.5, frame(466.5).R + apronAt(466.5, 1) - 0.55, [178, 78, 118]);
+  planterAt(483, frame(483).R + apronAt(483, 1) - 0.55, [64, 94, 60]);
+  planterAt(480.0, -(frame(480.0).L + apronAt(480.0, -1) - 0.55), [64, 94, 60]);
+  stallAt(470.5, frame(470.5).R + 2.5);
+  cafeTable(456, frame(456).R + 2.1, [58, 88, 126]);
+  cafeTable(474, frame(474).R + 2.0, [196, 60, 48]);
+  cafeTable(446.2, frame(446.2).R + 3.5, [226, 182, 66]);
   // flag poles along the sea-view balustrade
-  for (let fi = 0; fi < 3; fi++) {
-    const ss = [457, 470, 484][fi];
+  for (let fi = 0; fi < 5; fi++) {
+    const ss = [443.5, 457, 470, 484, 493.5][fi];
     const f = frame(ss), lat = frame(ss).R + apronAt(ss, 1) - 0.25;
     addRect(ss - 0.14, ss + 0.14, lat - 0.14, lat + 0.14);
     const a = pAbs(ss - 0.03, lat, f.y), b = pAbs(ss + 0.03, lat, f.y);
@@ -4374,7 +4087,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     const pa = pAbs(ss, lat, f.y + 6.15), pb = pAbs(ss, lat - 1.15, f.y + 5.75), pc = pAbs(ss, lat, f.y + 5.35);
     beginFestival('flag' + ss, pa, 'flutter', {
       kind: 'life', phase: ss * 0.13,
-      flutter: { axis: [0, 1, 0], amp: 0.26, speed: 2.2 + fi * 0.08, twist: 0.05 }
+      flutter: { axis: [0, 1, 0], amp: 0.38, speed: 3.0 + fi * 0.1, twist: 0.08 }
     });
     addTri(M.banner.id, ss, [pa, pb, pc], [[0, 0], [0.5, 0], [0, 0.35]], ss === 470 ? [58, 88, 126] : [190, 52, 42], nBack(f), 1, 1);
     endFestival();
@@ -4384,40 +4097,39 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   startGateClock();
   finishClockBoard();
   finishCameraTower(444.4, 1, 0.55);
-  finishBoardRun(442.8, 450.0, -1);
-  finishBoardRun(442.8, 450.0, 1);
-  splitGantry(88, ['MURA NUOVE'], 0.039, COURSE.splits[0].name);
-  splitGantry(196, ['SPIANATA CASTELLETTO'], 0.059, COURSE.splits[1].name);
-  splitGantry(330, ["VICO DELL'", 'INCARNAZIONE'], 0.032, COURSE.splits[2].name);
-  chevronBoard(76.5, -1, 'barrier');
-  chevronBoard(90.5, 1, 'barrier');
-  chevronBoard(106, -1, 'barrier');
-  chevronBoard(150.5, 1, 'barrier');
-  chevronBoard(161.5, -1, 'wall');
-  chevronBoard(199.5, -1, 'barrier');
-  chevronBoard(217, 1, 'barrier');
-  chevronBoard(288.2, 1, 'barrier');
-  chevronBoard(360, -1, 'wallride');
-  chevronBoard(385, 1, 'hoarding');
-  chevronBoard(394.5, -1, 'barrier');
+  finishBoardRun(441.8, 449.5, -1);
+  finishBoardRun(441.8, 449.5, 1);
+  for (const side of [-1, 1]) {
+    barrierRun(FINISH - 0.4, 441.8, side, function (s) { return physEdge(s, side, 0.07); }, { h: 0.88 });
+  }
+  splitGantry(120, ['MURA', 'TUNNEL'], 0.050, COURSE.splits[0].name);
+  splitGantry(232, ['PIAZZA', 'DEL PORTO'], 0.040, COURSE.splits[1].name);
+  splitGantry(340, ['LANTERNA', 'WALLRIDE'], 0.045, COURSE.splits[2].name);
+  chevronBoard(34, -1, 'wall');
+  chevronBoard(75, 1, 'barrier');
+  chevronBoard(168, 1, 'barrier');
+  chevronBoard(212, 1, 'barrier');
+  chevronBoard(258, -1, 'wall');
+  chevronBoard(336, 1, 'barrier');
+  chevronBoard(366, -1, 'wallride');
   for (const j of COURSE.jumps) {
     jumpSignAt(j.lip - 3.5, -1);
     jumpSignAt(j.lip - 3.5, 1);
   }
   jumpSignAt(COURSE.finishFeature.lip - 3.5, -1);
   jumpSignAt(COURSE.finishFeature.lip - 3.5, 1);
-  marshalPostAt(22.0, 1, 0.60);
-  marshalPostAt(119.2, -1, 0.55);
-  marshalPostAt(139.2, 1, 1.35);
-  marshalPostAt(157.5, 1, 0.65);
-  marshalPostAt(186.6, 1, 0.65);
-  marshalPostAt(251.4, 1, 0.65);
-  marshalPostAt(383.8, 1, 0.75);
-  marshalPostAt(443.3, -1, 0.55);
-  standBayAt(119.7, 1, 3.0, 0.9, 2, [58, 88, 126]);
-  standBayAt(177.5, -1, 4.0, 2.35, 3, [188, 56, 46]);
-  standBayAt(265.2, 1, 4.0, 1.8, 2, [58, 88, 126]);
-  standBayAt(447.8, 1, 3.6, 2.9, 3, [188, 56, 46]);
+  marshalPostAt(5.8, 1, 0.60);
+  marshalPostAt(8.5, -1, 0.55);
+  marshalPostAt(185.5, 1, 0.60);
+  marshalPostAt(221, -1, 0.60);
+  marshalPostAt(323.8, -1, 0.55);
+  marshalPostAt(323.8, 1, 0.55);
+  marshalPostAt(447.5, -1, 0.55);
+  marshalPostAt(497.5, 1, 0.55);
+  standBayAt(19.2, 1, 3.0, 1.4, 2, [58, 88, 126]);
+  standBayAt(19.0, -1, 2.8, 1.2, 2, [188, 56, 46]);
+  standBayAt(204, -1, 3.6, 2.1, 3, [58, 88, 126]);
+  standBayAt(305.1, 1, 2.4, 1.4, 2, [188, 56, 46]);
 
   // ------------------------------------------- hanging laundry & bunting
   for (let i = 0; i < LINE_STATIONS.length; i++) laundryLine(LINE_STATIONS[i]);
@@ -4431,11 +4143,11 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   // ------------------------------------------------- volumetric building kit
   function buildBuildings() {
     const ARCH = {
-      tower: { w0: 3.3, w1: 1.0, f0: 5, f1: 2, d0: 3.9, d1: 1.0, bal: 0.16, shut: 0.9 },
-      palazzo: { w0: 5.2, w1: 1.2, f0: 3, f1: 1, d0: 4.6, d1: 1.1, bal: 0.42, shut: 0.72 },
-      house: { w0: 4.2, w1: 1.3, f0: 4, f1: 2, d0: 4.2, d1: 1.3, bal: 0.18, shut: 0.95 },
-      store: { w0: 4.8, w1: 1.5, f0: 2, f1: 1, d0: 4.4, d1: 1.3, bal: 0.04, shut: 0.4 },
-      fest: { w0: 4.8, w1: 1.2, f0: 3, f1: 1, d0: 4.6, d1: 1.2, bal: 0.46, shut: 0.55 }
+      tower: { w0: 3.3, w1: 1.0, f0: 6, f1: 2, d0: 3.9, d1: 1.0, bal: 0.16, shut: 0.9 },
+      palazzo: { w0: 5.2, w1: 1.2, f0: 4, f1: 1, d0: 4.6, d1: 1.1, bal: 0.42, shut: 0.72 },
+      house: { w0: 4.2, w1: 1.3, f0: 5, f1: 2, d0: 4.2, d1: 1.3, bal: 0.18, shut: 0.95 },
+      store: { w0: 4.8, w1: 1.5, f0: 3, f1: 1, d0: 4.4, d1: 1.3, bal: 0.04, shut: 0.4 },
+      fest: { w0: 4.8, w1: 1.2, f0: 4, f1: 1, d0: 4.6, d1: 1.2, bal: 0.46, shut: 0.55 }
     };
     const frameTint = [190, 182, 166];
     for (const side of [-1, 1]) {
@@ -4528,9 +4240,9 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
           ledge(sa, sb, 0.16, topFloor - 0.16, topFloor + 0.03, wallMat.id, wallTint.map(function (c) { return Math.round(c * 0.72); }), nrm, 0.9);
         }
 
-        const bays = Math.max(1, Math.floor((s1 - s0) / 2.15));
+        const bays = Math.max(1, Math.floor((s1 - s0) / 1.75));
         const bayW = (s1 - s0) / bays;
-        const winW = Math.min(1.02, bayW * 0.42);
+        const winW = Math.min(1.0, bayW * 0.42);
         const winH = 1.42;
         let balconies = 0;
         const doorBay = Math.floor(bays / 2);
@@ -4898,6 +4610,30 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
           sphereAlong([[tx - len * dir, yy, tz - len * 0.18 * dir], [tx, yy + 0.08 * sc, tz], [tx + len * dir, yy, tz + len * 0.18 * dir]], 0.72 * sc, 6, M.banner.id,
             function (i, j) { return (i + j) % 3 === 0 ? [48, 76, 50] : [66, 98, 58]; }, { s: ts, amb: 0.9, open: 1 });
         }
+      } else if (kind === 3) {
+        const topY = ty + h * 0.92;
+        const trunkPts = [[tx, ty - 0.12, tz], [tx + 0.12 * sc, ty + h * 0.45, tz], [tx + 0.34 * sc, topY, tz]];
+        tube(trunkPts, function (t) { return (0.16 - 0.05 * t) * sc; }, 6, M.wood.id, [112, 88, 58], { s: ts, amb: 0.88, open: 1 });
+        const crown = [tx + 0.34 * sc, topY, tz];
+        for (let fr = 0; fr < 7; fr++) {
+          const ang = fr * Math.PI * 2 / 7 + ts;
+          const dx = Math.cos(ang), dz = Math.sin(ang);
+          const len = (2.0 + (fr % 2) * 0.35) * sc;
+          const px = -dz, pz = dx;
+          const w0 = 0.44 * sc, w1 = 0.34 * sc;
+          const p1 = [crown[0] + dx * len * 0.5, topY + 0.62 * sc, crown[2] + dz * len * 0.5];
+          const p2 = [crown[0] + dx * len, topY - 0.46 * sc, crown[2] + dz * len];
+          const colA = fr % 2 ? [54, 102, 58] : [66, 116, 64];
+          const colB = fr % 2 ? [74, 124, 66] : [88, 138, 74];
+          const b0 = [crown[0] - px * w0, crown[1], crown[2] - pz * w0];
+          const b1 = [crown[0] + px * w0, crown[1], crown[2] + pz * w0];
+          addTri(M.banner.id, ts, [b0, b1, p1],
+            [[0, 0], [0.44, 0], [0.22, 0.35]], colA, [0, 1, 0], 0.95, 1);
+          const e0 = [p1[0] - px * w1, p1[1], p1[2] - pz * w1];
+          const e1 = [p1[0] + px * w1, p1[1], p1[2] + pz * w1];
+          addTri(M.banner.id, ts, [e0, e1, p2],
+            [[0, 0], [0.34, 0], [0.17, 0.35]], colB, [0, 1, 0], 1.0, 1);
+        }
       } else {
         sphereAlong([[tx, ty + h * 0.42, tz], [tx, ty + h * 0.68, tz], [tx, ty + h * 0.95, tz]], 1.12 * sc, 7, M.banner.id,
           function (i, j) { return (i + j) % 3 === 0 ? [54, 86, 54] : (i + j) % 3 === 1 ? [72, 108, 62] : [64, 98, 58]; }, { s: ts, amb: 0.9, open: 1 });
@@ -4942,7 +4678,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       const minY = Math.min(surface(s0), surface(s1));
       const maxY = Math.max(surface(s0), surface(s1));
       const baseY = minY - 1.3;
-      const floors = 4 + Math.floor(rng() * 3);
+      const floors = 5 + Math.floor(rng() * 3);
       const floorH = 2.72 + rng() * 0.16;
       const groundTop = maxY + 3.15 + rng() * 0.35;
       const topY = groundTop + floors * floorH + 0.72;
@@ -5177,9 +4913,9 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       }
 
       // windows, shutters, balconies
-      const bays = Math.max(1, Math.floor((s1 - s0) / 2.25));
+      const bays = Math.max(1, Math.floor((s1 - s0) / 1.85));
       const bayW = (s1 - s0) / bays;
-      const winW = Math.min(1.05, bayW * 0.44);
+      const winW = Math.min(1.0, bayW * 0.46);
       const winH = 1.45;
       let balconies = 0;
       const frameTint = [186, 178, 162];
@@ -5629,14 +5365,42 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   }
 
   const groupMap = new Map();
+  const bridgeFaceMap = new Map();
   for (const face of faces) {
-    if (!face.g) continue;
-    let arr = groupMap.get(face.g);
-    if (!arr) { arr = []; groupMap.set(face.g, arr); }
-    arr.push(face);
+    if (face.g) {
+      let arr = groupMap.get(face.g);
+      if (!arr) { arr = []; groupMap.set(face.g, arr); }
+      arr.push(face);
+    } else if (face.bridge) {
+      let arr = bridgeFaceMap.get(face.bridge);
+      if (!arr) { arr = []; bridgeFaceMap.set(face.bridge, arr); }
+      arr.push(face);
+    }
   }
-  const mainFaces = faces.filter(function (f) { return !f.g; });
+  const mainFaces = faces.filter(function (f) { return !f.g && !f.bridge; });
   const buffer = encodeFaces(mainFaces);
+  const bridges = [];
+  let bridgeFaces = 0, bridgeBytes = 0;
+  for (const def of BRIDGE_DEFS) {
+    const list = bridgeFaceMap.get(def.id);
+    if (!list || !list.length) continue;
+    const buf = encodeFaces(list);
+    bridgeFaces += list.length;
+    bridgeBytes += buf.byteLength;
+    const p0 = pAbs(def.start, 0, 0), p1 = pAbs(def.end, 0, 0);
+    let fx = p1[0] - p0[0], fz = p1[2] - p0[2];
+    const fl = Math.hypot(fx, fz) || 1;
+    fx /= fl; fz /= fl;
+    const fmid = frame((def.start + def.end) * 0.5);
+    bridges.push({
+      id: def.id, kind: def.kind, start: def.start, end: def.end,
+      origin: [p0[0], 0, p0[2]], forward: [fx, 0, fz], side: [Math.cos(fmid.h), 0, Math.sin(fmid.h)],
+      length: def.end - def.start,
+      omega: def.omega, zeta: def.zeta, drive: def.drive,
+      maxY: def.maxY, maxLat: def.maxLat, maxTwist: def.maxTwist,
+      faces: list.length, buffer: buf
+    });
+  }
   const festival = [];
   let festivalFaces = 0, festivalBytes = 0;
   for (const [id, meta] of festivalMeta) {
@@ -5659,10 +5423,47 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     if (meta.loop !== undefined) g.loop = meta.loop;
     if (meta.path !== undefined) g.path = meta.path;
     if (meta.flutter !== undefined) g.flutter = meta.flutter;
+    if (meta.axle !== undefined) g.axle = meta.axle;
+    if (meta.orbit !== undefined) g.orbit = meta.orbit;
+    if (meta.bob !== undefined) g.bob = meta.bob;
     festival.push(g);
   }
   const festivalGroupList = festival.filter(function (g) { return g.kind !== 'life'; });
   const lifeGroups = festival.filter(function (g) { return g.kind === 'life'; });
+  const validVec3 = function (v) {
+    return Array.isArray(v) && v.length === 3 && v.every(function (n) { return typeof n === 'number' && isFinite(n); });
+  };
+  let festivalMotionInvalid = 0;
+  for (const g of festival) {
+    if (g.mode === 'axle') {
+      const ax = g.axle;
+      if (!ax || !validVec3(ax.axis) || Math.hypot(ax.axis[0], ax.axis[1], ax.axis[2]) <= 1e-4 ||
+        typeof ax.speed !== 'number' || !isFinite(ax.speed) || ax.speed === 0) festivalMotionInvalid++;
+    } else if (g.mode === 'orbit') {
+      const ob = g.orbit;
+      if (!ob || !validVec3(ob.center) || !validVec3(ob.lat) || !validVec3(ob.up) ||
+        typeof ob.radius !== 'number' || !isFinite(ob.radius) || ob.radius <= 0 ||
+        typeof ob.angle0 !== 'number' || !isFinite(ob.angle0) ||
+        typeof ob.speed !== 'number' || !isFinite(ob.speed)) festivalMotionInvalid++;
+    } else if (g.bob !== undefined) {
+      const bb = g.bob;
+      if (!bb || !['heave', 'sway', 'roll', 'pitch', 'speed'].every(function (k) {
+        return typeof bb[k] === 'number' && isFinite(bb[k]);
+      })) festivalMotionInvalid++;
+    }
+  }
+  const festivalAxle = festival.filter(function (g) { return g.mode === 'axle'; }).length;
+  const festivalOrbit = festival.filter(function (g) { return g.mode === 'orbit'; }).length;
+  let bridgeValid = bridges.length === BRIDGE_DEFS.length;
+  for (const def of BRIDGE_DEFS) {
+    const found = bridges.find(function (b) { return b.id === def.id; });
+    if (!found || !(def.start >= 0 && def.end > def.start && def.end <= COURSE.length) ||
+      def.maxY > 0.12 || def.maxLat > 0.06 || def.maxTwist > 0.025) { bridgeValid = false; break; }
+  }
+  const bridgeIds = bridges.map(function (b) { return b.id; });
+  const bridgeMaxY = Math.max.apply(null, BRIDGE_DEFS.map(function (b) { return b.maxY; }));
+  const bridgeMaxLat = Math.max.apply(null, BRIDGE_DEFS.map(function (b) { return b.maxLat; }));
+  const bridgeMaxTwist = Math.max.apply(null, BRIDGE_DEFS.map(function (b) { return b.maxTwist; }));
   let lifeMotionValid = 0, lifeMotionInvalid = 0;
   const lifeInvalidIds = [];
   for (const g of lifeGroups) {
@@ -5696,8 +5497,8 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   const lifeFaces = lifeGroups.reduce(function (a, g) { return a + g.faces; }, 0);
   const lifeBytes = lifeGroups.reduce(function (a, g) { return a + g.buffer.byteLength; }, 0);
   const lifeSea = lifeStats.seaClearance === 99 ? 0 : +lifeStats.seaClearance.toFixed(2);
-  const F = mainFaces.length + festivalFaces;
-  const totalBytes = buffer.byteLength + festivalBytes;
+  const F = mainFaces.length + festivalFaces + bridgeFaces;
+  const totalBytes = buffer.byteLength + festivalBytes + bridgeBytes;
 
   const lightfield = buildLightfield(rows, mood);
   const lfu = new Uint8Array(lightfield);
@@ -5747,10 +5548,10 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   ).toFixed(3);
   if (globalThis.NFG) globalThis.NFG.genPropRects = propRects;
   const requiredLandmarks = [
-    'righiFunicular', 'righiTrestle', 'muraBastion', 'spianataBelvedere', 'spianataSightline',
-    'caruggiPorticoes', 'caruggiShrines', 'caruggiMurals', 'caruggiSigns',
-    'carbonaraScaffold', 'carbonaraWorks', 'vicoVault', 'wallridePanels',
-    'finishStage', 'finishPergolaPodium', 'harbourBreakwater', 'harbourCranes',
+    'righiTerrace', 'righiFunicular', 'muraTunnel', 'harbourTrestle', 'canalGap',
+    'piazzaDelPorto', 'piazzaBelvedere', 'piazzaSightline', 'portoFerris',
+    'craneYard', 'lanterna', 'wallridePanels',
+    'finishStage', 'finishPodium', 'harbourBreakwater', 'harbourCranes',
     'splitGantry1', 'splitGantry2', 'splitGantry3', 'startGate', 'finishClock',
     'finishCameraTower', 'finishBoards', 'turnChevrons', 'jumpSigns', 'marshalPosts', 'extraStands'
   ];
@@ -5828,14 +5629,15 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
     degenerate: degenCount,
     maxCurvature: +maxCurv.toFixed(4),
     straights: {
-      jump1: straight(J1.start, J1.end - 0.5), kicker: straight(J3.start, J3.end - 0.5), jump2: straight(J2.start, J2.end - 0.5),
+      righiKicker: straight(JR.start, JR.end - 0.5), canalGap: straight(J1.start, J1.end - 0.5),
+      piazzaKicker: straight(J3.start, J3.end - 0.5), containerGap: straight(J2.start, J2.end - 0.5),
       finish: straight(FJ.start, FJ.end), finishLine: straight(FINISH + 1, 470)
     },
     walls: {
-      lipR: wallAt(JR.lip), landingR: wallAt(JR.landing),
-      lip1: wallAt(J1.lip), landing1: wallAt(J1.landing),
-      lip3: wallAt(J3.lip), landing3: wallAt(J3.landing),
-      lip2: wallAt(J2.lip), landing2: wallAt(J2.landing),
+      lipJk: wallAt(JR.lip), landingJk: wallAt(JR.landing),
+      lipCanal: wallAt(J1.lip), landingCanal: wallAt(J1.landing),
+      lipPiazza: wallAt(J3.lip), landingPiazza: wallAt(J3.landing),
+      lipContainer: wallAt(J2.lip), landingContainer: wallAt(J2.landing),
       finishA: wallAt(FJ.start), finishB: wallAt(FJ.openB), finishC: wallAt(FJ.end)
     },
     lightfield: {
@@ -5855,7 +5657,20 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
       groups: festivalGroupList.length,
       faces: festivalFaces - lifeFaces,
       bytes: festivalBytes - lifeBytes,
-      bursts: festival.filter(function (g) { return g.mode === 'burst'; }).length
+      bursts: festival.filter(function (g) { return g.mode === 'burst'; }).length,
+      axleGroups: festivalAxle,
+      orbitGroups: festivalOrbit,
+      motionInvalid: festivalMotionInvalid
+    },
+    bridges: {
+      groups: bridges.length,
+      faces: bridgeFaces,
+      bytes: bridgeBytes,
+      ids: bridgeIds,
+      maxVertical: bridgeMaxY,
+      maxLateral: bridgeMaxLat,
+      maxTwist: bridgeMaxTwist,
+      valid: bridgeValid
     },
     life: {
       groups: lifeGroups.length,
@@ -5933,6 +5748,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
   return {
     streets: buffer,
     festival: festival,
+    bridges: bridges,
     trees: [],
     paint: [],
     lightfield: lightfield,

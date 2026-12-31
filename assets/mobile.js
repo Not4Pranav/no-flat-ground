@@ -55,7 +55,7 @@
   var lean = lite && q.get('detail') !== '1';
   var MAPS = {
     genova: { label: 'Centro', place: 'Genova, Italy', drop: '72 m drop', splits: ['Garage Row', 'Garden Lane', 'Bank Exit'] },
-    castelletto: { label: 'Castelletto', place: 'Genova, Italy', drop: '72 m drop', splits: ['Mura Nuove', 'Spianata Castelletto', "Vico dell'Incarnazione"] }
+    castelletto: { label: 'Castelletto', place: 'Genova, Italy', drop: '86 m drop', splits: ['Mura Tunnel', 'Piazza del Porto', 'Lanterna Wallride'] }
   };
   var mapId = q.get('map');
   if (!mapId) {
@@ -63,6 +63,7 @@
   }
   if (!mapId || !MAPS[mapId]) mapId = 'genova';
   var mapInfo = MAPS[mapId];
+  var scoreMapId = mapId === 'castelletto' ? 'castelletto-v3' : mapId;
   var MOOD_KEY = 'nfg.mood';
   var requestedMood = q.get('mood');
   var mood = requestedMood === 'golden' || requestedMood === 'day' ? requestedMood : null;
@@ -122,6 +123,17 @@
     }
   } catch (e) {}
 
+  // The harbour-festival Castelletto rebuild starts a fresh local record book.
+  try {
+    if (localStorage.getItem('nfg.castellettoBoard') !== 'v3') {
+      for (var ck = localStorage.length - 1; ck >= 0; ck--) {
+        var key = localStorage.key(ck);
+        if (key && key.indexOf('salita.castelletto.') === 0) localStorage.removeItem(key);
+      }
+      localStorage.setItem('nfg.castellettoBoard', 'v3');
+    }
+  } catch (e) {}
+
   // The original score worker has no CORS headers. When online best times are
   // enabled, route its requests through this site's same-origin leaderboard API;
   // local-only mode rejects them before the engine can reach the network.
@@ -139,7 +151,7 @@
           var val = src.searchParams.get(keep[i]);
           if (val !== null) dest.searchParams.set(keep[i], val);
         }
-        dest.searchParams.set('map', mapId);
+        dest.searchParams.set('map', scoreMapId);
         var opts = {};
         if (init) {
           for (var key in init) {
@@ -150,7 +162,7 @@
           try {
             var payload = JSON.parse(opts.body);
             if (payload && typeof payload === 'object') {
-              payload.map = mapId;
+              payload.map = scoreMapId;
               opts.body = JSON.stringify(payload);
             }
           } catch (e) {}
@@ -758,8 +770,8 @@
     addMapPicker();
     fixBoard();
     try {
-      if (sessionStorage.getItem('nfg.build') !== '49') {
-        sessionStorage.setItem('nfg.build', '49');
+      if (sessionStorage.getItem('nfg.build') !== '51') {
+        sessionStorage.setItem('nfg.build', '51');
         sessionStorage.removeItem(LOSS_KEY);
         sessionStorage.removeItem(FALLBACK_KEY);
         memLoss = 0;

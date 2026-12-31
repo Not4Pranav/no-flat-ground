@@ -82,14 +82,14 @@ try {
   const ms = Math.round(performance.now() - t0);
   const rep = g.report || {};
   const F = g.faceCount;
-  const buffers = [g.streets].concat((g.festival || []).map(function (grp) { return grp.buffer; }));
+  const buffers = [g.streets].concat((g.festival || []).map(function (grp) { return grp.buffer; }), (g.bridges || []).map(function (brg) { return brg.buffer; }));
   const totalBytes = buffers.reduce(function (a, b) { return a + b.byteLength; }, 0);
   const t0g = performance.now();
   const gg = buildGeometry(c.route, c.walls, genSurface, c.arch, { mood: 'golden' });
   const gms = Math.round(performance.now() - t0g);
   const genMs = Math.min(ms, gms);
   const grep = gg.report || {};
-  const gbuffers = [gg.streets].concat((gg.festival || []).map(function (grp) { return grp.buffer; }));
+  const gbuffers = [gg.streets].concat((gg.festival || []).map(function (grp) { return grp.buffer; }), (gg.bridges || []).map(function (brg) { return brg.buffer; }));
   const gBytes = gbuffers.reduce(function (a, b) { return a + b.byteLength; }, 0);
 
   // ---------------------------------------------------------------- plan
@@ -178,14 +178,14 @@ try {
   pc.font = 'bold 13px system-ui, sans-serif';
   const marks = [
     [COURSE.startDeck[0], 'start'],
-    [COURSE.jumps[3].lip, 'JR'],
+    [COURSE.jumps[0].start, 'JK'],
     [COURSE.splits[0].s, 'split 1'],
-    [COURSE.jumps[0].lip, 'J1'],
-    [COURSE.jumps[1].lip, 'K3'],
+    [COURSE.jumps[1].lip, 'Canal'],
     [COURSE.splits[1].s, 'split 2'],
-    [COURSE.jumps[2].lip, 'J2'],
-    [COURSE.wallride[0], 'wallride'],
+    [COURSE.jumps[2].start, 'Piazza'],
+    [COURSE.jumps[3].lip, 'Container'],
     [COURSE.splits[2].s, 'split 3'],
+    [COURSE.wallride[0], 'wallride'],
     [COURSE.finishFeature.start, 'FJ'],
     [COURSE.finishLine, 'finish']
   ];
@@ -286,7 +286,7 @@ try {
   }
   fc.fillStyle = '#f4efe2';
   fc.font = '11px system-ui, sans-serif';
-  fc.fillText('dark = enclosed caruggio / tunnel   bright = open terrace, piazza and finish', 8, 14);
+  fc.fillText('dark = Mura tunnel   bright = piazza, harbour and finish', 8, 14);
 
   // ---------------------------------------------------------------- audit
   const checks = [];
@@ -297,7 +297,7 @@ try {
   add('degenerate faces', rep.degenerate, rep.degenerate === 0, '0');
   const geo = rep.geometry || {};
   add('3D building shells', (geo.solidBuildings || 0) + ' / ' + (geo.buildings || 0),
-    geo.buildings > 100 && geo.solidBuildings === geo.buildings, 'all closed');
+    geo.buildings >= 30 && geo.solidBuildings === geo.buildings, 'all closed');
   add('3D recessed windows', geo.windows, geo.windows >= 500, '>= 500');
   add('ground edge seals', geo.groundSeals, geo.groundSeals >= 900, '>= 900');
   add('model variety', (geo.modelKinds || 0) + ' kinds', (geo.modelKinds || 0) >= 12, '>= 12 model kinds');
@@ -318,16 +318,17 @@ try {
   add('golden warm cast', goldMean[0] + ' > ' + dayMean[0] + ', ' + goldMean[2] + ' < ' + dayMean[2],
     goldMean[0] > dayMean[0] && goldMean[2] < dayMean[2], 'warmer than Day');
   add('mood geometry parity', F + ' / ' + gg.faceCount + ' faces, ' + totalBytes + ' / ' + gBytes + ' B',
-    gg.faceCount === F && gBytes === totalBytes && (gg.festival || []).length === (g.festival || []).length, 'identical');
+    gg.faceCount === F && gBytes === totalBytes && (gg.festival || []).length === (g.festival || []).length &&
+    (gg.bridges || []).length === (g.bridges || []).length, 'identical');
   const w = rep.walls || {};
   const near = function (a, b) { return a && b && Math.abs(a - b) <= 0.06; };
   const wallOK = function (k, l, r) { return w[k] && near(w[k].phys[0], l) && near(w[k].phys[1], r); };
   const wallFmt = function (a, b) { return Number(a).toFixed(2) + ' / ' + Number(b).toFixed(2); };
   const jumpRows = [
-    ['jump 1', COURSE.jumps[0], 'lip1', 'landing1'],
-    ['kicker', COURSE.jumps[1], 'lip3', 'landing3'],
-    ['jump 2', COURSE.jumps[2], 'lip2', 'landing2'],
-    ['righi roller', COURSE.jumps[3], 'lipR', 'landingR']
+    ['Righi Kicker', COURSE.jumps[0], 'lipJk', 'landingJk'],
+    ['Canal Gap', COURSE.jumps[1], 'lipCanal', 'landingCanal'],
+    ['Piazza Kicker', COURSE.jumps[2], 'lipPiazza', 'landingPiazza'],
+    ['Container Gap', COURSE.jumps[3], 'lipContainer', 'landingContainer']
   ];
   for (const jrRow of jumpRows) {
     const jj = jrRow[1];
@@ -374,14 +375,14 @@ try {
   add('extra grandstand bays', race.extraStands, race.extraStands >= 4, '>= 4');
   add('race pad clearance', race.padClearance, race.padClearance >= 0.30, '>= 0.30 m');
   const flow = rep.flow || {};
-  const jr = COURSE.jumps[3];
-  add('righi roller', jr ? jr.start + '..' + jr.end + (jr.roll ? ' roll' : '') : 'missing',
-    !!jr && jr.roll === true && jr.start < jr.lip && jr.lip < jr.landing && jr.landing < jr.end, '22.2..29.4 roll');
+  const jr = COURSE.jumps[0];
+  add('Righi Kicker', jr ? jr.start + '..' + jr.end + (jr.roll ? ' roll' : '') : 'missing',
+    !!jr && jr.roll === true && jr.start < jr.lip && jr.lip < jr.landing && jr.landing < jr.end, '54..68 roll');
   add('jump roll-over', (flow.jumpsRoll || 0) + ' / ' + COURSE.jumps.length, flow.jumpsRoll === COURSE.jumps.length, 'all roll');
-  add('wallride angle', flow.wallrideAngleDeg + ' deg', flow.wallrideAngleDeg >= 110 && flow.wallrideAngleDeg <= 120, '110..120 deg');
+  add('wallride angle', flow.wallrideAngleDeg + ' deg', flow.wallrideAngleDeg >= 140 && flow.wallrideAngleDeg <= 160, '140..160 deg');
   add('assist cues', (flow.assistCues || 0) + ' cues, ' + (flow.assistMissing || 0) + ' gaps', flow.assistOk === true, 'all bends/jumps covered');
-  add('supported beat', (lm.missingIds || []).indexOf('righiTrestle') < 0 ? 'righiTrestle' : 'missing',
-    (lm.missingIds || []).indexOf('righiTrestle') < 0, 'present');
+  add('harbour trestle', (lm.missingIds || []).indexOf('harbourTrestle') < 0 ? 'harbourTrestle' : 'missing',
+    (lm.missingIds || []).indexOf('harbourTrestle') < 0, 'present');
   globalThis.NFG = globalThis.NFG || {};
   const synth = [];
   for (let i = 0; i < 20; i++) {
@@ -496,6 +497,13 @@ try {
   const fest = rep.festival || {};
   add('festival groups', fest.groups, fest.groups >= 18, '>= 18');
   add('festival bursts', fest.bursts, fest.bursts === 8, '8');
+  add('festival motion data', (fest.axleGroups || 0) + ' axle · ' + (fest.orbitGroups || 0) + ' cabins · ' + (fest.motionInvalid || 0) + ' invalid',
+    fest.axleGroups >= 1 && fest.orbitGroups === 8 && fest.motionInvalid === 0, 'spinning wheel + upright cabins');
+  const br = rep.bridges || {};
+  add('moving bridges', (br.groups || 0) + ' / 7 spans',
+    br.groups === 7 && Array.isArray(br.ids) && br.ids.length === 7 && (br.faces || 0) > 0, '7 spans generated');
+  add('bridge deflection limits', 'y ' + br.maxVertical + ' · lat ' + br.maxLateral + ' · twist ' + br.maxTwist,
+    br.maxVertical <= 0.12 && br.maxLateral <= 0.06 && br.maxTwist <= 0.025 && br.valid === true, 'bounded pinned spans');
   const life = rep.life || {};
   add('life groups', life.groups, life.groups >= 20, '>= 20');
   add('life loop groups', life.loop, life.loop >= 6, '>= 6');
@@ -527,7 +535,7 @@ try {
     splitNamesOk;
   addPf('split order', COURSE.splits.length + ' ordered: ' + splitNames.join(', '),
     splitOrderOk, '3 ascending · ' + CASTELLETTO.splits.join(', '));
-  const slotIds = ['j1', 'j3', 'j2', 'jr'];
+  const slotIds = ['jk', 'j1', 'j3', 'j2'];
   const jumpSchemaOk = COURSE.jumps.length === 4 &&
     COURSE.jumps.every(function (j, i) {
       return j.id === slotIds[i] && j.start > 0 && j.start < j.lip && j.lip < j.landing &&
@@ -543,7 +551,7 @@ try {
     EXTRA_JUMPS[0].end === COURSE.jumps[1].end;
   addPf('jump schema', COURSE.jumps.length + ' slots [' + COURSE.jumps.map(function (j) { return j.id; }).join(', ') +
     '] · extra ' + (EXTRA_JUMPS ? EXTRA_JUMPS.length : 0),
-    jumpSchemaOk, '4 slots in j1/j3/j2/jr order · kicker extra');
+    jumpSchemaOk, '4 slots in jk/j1/j3/j2 order · canal gap extra');
   const finishOrderOk = ff.start > 0 && ff.start < ff.lip && ff.lip < ff.crest &&
     ff.crest < ff.openStart && ff.openStart < ff.openEnd && ff.openEnd < ff.end &&
     ff.end < finishLine && ff.halfWidth > 0 && ff.deck > 0 && Number.isFinite(ff.shift) && ff.shift !== 0;
@@ -590,6 +598,17 @@ try {
   }
   addPf('corridor bounds', 'min half ' + minHalf.toFixed(2) + ' m · over-arch ' + wallOverArch,
     minHalf >= 0.5 && wallOverArch === 0, 'min >= 0.50 m · 0 over-arch');
+  let selfClear = 99, selfAt = '';
+  for (let si = 0; si < c.route.length; si += 4) {
+    for (let sj = si + 48; sj < c.route.length; sj += 4) {
+      const dx = c.route[si][0] - c.route[sj][0], dz = c.route[si][1] - c.route[sj][1];
+      const d = Math.hypot(dx, dz);
+      const clear = d - Math.max(c.arch[si][0], c.arch[si][1]) - Math.max(c.arch[sj][0], c.arch[sj][1]);
+      if (clear < selfClear) { selfClear = clear; selfAt = (si * 0.25).toFixed(0) + '..' + (sj * 0.25).toFixed(0); }
+    }
+  }
+  addPf('route self-clearance', selfClear.toFixed(2) + ' m' + (selfAt ? ' at ' + selfAt : ''),
+    selfClear >= 0.5, '>= 0.50 m between stations 12 m+ apart');
   const clearanceOk = ckp.finishArchClear >= 0.04 && ckp.trussClear >= 0.10 &&
     lm.clearance >= 0.30 && lm.headroom >= 3.0 && race.headroom >= 4.0 &&
     race.padClearance >= 0.30 && spec.clearance >= 6 && life.seaClearance >= 20 &&
@@ -625,16 +644,23 @@ try {
     race.startGate === 1 && race.finishClock === 1 && race.finishCamera === 1 &&
     race.finishBoards >= 4 && race.jumpSigns === expectedJumpSigns &&
     race.turnChevrons === COURSE.bends.length && race.marshalPosts >= 8 &&
-    race.extraStands >= 4 && lmIds.indexOf('righiTrestle') >= 0;
+    race.extraStands >= 4 && lmIds.indexOf('harbourTrestle') >= 0 &&
+    lmIds.indexOf('lanterna') >= 0 && lmIds.indexOf('portoFerris') >= 0;
   addPf('landmarks', (lm.count || 0) + '/' + (lm.required || 0) + ' · gantries ' + (race.splitGantries || 0) +
     ' · signs ' + (race.jumpSigns || 0) + ' · chevrons ' + (race.turnChevrons || 0), landmarksOk,
     'all required present · split/jump/race counts valid');
   const animatedOk = fest.groups >= 18 && fest.bursts === 8 &&
+    fest.axleGroups >= 1 && fest.orbitGroups === 8 && fest.motionInvalid === 0 &&
     life.groups >= 20 && life.loop >= 6 && life.path >= 2 && life.flutter >= 14 &&
     life.motionInvalid === 0 && life.motionValid === life.groups && life.seaClearance >= 20;
   addPf('animated groups', 'festival ' + fest.groups + ' · life ' + life.groups + ' (' +
-    life.loop + '/' + life.path + '/' + life.flutter + ')', animatedOk,
-    'festival >=18/8 bursts · life >=20 loop/path/flutter valid');
+    life.loop + '/' + life.path + '/' + life.flutter + ') · wheel ' + fest.axleGroups + '+' + fest.orbitGroups, animatedOk,
+    'festival >=18/8 bursts · wheel + cabins valid · life >=20 loop/path/flutter valid');
+  const bridgesOk = br.groups === 7 && br.valid === true && Array.isArray(br.ids) &&
+    br.ids.indexOf('harbourTrestle') >= 0 && br.ids.indexOf('startDeck') >= 0 &&
+    br.ids.indexOf('finishDeck') >= 0 && br.faces > 0 && fest.motionInvalid === 0;
+  addPf('moving bridges', (br.groups || 0) + ' spans · ' + (br.faces || 0) + ' faces · y ' + br.maxVertical + ' · lat ' + br.maxLateral,
+    bridgesOk, '7 bounded spans with pinned ends');
   const lookOk = bounceMean >= 45 && bounceDark <= 0.25 && skyToneOk;
   addPf('generated look', 'bounce ' + bounceMean + ' · dark ' + (bounceDark * 100).toFixed(1) + '% · sky ' +
     (skyToneOk ? 'ok' : 'bad'), lookOk, 'bounce >= 45 · dark <= 25% · sky pano tone ok');
@@ -642,14 +668,16 @@ try {
     lfr.mean && lfr.mean[0] >= 30 && lfr.mean[0] <= 95 && glfr.mean && glfr.mean[0] >= 30 && glfr.mean[0] <= 95 &&
     lfr.min >= 8 && lfr.max <= 200 && glfr.min >= 8 && glfr.max <= 200 &&
     goldMean[0] > dayMean[0] && goldMean[2] < dayMean[2] &&
-    gg.faceCount === F && gBytes === totalBytes && (gg.festival || []).length === (g.festival || []).length;
+    gg.faceCount === F && gBytes === totalBytes && (gg.festival || []).length === (g.festival || []).length &&
+    (gg.bridges || []).length === (g.bridges || []).length;
   addPf('moods', 'day ' + JSON.stringify(lfr.mean) + ' · golden ' + JSON.stringify(glfr.mean), moodOk,
     'both lightfields in bounds · golden warmer · geometry parity');
   const budgetOk = F > 0 && F <= 60000 && totalBytes <= 6000000 && rep.nan === 0 &&
-    rep.degenerate === 0 && geo.buildings > 100 && geo.solidBuildings === geo.buildings &&
+    rep.degenerate === 0 && geo.buildings >= 30 && geo.solidBuildings === geo.buildings &&
     geo.windows >= 500 && geo.groundSeals >= 900 && (geo.modelKinds || 0) >= 12 && geo.propErrors === 0 &&
     genMs < 500 && skinBytes > 0 && skinBytes <= 2621440 &&
-    skinManifest === skinUrls.length && skyLoaded === 2;
+    skinManifest === skinUrls.length && skyLoaded === 2 &&
+    br.groups === 7 && br.valid === true && fest.motionInvalid === 0;
   addPf('budgets', F + ' faces · ' + (totalBytes / 1024).toFixed(0) + ' KB · ' + genMs + ' ms · skin ' +
     (skinBytes / 1024).toFixed(0) + ' KB', budgetOk,
     '<= 60000 faces · <= 6 MB · < 500 ms · skin <= 2.5 MB loaded');
