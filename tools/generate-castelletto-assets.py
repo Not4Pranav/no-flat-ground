@@ -360,7 +360,7 @@ def make_alloy(size, rng):
 
 def make_road(size, rng):
     h = w = size
-    mask, shade, dist = cobble_mask((h, w), cols=11, rows=9, rng, jitter=0.20, radius=0.46)
+    mask, shade, dist = cobble_mask((h, w), cols=11, rows=9, rng=rng, jitter=0.20, radius=0.46)
     patch = smoothstep(0.46, 0.76, fbm((h, w), rng, cells=5, octaves=3))
     stone = mask * patch
     n = fbm((h, w), rng, cells=10, octaves=5)
@@ -421,7 +421,7 @@ def make_roof(size, rng):
 
 def make_cobble(size, rng):
     h = w = size
-    mask, shade, dist = cobble_mask((h, w), cols=10, rows=10, rng, jitter=0.20, radius=0.46)
+    mask, shade, dist = cobble_mask((h, w), cols=10, rows=10, rng=rng, jitter=0.20, radius=0.46)
     n = fbm((h, w), rng, cells=9, octaves=5)
     fine = fbm((h, w), rng, cells=32, octaves=4)
     joint = 1.0 - mask
