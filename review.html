@@ -84,13 +84,32 @@ try {
   const F = g.faceCount;
   const buffers = [g.streets].concat((g.festival || []).map(function (grp) { return grp.buffer; }), (g.bridges || []).map(function (brg) { return brg.buffer; }));
   const totalBytes = buffers.reduce(function (a, b) { return a + b.byteLength; }, 0);
+  const moodStats = function (geo) {
+    const bufs = [geo.streets].concat((geo.festival || []).map(function (grp) { return grp.buffer; }), (geo.bridges || []).map(function (brg) { return brg.buffer; }));
+    return {
+      faces: geo.faceCount,
+      bytes: bufs.reduce(function (a, b) { return a + b.byteLength; }, 0),
+      festival: (geo.festival || []).length,
+      bridges: (geo.bridges || []).length
+    };
+  };
   const t0g = performance.now();
   const gg = buildGeometry(c.route, c.walls, genSurface, c.arch, { mood: 'golden' });
   const gms = Math.round(performance.now() - t0g);
   const genMs = Math.min(ms, gms);
   const grep = gg.report || {};
-  const gbuffers = [gg.streets].concat((gg.festival || []).map(function (grp) { return grp.buffer; }), (gg.bridges || []).map(function (brg) { return brg.buffer; }));
-  const gBytes = gbuffers.reduce(function (a, b) { return a + b.byteLength; }, 0);
+  const gStats = moodStats(gg);
+  const gBytes = gStats.bytes;
+  const gr = buildGeometry(c.route, c.walls, genSurface, c.arch, { mood: 'rain' });
+  const rr = gr.report || {};
+  const rStats = moodStats(gr);
+  const gn = buildGeometry(c.route, c.walls, genSurface, c.arch, { mood: 'night' });
+  const nr = gn.report || {};
+  const nStats = moodStats(gn);
+  const sameMoodShape = function (stats) {
+    return stats.faces === F && stats.bytes === totalBytes && stats.festival === (g.festival || []).length &&
+      stats.bridges === (g.bridges || []).length && stats.faces === gStats.faces && stats.bytes === gBytes;
+  };
 
   // ---------------------------------------------------------------- plan
   const plan = document.getElementById('plan');
@@ -314,12 +333,28 @@ try {
   add('golden lightfield bytes', glfr.bytes, glfr.bytes === 72144, '72144');
   add('golden lightfield mean', JSON.stringify(glfr.mean), glfr.mean && glfr.mean[0] >= 30 && glfr.mean[0] <= 95, 'RGB 30..95');
   add('golden lightfield min/max', glfr.min + ' / ' + glfr.max, glfr.min >= 8 && glfr.max <= 200, '8..200');
+  const rlfr = rr.lightfield || {};
+  add('rain lightfield bytes', rlfr.bytes, rlfr.bytes === 72144, '72144');
+  add('rain lightfield mean', JSON.stringify(rlfr.mean), rlfr.mean && rlfr.mean[0] >= 20 && rlfr.mean[0] <= 95, 'RGB 20..95');
+  add('rain lightfield min/max', rlfr.min + ' / ' + rlfr.max, rlfr.min >= 8 && rlfr.max <= 200, '8..200');
+  const nlfr = nr.lightfield || {};
+  add('night lightfield bytes', nlfr.bytes, nlfr.bytes === 72144, '72144');
+  add('night lightfield mean', JSON.stringify(nlfr.mean), nlfr.mean && nlfr.mean[0] >= 30 && nlfr.mean[0] <= 120, 'RGB 30..120');
+  add('night lightfield min/max', nlfr.min + ' / ' + nlfr.max, nlfr.min >= 8 && nlfr.max <= 200, '8..200');
   const dayMean = lfr.mean || [0, 0, 0], goldMean = glfr.mean || [0, 0, 0];
+  const rainMean = rlfr.mean || [0, 0, 0], nightMean = nlfr.mean || [0, 0, 0];
   add('golden warm cast', goldMean[0] + ' > ' + dayMean[0] + ', ' + goldMean[2] + ' < ' + dayMean[2],
     goldMean[0] > dayMean[0] && goldMean[2] < dayMean[2], 'warmer than Day');
+  add('rain cooler and dimmer', rainMean[0] + ' < ' + dayMean[0] + ', ' + rainMean[2] + ' ~ ' + rainMean[0],
+    rainMean[0] < dayMean[0] && Math.abs(rainMean[2] - rainMean[0]) <= 6, 'dimmer neutral grey');
+  add('night warm cast', nightMean[0] + ' > ' + nightMean[2],
+    nightMean[0] > nightMean[2] && nightMean[0] > dayMean[0], 'warm lamp cast');
   add('mood geometry parity', F + ' / ' + gg.faceCount + ' faces, ' + totalBytes + ' / ' + gBytes + ' B',
-    gg.faceCount === F && gBytes === totalBytes && (gg.festival || []).length === (g.festival || []).length &&
-    (gg.bridges || []).length === (g.bridges || []).length, 'identical');
+    sameMoodShape(gStats), 'identical');
+  add('rain geometry parity', F + ' / ' + gr.faceCount + ' faces, ' + totalBytes + ' / ' + rStats.bytes + ' B',
+    sameMoodShape(rStats), 'identical');
+  add('night geometry parity', F + ' / ' + gn.faceCount + ' faces, ' + totalBytes + ' / ' + nStats.bytes + ' B',
+    sameMoodShape(nStats), 'identical');
   const w = rep.walls || {};
   const near = function (a, b) { return a && b && Math.abs(a - b) <= 0.06; };
   const wallOK = function (k, l, r) { return w[k] && near(w[k].phys[0], l) && near(w[k].phys[1], r); };
@@ -503,7 +538,23 @@ try {
   add('moving bridges', (br.groups || 0) + ' / 7 spans',
     br.groups === 7 && Array.isArray(br.ids) && br.ids.length === 7 && (br.faces || 0) > 0, '7 spans generated');
   add('bridge deflection limits', 'y ' + br.maxVertical + ' · lat ' + br.maxLateral + ' · twist ' + br.maxTwist,
-    br.maxVertical <= 0.12 && br.maxLateral <= 0.06 && br.maxTwist <= 0.025 && br.valid === true, 'bounded pinned spans');
+    br.maxVertical <= 0.45 && br.maxLateral <= 0.25 && br.maxTwist <= 0.045 && br.valid === true, 'realistic bounded pinned spans');
+  add('bridge solver nodes', (br.nodes || 0) + ' nodes · ' + (br.minNodes || 0) + '..' + (br.maxNodes || 0) + ' per span',
+    br.valid === true && br.minNodes >= 5 && br.maxNodes <= br.nodeCap && br.nodes >= 35, '5..25 nodes per pinned span');
+  const ch = rep.chicanes || {};
+  add('chicanes', (ch.count || 0) + ' pinches · min half ' + ch.minHalf, ch.count >= 6 && ch.valid === true && ch.minHalf >= 0.5,
+    '>= 6 pinches · corridor >= 0.50 m');
+  const env = rep.environment || {};
+  add('wet zones', (env.wetZones || 0) + ' zones · ' + (env.wetDecals || 0) + ' puddles',
+    env.wetValid === true && env.wetZones >= 4 && env.wetDecals >= 12, '>= 4 wet zones · puddles generated');
+  add('wind zones', (env.windZones || 0) + ' gust zones', env.windValid === true && env.windZones >= 3, '>= 3 bounded gust zones');
+  add('atmosphere emitters', (env.mist || 0) + ' mist · ' + (env.smoke || 0) + ' smoke',
+    env.mist >= 12 && env.smoke >= 8, 'mist + smoke emitters');
+  const sc = env.shortcut || {};
+  add('risk-reward catwalk', sc.valid ? (sc.laneWidth + ' m lane') : 'invalid',
+    sc.valid === true && sc.count === 1 && sc.laneWidth >= 0.55, 'passable risk-reward lane');
+  add('festival detail tiers', (fest.coreGroups || 0) + ' core · ' + (fest.largeGroups || 0) + ' large',
+    (fest.coreGroups || 0) >= 8 && (fest.largeGroups || 0) >= 6, 'core and large spectacle groups split');
   const life = rep.life || {};
   add('life groups', life.groups, life.groups >= 20, '>= 20');
   add('life loop groups', life.loop, life.loop >= 6, '>= 6');
@@ -658,26 +709,39 @@ try {
     'festival >=18/8 bursts · wheel + cabins valid · life >=20 loop/path/flutter valid');
   const bridgesOk = br.groups === 7 && br.valid === true && Array.isArray(br.ids) &&
     br.ids.indexOf('harbourTrestle') >= 0 && br.ids.indexOf('startDeck') >= 0 &&
-    br.ids.indexOf('finishDeck') >= 0 && br.faces > 0 && fest.motionInvalid === 0;
-  addPf('moving bridges', (br.groups || 0) + ' spans · ' + (br.faces || 0) + ' faces · y ' + br.maxVertical + ' · lat ' + br.maxLateral,
-    bridgesOk, '7 bounded spans with pinned ends');
+    br.ids.indexOf('finishDeck') >= 0 && br.faces > 0 && fest.motionInvalid === 0 &&
+    br.minNodes >= 5 && br.maxNodes <= br.nodeCap && br.nodes >= 35;
+  addPf('moving bridges', (br.groups || 0) + ' spans · ' + (br.nodes || 0) + ' nodes · ' + (br.faces || 0) + ' faces · y ' + br.maxVertical + ' · lat ' + br.maxLateral,
+    bridgesOk, '7 bounded spans with pinned ends · 5..25 nodes each');
+  const envOk = ch.count >= 6 && ch.valid === true && ch.minHalf >= 0.5 &&
+    env.wetValid === true && env.windValid === true && env.wetZones >= 4 && env.windZones >= 3 &&
+    env.wetDecals >= 12 && env.mist >= 12 && env.smoke >= 8 &&
+    sc.valid === true && sc.laneWidth >= 0.55 && fest.coreGroups >= 8 && fest.largeGroups >= 6;
+  addPf('environment and chicanes', (ch.count || 0) + ' chicanes · ' + (env.wetZones || 0) + ' wet · ' +
+    (env.windZones || 0) + ' wind · ' + (env.wetDecals || 0) + ' puddles · ' + (env.mist || 0) + ' mist · ' + (env.smoke || 0) + ' smoke',
+    envOk, 'tricky pinches, wet/wind zones, puddles, mist and smoke valid');
   const lookOk = bounceMean >= 45 && bounceDark <= 0.25 && skyToneOk;
   addPf('generated look', 'bounce ' + bounceMean + ' · dark ' + (bounceDark * 100).toFixed(1) + '% · sky ' +
     (skyToneOk ? 'ok' : 'bad'), lookOk, 'bounce >= 45 · dark <= 25% · sky pano tone ok');
-  const moodOk = lfr.bytes === 72144 && glfr.bytes === 72144 &&
+  const moodOk = lfr.bytes === 72144 && glfr.bytes === 72144 && rlfr.bytes === 72144 && nlfr.bytes === 72144 &&
     lfr.mean && lfr.mean[0] >= 30 && lfr.mean[0] <= 95 && glfr.mean && glfr.mean[0] >= 30 && glfr.mean[0] <= 95 &&
+    rlfr.mean && rlfr.mean[0] >= 20 && rlfr.mean[0] <= 95 && nlfr.mean && nlfr.mean[0] >= 30 && nlfr.mean[0] <= 120 &&
     lfr.min >= 8 && lfr.max <= 200 && glfr.min >= 8 && glfr.max <= 200 &&
+    rlfr.min >= 8 && rlfr.max <= 200 && nlfr.min >= 8 && nlfr.max <= 200 &&
     goldMean[0] > dayMean[0] && goldMean[2] < dayMean[2] &&
-    gg.faceCount === F && gBytes === totalBytes && (gg.festival || []).length === (g.festival || []).length &&
-    (gg.bridges || []).length === (g.bridges || []).length;
-  addPf('moods', 'day ' + JSON.stringify(lfr.mean) + ' · golden ' + JSON.stringify(glfr.mean), moodOk,
-    'both lightfields in bounds · golden warmer · geometry parity');
+    rainMean[0] < dayMean[0] && Math.abs(rainMean[2] - rainMean[0]) <= 6 &&
+    nightMean[0] > nightMean[2] && nightMean[0] > dayMean[0] &&
+    sameMoodShape(gStats) && sameMoodShape(rStats) && sameMoodShape(nStats);
+  addPf('moods', 'day ' + JSON.stringify(lfr.mean) + ' · golden ' + JSON.stringify(glfr.mean) +
+    ' · rain ' + JSON.stringify(rlfr.mean) + ' · night ' + JSON.stringify(nlfr.mean), moodOk,
+    'all four lightfields valid · weather mood casts · geometry parity');
   const budgetOk = F > 0 && F <= 60000 && totalBytes <= 6000000 && rep.nan === 0 &&
     rep.degenerate === 0 && geo.buildings >= 30 && geo.solidBuildings === geo.buildings &&
     geo.windows >= 500 && geo.groundSeals >= 900 && (geo.modelKinds || 0) >= 12 && geo.propErrors === 0 &&
     genMs < 500 && skinBytes > 0 && skinBytes <= 2621440 &&
     skinManifest === skinUrls.length && skyLoaded === 2 &&
-    br.groups === 7 && br.valid === true && fest.motionInvalid === 0;
+    br.groups === 7 && br.valid === true && br.minNodes >= 5 && br.maxNodes <= br.nodeCap &&
+    fest.motionInvalid === 0 && envOk;
   addPf('budgets', F + ' faces · ' + (totalBytes / 1024).toFixed(0) + ' KB · ' + genMs + ' ms · skin ' +
     (skinBytes / 1024).toFixed(0) + ' KB', budgetOk,
     '<= 60000 faces · <= 6 MB · < 500 ms · skin <= 2.5 MB loaded');

@@ -2,7 +2,7 @@
 
 const BLOB_API = 'https://vercel.com/api/blob';
 const BLOB_VERSION = '13';
-const MAPS = ['genova', 'castelletto', 'castelletto-v2', 'castelletto-v3'];
+const MAPS = ['genova', 'castelletto', 'castelletto-v2', 'castelletto-v3', 'castelletto-v4', 'castelletto-v5'];
 const MODES = ['manual', 'assisted'];
 const BOARD_PREFIX = 'nfg-leaderboard/v2';
 

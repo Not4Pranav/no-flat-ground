@@ -63,14 +63,33 @@
   }
   if (!mapId || !MAPS[mapId]) mapId = 'genova';
   var mapInfo = MAPS[mapId];
-  var scoreMapId = mapId === 'castelletto' ? 'castelletto-v3' : mapId;
+  var scoreMapId = mapId === 'castelletto' ? 'castelletto-v5' : mapId;
   var MOOD_KEY = 'nfg.mood';
   var requestedMood = q.get('mood');
-  var mood = requestedMood === 'golden' || requestedMood === 'day' ? requestedMood : null;
+  var mood = requestedMood === 'golden' || requestedMood === 'rain' || requestedMood === 'night' || requestedMood === 'day' ? requestedMood : null;
   if (!mood) {
-    try { mood = localStorage.getItem(MOOD_KEY) === 'golden' ? 'golden' : 'day'; } catch (e) { mood = 'day'; }
+    try { mood = localStorage.getItem(MOOD_KEY) || 'day'; } catch (e) { mood = 'day'; }
+    if (mood !== 'golden' && mood !== 'rain' && mood !== 'night') mood = 'day';
   }
   var goldenMood = mood === 'golden';
+  var DIFF_KEY = 'nfg.difficulty';
+  var requestedDifficulty = q.get('difficulty');
+  var difficulty = requestedDifficulty === 'clubman' || requestedDifficulty === 'relaxed' || requestedDifficulty === 'pro' ? requestedDifficulty : null;
+  if (!difficulty) {
+    try { difficulty = localStorage.getItem(DIFF_KEY) || 'pro'; } catch (e) { difficulty = 'pro'; }
+    if (difficulty !== 'clubman' && difficulty !== 'relaxed') difficulty = 'pro';
+  }
+  var DETAIL_KEY = 'nfg.festivalDetail';
+  var requestedDetail = q.get('festivalDetail');
+  var festivalDetail = requestedDetail === 'reduced' || requestedDetail === 'off' || requestedDetail === 'full' ? requestedDetail : null;
+  if (!festivalDetail) {
+    try { festivalDetail = localStorage.getItem(DETAIL_KEY) || 'full'; } catch (e) { festivalDetail = 'full'; }
+    if (festivalDetail !== 'reduced' && festivalDetail !== 'off') festivalDetail = 'full';
+  }
+  var ghostOn = true, perfGuardOn = true;
+  try { ghostOn = localStorage.getItem('nfg.ghost') !== '0'; } catch (e) {}
+  try { perfGuardOn = localStorage.getItem('nfg.perfGuard') !== '0'; } catch (e) {}
+  var effectiveDetail = safe && festivalDetail === 'full' ? 'reduced' : festivalDetail;
   var ONLINE_KEY = 'nfg.online';
   var requestedOnline = q.get('online');
   var online = requestedOnline === '0' || requestedOnline === 'off' ? false :
@@ -114,7 +133,7 @@
   }
   writeUrl(profile);
 
-  window.NFG = { profile: profile, lite: lite, safe: safe, lean: lean, coarse: coarse, tilt: false, tiltSteer: 0, touchSteer: false, mapId: mapId, gen: mapId === 'castelletto', genMood: mood, online: online, mapLabel: mapInfo.label, mapSplits: mapInfo.splits };
+  window.NFG = { profile: profile, lite: lite, safe: safe, lean: lean, coarse: coarse, tilt: false, tiltSteer: 0, touchSteer: false, mapId: mapId, gen: mapId === 'castelletto', genMood: mood, online: online, mapLabel: mapInfo.label, mapSplits: mapInfo.splits, difficulty: difficulty, festivalDetail: effectiveDetail, ghost: ghostOn, perfGuard: perfGuardOn };
 
   try {
     if (localStorage.getItem('nfg.gfxDefaults') !== '19') {
@@ -123,14 +142,25 @@
     }
   } catch (e) {}
 
-  // The harbour-festival Castelletto rebuild starts a fresh local record book.
+  // The Castelletto v3 rebuild starts a fresh local record book.
   try {
-    if (localStorage.getItem('nfg.castellettoBoard') !== 'v3') {
+    if (localStorage.getItem('nfg.castellettoBoard') !== 'v5') {
       for (var ck = localStorage.length - 1; ck >= 0; ck--) {
         var key = localStorage.key(ck);
-        if (key && key.indexOf('salita.castelletto.') === 0) localStorage.removeItem(key);
+        if (key && key.indexOf('salita.castelletto') === 0) localStorage.removeItem(key);
       }
-      localStorage.setItem('nfg.castellettoBoard', 'v3');
+      localStorage.setItem('nfg.castellettoBoard', 'v5');
+    }
+  } catch (e) {}
+
+  // Non-Pro Castelletto presets keep separate local records and ghosts.
+  try {
+    if (mapId === 'castelletto' && difficulty !== 'pro') {
+      var rawGet = Storage.prototype.getItem, rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem;
+      var mapKey = function (k) { return typeof k === 'string' && k.indexOf('salita.castelletto') === 0 && k.indexOf('salita.castelletto@') !== 0 ? k.replace('salita.castelletto', 'salita.castelletto@' + difficulty) : k; };
+      Storage.prototype.getItem = function (k) { return rawGet.call(this, mapKey(k)); };
+      Storage.prototype.setItem = function (k, v) { return rawSet.call(this, mapKey(k), v); };
+      Storage.prototype.removeItem = function (k) { return rawRemove.call(this, mapKey(k)); };
     }
   } catch (e) {}
 
@@ -142,7 +172,7 @@
     window.fetch = function (input, init) {
       var target = typeof input === 'string' ? input : (input && input.url) || '';
       if (target.indexOf(SCORE_HOST) === -1) return rawFetch(input, init);
-      if (!online) return Promise.reject(new TypeError('Local only'));
+      if (!online || (mapId === 'castelletto' && difficulty !== 'pro')) return Promise.reject(new TypeError('Local only'));
       try {
         var src = new URL(target, location.href);
         var dest = new URL('/api/scores', location.origin);
@@ -197,7 +227,7 @@
     if (next.online) p.delete('online');
     else p.set('online', '0');
     if (mapId === 'castelletto') {
-      if (next.mood === 'golden') p.set('mood', 'golden');
+      if (next.mood && next.mood !== 'day') p.set('mood', next.mood);
       else p.delete('mood');
     }
     p.delete('fresh');
@@ -496,11 +526,57 @@
     if (!form || form.querySelector('input[name="mood"]')) return;
     var field = document.createElement('fieldset');
     field.className = 'profile-field mood-field';
+    var opts = [['day', 'Day'], ['golden', 'Golden hour'], ['rain', 'Rain squall'], ['night', 'Festival Night']];
     field.innerHTML =
-      '<legend>Castelletto mood</legend><div>' +
-      '<label><input type="radio" name="mood" value="day"' + (goldenMood ? '' : ' checked') + '><span>Day</span></label>' +
-      '<label><input type="radio" name="mood" value="golden"' + (goldenMood ? ' checked' : '') + '><span>Golden hour</span></label>' +
-      '</div><small class="mood-note">Warm golden-hour sky, dusk light and festival lanterns. Changing this reloads the map.</small>';
+      '<legend>Castelletto weather and mood</legend><div>' +
+      opts.map(function (o) { return '<label><input type="radio" name="mood" value="' + o[0] + '"' + (mood === o[0] ? ' checked' : '') + '><span>' + o[1] + '</span></label>'; }).join('') +
+      '</div><small class="mood-note">Day, Golden hour, Rain squall or Festival Night. Weather changes how the map looks and sounds, not how the bike handles. Changing this reloads the map.</small>';
+    var footer = form.querySelector('footer');
+    if (footer) footer.before(field); else form.append(field);
+  }
+
+  function addDifficultyField() {
+    if (mapId !== 'castelletto') return;
+    var form = document.querySelector('#graphics form');
+    if (!form || form.querySelector('input[name="difficulty"]')) return;
+    var field = document.createElement('fieldset');
+    field.className = 'profile-field difficulty-field';
+    var opts = [['pro', 'Pro'], ['clubman', 'Clubman'], ['relaxed', 'Relaxed']];
+    field.innerHTML =
+      '<legend>Castelletto difficulty</legend><div>' +
+      opts.map(function (o) { return '<label><input type="radio" name="difficulty" value="' + o[0] + '"' + (difficulty === o[0] ? ' checked' : '') + '><span>' + o[1] + '</span></label>'; }).join('') +
+      '</div><small class="difficulty-note">Pro is the full hard course. Clubman and Relaxed soften wet grip, crashes, landings and bridge bounce and keep their own local records and ghosts. Changing this reloads the map.</small>';
+    var footer = form.querySelector('footer');
+    if (footer) footer.before(field); else form.append(field);
+  }
+
+  function addDetailField() {
+    if (mapId !== 'castelletto') return;
+    var form = document.querySelector('#graphics form');
+    if (!form || form.querySelector('input[name="festivalDetail"]')) return;
+    var field = document.createElement('fieldset');
+    field.className = 'profile-field detail-field';
+    var opts = [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']];
+    field.innerHTML =
+      '<legend>Festival detail</legend><div>' +
+      opts.map(function (o) { return '<label><input type="radio" name="festivalDetail" value="' + o[0] + '"' + (festivalDetail === o[0] ? ' checked' : '') + '><span>' + o[1] + '</span></label>'; }).join('') +
+      '</div><small class="detail-note">Reduced hides the largest festival spectacles and firework bursts; Off hides all animated festival and life groups. Safe mode automatically reduces detail. Changing this reloads the map.</small>';
+    var footer = form.querySelector('footer');
+    if (footer) footer.before(field); else form.append(field);
+  }
+
+  function addGameplayFields() {
+    var form = document.querySelector('#graphics form');
+    if (!form || form.querySelector('input[name="ghost"]')) return;
+    var field = document.createElement('fieldset');
+    field.className = 'profile-field gameplay-field';
+    field.innerHTML =
+      '<legend>Ghost and performance guard</legend><div>' +
+      '<label><input type="radio" name="ghost" value="1"' + (ghostOn ? ' checked' : '') + '><span>Ghost on</span></label>' +
+      '<label><input type="radio" name="ghost" value="0"' + (!ghostOn ? ' checked' : '') + '><span>Ghost off</span></label>' +
+      '<label><input type="radio" name="perfGuard" value="1"' + (perfGuardOn ? ' checked' : '') + '><span>Guard on</span></label>' +
+      '<label><input type="radio" name="perfGuard" value="0"' + (!perfGuardOn ? ' checked' : '') + '><span>Guard off</span></label>' +
+      '</div><small class="gameplay-note">Ghost shows your local best line. Performance guard trims optional atmosphere effects and large festival detail if the frame rate drops.</small>';
     var footer = form.querySelector('footer');
     if (footer) footer.before(field); else form.append(field);
   }
@@ -562,19 +638,39 @@
     var pPick = form.querySelector('input[name="profile"]:checked');
     var oPick = form.querySelector('input[name="online"]:checked');
     var mPick = form.querySelector('input[name="mood"]:checked');
+    var dPick = form.querySelector('input[name="difficulty"]:checked');
+    var detPick = form.querySelector('input[name="festivalDetail"]:checked');
+    var gPick = form.querySelector('input[name="ghost"]:checked');
+    var pgPick = form.querySelector('input[name="perfGuard"]:checked');
     var nextProfile = pPick ? (pPick.value === 'full' ? 'full' : 'lite') : profile;
     var nextOnline = oPick ? oPick.value === '1' : online;
-    var nextMood = mPick ? (mPick.value === 'golden' ? 'golden' : 'day') : mood;
+    var nextMood = mPick ? mPick.value : mood;
+    if (nextMood !== 'golden' && nextMood !== 'rain' && nextMood !== 'night') nextMood = 'day';
+    var nextDifficulty = dPick ? dPick.value : difficulty;
+    if (nextDifficulty !== 'clubman' && nextDifficulty !== 'relaxed') nextDifficulty = 'pro';
+    var nextDetail = detPick ? detPick.value : festivalDetail;
+    if (nextDetail !== 'reduced' && nextDetail !== 'off') nextDetail = 'full';
+    var nextGhost = gPick ? gPick.value === '1' : ghostOn;
+    var nextPerf = pgPick ? pgPick.value === '1' : perfGuardOn;
     applyTiltFromForm();
     var needsReload = safe || nextProfile !== profile || nextOnline !== online ||
-      (mapId === 'castelletto' && nextMood !== mood);
+      (mapId === 'castelletto' && (nextMood !== mood || nextDifficulty !== difficulty || nextDetail !== festivalDetail));
     try {
       localStorage.setItem('nfg.profile', nextProfile);
       localStorage.setItem(ONLINE_KEY, nextOnline ? '1' : '0');
-      if (mapId === 'castelletto') localStorage.setItem(MOOD_KEY, nextMood);
+      if (mapId === 'castelletto') {
+        localStorage.setItem(MOOD_KEY, nextMood);
+        localStorage.setItem(DIFF_KEY, nextDifficulty);
+        localStorage.setItem(DETAIL_KEY, nextDetail);
+      }
+      localStorage.setItem('nfg.ghost', nextGhost ? '1' : '0');
+      localStorage.setItem('nfg.perfGuard', nextPerf ? '1' : '0');
       if (nextProfile !== profile) localStorage.removeItem('salita.graphics');
     } catch (e) {}
-    if (!needsReload) return;
+    if (!needsReload) {
+      try { window.NFG.ghost = nextGhost; window.NFG.perfGuard = nextPerf; } catch (e) {}
+      return;
+    }
     settingsSubmitting = true;
     var target = settingsUrl({ profile: nextProfile, online: nextOnline, mood: nextMood });
     window.setTimeout(function () { location.href = target; }, 80);
@@ -749,6 +845,183 @@
     } catch (e) {}
   }
 
+  function fmtTime(sec) {
+    var m = Math.floor(sec / 60), s = sec - m * 60;
+    return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2);
+  }
+  function medalTargets() {
+    var assisted = false;
+    try { assisted = (localStorage.getItem('salita.' + mapId + '.braking') || localStorage.getItem('salita.genova.braking') || 'manual') === 'assisted'; } catch (e) {}
+    var diffScale = 1;
+    try { diffScale = difficulty === 'relaxed' ? 1.18 : difficulty === 'clubman' ? 1.08 : 1; } catch (e) {}
+    var base = mapId === 'castelletto'
+      ? (assisted ? { gold: 50, silver: 60, bronze: 74 } : { gold: 55, silver: 66, bronze: 82 })
+      : (assisted ? { gold: 34, silver: 39, bronze: 47 } : { gold: 38, silver: 44, bronze: 53 });
+    return { gold: base.gold * diffScale, silver: base.silver * diffScale, bronze: base.bronze * diffScale };
+  }
+  function medalFor(t) {
+    var m = medalTargets();
+    if (t <= m.gold) return { name: 'Gold', cls: 'gold', targets: m };
+    if (t <= m.silver) return { name: 'Silver', cls: 'silver', targets: m };
+    if (t <= m.bronze) return { name: 'Bronze', cls: 'bronze', targets: m };
+    return { name: 'Finisher', cls: 'finisher', targets: m };
+  }
+  function enhanceResults() {
+    var race = document.getElementById('race');
+    if (!race) return;
+    var state = race.dataset.state;
+    var result = document.querySelector('.result');
+    if (!result) return;
+    var med = result.querySelector('.nfg-medals');
+    if (state !== 'finished') { if (med) med.remove(); return; }
+    var timeEl = result.querySelector('h2');
+    var txt = timeEl ? (timeEl.textContent || '') : '';
+    var m = txt.match(/(\d+):(\d+(?:\.\d+)?)/);
+    if (!m) return;
+    var t = parseInt(m[1], 10) * 60 + parseFloat(m[2]);
+    var info = medalFor(t);
+    if (!med) {
+      med = document.createElement('div');
+      med.className = 'nfg-medals';
+      result.appendChild(med);
+    }
+    var html = '<b class="nfg-medal ' + info.cls + '">' + info.name + '</b><span>Gold ' + fmtTime(info.targets.gold) +
+      ' · Silver ' + fmtTime(info.targets.silver) + ' · Bronze ' + fmtTime(info.targets.bronze) + '</span>';
+    if (med.__nfgHtml !== html) { med.__nfgHtml = html; med.innerHTML = html; }
+  }
+  function enhanceSplits() {
+    var dlg = document.getElementById('splits');
+    if (!dlg || !dlg.open) return;
+    var box = dlg.querySelector('.nfg-medal-targets');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'nfg-medal-targets';
+      var tbl = dlg.querySelector('table');
+      if (tbl && tbl.parentNode) tbl.parentNode.insertBefore(box, tbl); else dlg.appendChild(box);
+    }
+    var targets = medalTargets();
+    var txt = 'Targets — Gold ' + fmtTime(targets.gold) + ' · Silver ' + fmtTime(targets.silver) + ' · Bronze ' + fmtTime(targets.bronze);
+    if (box.textContent !== txt) box.textContent = txt;
+  }
+  function initPhotoMode() {
+    var style = document.createElement('style');
+    style.textContent =
+      'body.nfg-photo #race{visibility:hidden!important}body.nfg-photo #loader{display:none!important}' +
+      '#nfg-photo-ui{display:none;position:fixed;inset:0;pointer-events:none;z-index:9999;font:13px -apple-system,system-ui,sans-serif}' +
+      'body.nfg-photo #nfg-photo-ui{display:block}' +
+      '#nfg-photo-ui .nfg-panel{pointer-events:auto;position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:94vw;padding:10px 12px;border-radius:14px;background:rgba(12,16,20,.78);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.45)}' +
+      '#nfg-photo-ui button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#d8ff00;color:#111;font:700 13px -apple-system,system-ui,sans-serif}' +
+      '#nfg-photo-ui button.alt{background:#232b34;color:#eef2f4}' +
+      '#nfg-photo-ui input[type=range]{width:120px;accent-color:#d8ff00}' +
+      '#nfg-photo-ui .hint{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(12,16,20,.55);color:#eef2f4;font-size:12px}' +
+      '.nfg-medals{margin-top:8px;display:flex;flex-direction:column;gap:3px;align-items:center;font:12px -apple-system,system-ui,sans-serif;color:#e8e8e1}' +
+      '.nfg-medal{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}' +
+      '.nfg-medal.gold{background:#f5c84c;color:#281d00}.nfg-medal.silver{background:#cfd6dd;color:#182026}.nfg-medal.bronze{background:#cd8a55;color:#261407}.nfg-medal.finisher{background:#39434d;color:#dce5ea}' +
+      '.nfg-medal-targets{margin:10px 0;padding:8px 10px;border-radius:8px;background:rgba(216,255,0,.09);color:#e7e8df;font:12px -apple-system,system-ui,sans-serif}';
+    document.head.appendChild(style);
+    var ui = document.createElement('div');
+    ui.id = 'nfg-photo-ui';
+    ui.innerHTML =
+      '<div class="hint">Drag to look around · use the slider to zoom</div>' +
+      '<div class="nfg-panel"><button id="nfg-photo-shot">Save photo</button>' +
+      '<input id="nfg-photo-zoom" type="range" min="2.1" max="8.5" step="0.1" value="4.6" aria-label="Photo zoom">' +
+      '<button class="alt" id="nfg-photo-reset">Reset</button><button class="alt" id="nfg-photo-close">Exit photo</button></div>';
+    document.body.appendChild(ui);
+    var drag = null, pinch = null;
+    function open() {
+      var g = window.NFG && window.NFG.genGlobal;
+      if (!g || !g.photo) return;
+      g.photo.open();
+      ui.querySelector('#nfg-photo-zoom').value = String(g.photo.dist);
+    }
+    function close() {
+      var g = window.NFG && window.NFG.genGlobal;
+      if (g && g.photo) g.photo.close();
+      document.body.classList.remove('nfg-photo');
+      drag = null;
+    }
+    function photoOn() {
+      var g = window.NFG && window.NFG.genGlobal;
+      return !!(g && g.photo && g.photo.on);
+    }
+    document.addEventListener('pointerdown', function (ev) {
+      if (!photoOn()) return;
+      if (ev.target && ev.target.closest && ev.target.closest('#nfg-photo-ui')) return;
+      drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+      try { ev.target.setPointerCapture && ev.target.setPointerCapture(ev.pointerId); } catch (e) {}
+    }, true);
+    document.addEventListener('pointermove', function (ev) {
+      if (!photoOn() || !drag || ev.pointerId !== drag.id) return;
+      var g = window.NFG && window.NFG.genGlobal;
+      if (!g || !g.photo) return;
+      g.photo.orbit(ev.clientX - drag.x, ev.clientY - drag.y);
+      drag.x = ev.clientX; drag.y = ev.clientY;
+      ev.preventDefault();
+    }, true);
+    document.addEventListener('pointerup', function (ev) { if (drag && ev.pointerId === drag.id) drag = null; }, true);
+    document.addEventListener('pointercancel', function () { drag = null; }, true);
+    document.addEventListener('wheel', function (ev) {
+      if (!photoOn()) return;
+      var g = window.NFG && window.NFG.genGlobal;
+      if (g && g.photo) { g.photo.zoom(ev.deltaY * 0.001); ui.querySelector('#nfg-photo-zoom').value = String(g.photo.dist); ev.preventDefault(); }
+    }, { passive: false, capture: true });
+    ui.querySelector('#nfg-photo-zoom').addEventListener('input', function (ev) {
+      var g = window.NFG && window.NFG.genGlobal;
+      if (g && g.photo) g.photo.dist = parseFloat(ev.target.value) || 4.6;
+    });
+    ui.querySelector('#nfg-photo-shot').addEventListener('click', function () {
+      var g = window.NFG && window.NFG.genGlobal;
+      if (g && g.photo) g.photo.capture();
+    });
+    ui.querySelector('#nfg-photo-reset').addEventListener('click', function () {
+      var g = window.NFG && window.NFG.genGlobal;
+      if (g && g.photo) { g.photo.reset(); ui.querySelector('#nfg-photo-zoom').value = String(g.photo.dist); }
+    });
+    ui.querySelector('#nfg-photo-close').addEventListener('click', close);
+    window.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && photoOn()) { close(); ev.preventDefault(); }
+    }, true);
+    // Photo button on the pause menu.
+    var btn = document.createElement('button');
+    btn.id = 'nfg-photo-open';
+    btn.type = 'button';
+    btn.className = 'launch';
+    btn.innerHTML = 'Photo mode <span aria-hidden="true">◉</span>';
+    btn.addEventListener('click', function () { open(); });
+    function syncPause() {
+      var race = document.getElementById('race');
+      var paused = race && race.dataset.state === 'paused';
+      if (!paused && photoOn()) close();
+      var opts = document.querySelector('#race .options');
+      if (paused && opts && !opts.querySelector('#nfg-photo-open')) opts.appendChild(btn);
+      if (!paused && btn.parentNode) btn.remove();
+    }
+    try {
+      var race = document.getElementById('race');
+      if (race) new MutationObserver(syncPause).observe(race, { attributes: true, attributeFilter: ['data-state'] });
+      var res = document.querySelector('.result');
+      if (res) new MutationObserver(enhanceResults).observe(res, { childList: true, subtree: true, characterData: true });
+      var dlg = document.getElementById('splits');
+      if (dlg) new MutationObserver(enhanceSplits).observe(dlg, { attributes: true, childList: true, subtree: true });
+      var hud = document.getElementById('race');
+      if (hud) new MutationObserver(enhanceResults).observe(hud, { attributes: true, attributeFilter: ['data-state'] });
+    } catch (e) {}
+    setInterval(function () { syncPause(); enhanceResults(); enhanceSplits(); }, 800);
+  }
+  function initPerfStatus() {
+    var note = document.querySelector('.gameplay-field .gameplay-note');
+    if (!note) return;
+    var span = document.createElement('span');
+    span.id = 'nfg-perf-status';
+    span.style.display = 'block';
+    span.style.marginTop = '4px';
+    note.appendChild(span);
+    setInterval(function () {
+      var ps = window.NFG && window.NFG.perfStats;
+      span.textContent = ps ? ('Performance: ' + ps.fps + ' FPS · guard ' + (window.NFG.perfGuard === false ? 'off' : 'on') + (ps.scale < 1 ? ' · effects reduced' : '')) : ('Performance guard ' + (window.NFG.perfGuard === false ? 'off' : 'on'));
+    }, 1000);
+  }
+
   function start() {
     var root = document.documentElement;
     try {
@@ -760,8 +1033,13 @@
     addProfileField();
     addOnlineField();
     addMoodField();
+    addDifficultyField();
+    addDetailField();
+    addGameplayFields();
     addTiltField();
     restoreTilt();
+    initPhotoMode();
+    initPerfStatus();
     var graphicsForm = document.querySelector('#graphics form');
     if (graphicsForm && !graphicsForm.dataset.nfgSubmit) {
       graphicsForm.dataset.nfgSubmit = '1';
@@ -770,8 +1048,8 @@
     addMapPicker();
     fixBoard();
     try {
-      if (sessionStorage.getItem('nfg.build') !== '51') {
-        sessionStorage.setItem('nfg.build', '51');
+      if (sessionStorage.getItem('nfg.build') !== '53') {
+        sessionStorage.setItem('nfg.build', '53');
         sessionStorage.removeItem(LOSS_KEY);
         sessionStorage.removeItem(FALLBACK_KEY);
         memLoss = 0;
