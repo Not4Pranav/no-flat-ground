@@ -11,24 +11,39 @@ export const CASTELLETTO = {
   splits: ['Mura Tunnel', 'Piazza del Porto', 'Lanterna Wallride']
 };
 
-// Castelletto-only CC0 skin (Poly Haven sources prepared by
-// tools/build-castelletto-assets.sh). Centro keeps its original assets.
-export const CASTELLETTO_SKIN = {
-  pano: 'gen/sky-castelletto.webp',
-  goldenPano: 'gen/sky-castelletto-golden.webp',
-  tex: {
-    1: ['gen/tex/stone.webp', 'gen/tex/stone-n.webp', 'gen/tex/stone-orm.webp', 'gen/tex/stone-h.webp'],
-    2: ['gen/tex/plaster.webp', 'gen/tex/plaster-n.webp', 'gen/tex/plaster-ormh.webp'],
-    5: ['gen/tex/wood.webp', 'gen/tex/wood-n.webp', 'gen/tex/wood-orm.webp', 'gen/tex/wood-h.webp'],
-    14: ['gen/tex/road.webp', 'gen/tex/road-n.webp', 'gen/tex/road-ormh.webp'],
-    15: ['gen/tex/roof.webp', 'gen/tex/roof-n.webp', 'gen/tex/roof-ormh.webp'],
-    16: ['gen/tex/cobble.webp', 'gen/tex/cobble-n.webp', 'gen/tex/cobble-orm.webp', 'gen/tex/cobble-h.webp']
-  },
-  worn: {
-    14: ['gen/tex/road-aged.webp', 'gen/tex/road-n.webp', 'gen/tex/road-ormh.webp'],
-    15: ['gen/tex/roof-aged.webp', 'gen/tex/roof-n.webp', 'gen/tex/roof-ormh.webp']
-  }
-};
+// Castelletto-only code-generated skin (tools/generate-castelletto-assets.py).
+// Full uses the high-quality set; Lite uses the compact set. Centro keeps its
+// original assets.
+function castellettoSkinSet(base) {
+  const f = function (name) { return base + '/tex/' + name + '.webp'; };
+  const tex = {
+    1: [f('stone'), f('stone-n'), f('stone-orm'), f('stone-h')],
+    2: [f('plaster'), f('plaster-n'), f('plaster-ormh')],
+    4: [f('blocks'), f('blocks-n'), f('blocks-orm'), f('blocks-h')],
+    5: [f('wood'), f('wood-n'), f('wood-orm'), f('wood-h')],
+    6: [f('concrete'), f('concrete-n'), f('concrete-ormh')],
+    13: [f('alloy'), f('alloy-n'), f('alloy-orm'), f('alloy-h')],
+    14: [f('road'), f('road-n'), f('road-ormh')],
+    15: [f('roof'), f('roof-n'), f('roof-ormh')],
+    16: [f('cobble'), f('cobble-n'), f('cobble-orm'), f('cobble-h')]
+  };
+  return {
+    pano: base + '/sky-day.webp',
+    goldenPano: base + '/sky-golden.webp',
+    rainPano: base + '/sky-rain.webp',
+    nightPano: base + '/sky-night.webp',
+    tex: tex,
+    worn: {
+      6: tex[6],
+      14: [f('road-aged'), f('road-n'), f('road-ormh')],
+      15: [f('roof-aged'), f('roof-n'), f('roof-ormh')]
+    }
+  };
+}
+const CASTELLETTO_FULL_SKIN = castellettoSkinSet('gen/full');
+export const CASTELLETTO_SKIN = Object.assign({}, CASTELLETTO_FULL_SKIN, {
+  lite: castellettoSkinSet('gen/lite')
+});
 
 const ROWS_PER_M = 4;
 const STEP = 0.25;
@@ -593,21 +608,21 @@ export function buildCourse(baseRoute, baseCorridor) {
 }
 
 const M = {
-  road: { id: 14, scale: 0.25, tint: [216, 210, 200] },
-  wood: { id: 5, scale: 0.35, tint: [168, 138, 106] },
-  deck: { id: 5, scale: 0.28, tint: [172, 160, 142] },
-  cobble: { id: 16, scale: 0.3, tint: [212, 204, 190] },
-  stone: { id: 1, scale: 0.4, tint: [176, 166, 148] },
-  darkStone: { id: 1, scale: 0.4, tint: [118, 112, 102] },
-  kerb: { id: 4, scale: 0.5, tint: [124, 120, 112] },
-  blocks: { id: 4, scale: 0.48, tint: [148, 140, 126] },
-  plaster: { id: 2, scale: 0.26, tint: [204, 190, 168] },
-  concrete: { id: 6, scale: 0.3, tint: [148, 144, 134] },
-  glass: { id: 13, scale: 0.35, tint: [36, 46, 58] },
-  roof: { id: 15, scale: 0.32, tint: [128, 140, 154] },
-  banner: { id: 2, scale: 0.3, tint: [214, 208, 194] },
-  iron: { id: 6, scale: 0.5, tint: [54, 56, 60] },
-  water: { id: 13, scale: 0.25, tint: [62, 102, 112] }
+  road: { id: 14, scale: 0.25, tint: [190, 180, 166] },
+  wood: { id: 5, scale: 0.31, tint: [190, 158, 122] },
+  deck: { id: 5, scale: 0.25, tint: [200, 184, 160] },
+  cobble: { id: 16, scale: 0.27, tint: [186, 178, 164] },
+  stone: { id: 1, scale: 0.36, tint: [192, 180, 160] },
+  darkStone: { id: 1, scale: 0.36, tint: [130, 122, 110] },
+  kerb: { id: 4, scale: 0.42, tint: [150, 144, 132] },
+  blocks: { id: 4, scale: 0.4, tint: [168, 158, 142] },
+  plaster: { id: 2, scale: 0.27, tint: [218, 206, 186] },
+  concrete: { id: 6, scale: 0.3, tint: [166, 160, 150] },
+  glass: { id: 13, scale: 0.32, tint: [80, 102, 126] },
+  roof: { id: 15, scale: 0.3, tint: [160, 144, 130] },
+  banner: { id: 2, scale: 0.3, tint: [226, 220, 206] },
+  iron: { id: 6, scale: 0.45, tint: [76, 78, 84] },
+  water: { id: 13, scale: 0.24, tint: [80, 128, 144] }
 };
 
 // Per-station indirect irradiance field (501 m x 12 direction columns x 3 lanes).
@@ -621,10 +636,10 @@ function buildLightfield(rows, mood) {
   const golden = mood === 'golden';
   const rain = mood === 'rain';
   const night = mood === 'night';
-  const sky = night ? [34, 42, 64] : rain ? [58, 66, 74] : golden ? [88, 78, 72] : [72, 83, 103];
-  const warm = night ? [150, 98, 50] : rain ? [80, 72, 66] : golden ? [112, 76, 42] : [92, 66, 42];
-  const skyMul = night ? 0.46 : rain ? 0.78 : golden ? 0.94 : 1;
-  const warmMul = night ? 1.38 : rain ? 0.86 : golden ? 1.12 : 1;
+  const sky = night ? [34, 42, 64] : rain ? [58, 66, 74] : golden ? [98, 86, 78] : [86, 98, 120];
+  const warm = night ? [150, 98, 50] : rain ? [80, 72, 66] : golden ? [122, 84, 48] : [108, 80, 54];
+  const skyMul = night ? 0.46 : rain ? 0.78 : golden ? 1.0 : 1.06;
+  const warmMul = night ? 1.38 : rain ? 0.86 : golden ? 1.14 : 1.08;
   const SUNX = 0.62, SUNZ = 0.78;
   const lanes = [-0.6, 0, 0.6];
   function rowAt(s) {
@@ -4183,7 +4198,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
         const wallQuad = function (sa, sb, la, lb, y0, y1, matId, tint, n, amb) {
           addQuad(matId, (sa + sb) * 0.5,
             [pAbs(sa, la, y0), pAbs(sb, lb, y0), pAbs(sb, lb, y1), pAbs(sa, la, y1)],
-            [[sa * 0.25, y0 * 0.25], [sb * 0.25, y0 * 0.25], [sb * 0.25, y1 * 0.25], [sa * 0.25, y1 * 0.25]],
+            [[sa * 0.31, y0 * 0.31], [sb * 0.31, y0 * 0.31], [sb * 0.31, y1 * 0.31], [sa * 0.31, y1 * 0.31]],
             tint, n, amb);
         };
         const ledge = function (sa, sb, out, y0, y1, matId, tint, n, amb) {
@@ -4213,6 +4228,7 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
           const sa = s0 + (s1 - s0) * g / bandParts, sb = s0 + (s1 - s0) * (g + 1) / bandParts;
           ledge(sa, sb, 0.09, groundTop - 0.06, groundTop + 0.1, M.stone.id, groundTint.map(function (c) { return Math.round(c * 0.82); }), nrm, 0.9);
           ledge(sa, sb, 0.16, topFloor - 0.16, topFloor + 0.03, wallMat.id, wallTint.map(function (c) { return Math.round(c * 0.72); }), nrm, 0.9);
+          ledge(sa, sb, 0.22, topY - 0.17, topY + 0.05, M.stone.id, [198, 188, 168], nrm, 0.97);
         }
 
         const bays = Math.max(1, Math.floor((s1 - s0) / 1.75));
@@ -4364,6 +4380,14 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
                 [pAbs(bs - dw - 0.08, awLat, gy + 2.0), pAbs(bs + dw + 0.08, awLat, gy + 2.0), pAbs(bs + dw + 0.08, awLat, gy + 1.8), pAbs(bs - dw - 0.08, awLat, gy + 1.8)],
                 [[0, 0], [1.4, 0], [1.4, 0.18], [0, 0.18]], aC.map(function (c) { return Math.round(c * 0.85); }), wnrm, 0.92);
             }
+            const signCol = decoRng() < 0.5 ? [223, 182, 82] : [74, 116, 142];
+            const sgL = latAt(bs) - side * 0.06;
+            addQuad(M.iron.id, bs,
+              [pAbs(bs - dw - 0.16, sgL, gy + 2.58), pAbs(bs + dw + 0.16, sgL, gy + 2.58), pAbs(bs + dw + 0.16, sgL, gy + 2.92), pAbs(bs - dw - 0.16, sgL, gy + 2.92)],
+              [[0, 0], [0.7, 0], [0.7, 0.14], [0, 0.14]], [44, 46, 52], wnrm, 0.9);
+            addQuad(M.banner.id, bs,
+              [pAbs(bs - dw - 0.08, sgL - side * 0.015, gy + 2.63), pAbs(bs + dw + 0.08, sgL - side * 0.015, gy + 2.63), pAbs(bs + dw + 0.08, sgL - side * 0.015, gy + 2.87), pAbs(bs - dw - 0.08, sgL - side * 0.015, gy + 2.87)],
+              [[0, 0], [0.6, 0], [0.6, 0.12], [0, 0.12]], signCol, wnrm, 1.03);
           } else {
             const sw = 0.68, sh = 1.22;
             addQuad(M.glass.id, bs,
@@ -4389,6 +4413,14 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
                   [[0, 0], [0.3, 0], [0.3, 0.45], [0, 0.45]], st % 2 === 0 ? cA : [230, 224, 208], [0, 1, 0], 0.98);
               }
             }
+            const shopSign = decoRng() < 0.5 ? [214, 174, 78] : [72, 112, 138];
+            const sgLat = latAt(bs) - side * 0.055;
+            addQuad(M.iron.id, bs,
+              [pAbs(bs - sw - 0.06, sgLat, gy + 2.38), pAbs(bs + sw + 0.06, sgLat, gy + 2.38), pAbs(bs + sw + 0.06, sgLat, gy + 2.64), pAbs(bs - sw - 0.06, sgLat, gy + 2.64)],
+              [[0, 0], [0.8, 0], [0.8, 0.12], [0, 0.12]], [46, 48, 54], wnrm, 0.9);
+            addQuad(M.banner.id, bs,
+              [pAbs(bs - sw, sgLat - side * 0.014, gy + 2.43), pAbs(bs + sw, sgLat - side * 0.014, gy + 2.43), pAbs(bs + sw, sgLat - side * 0.014, gy + 2.59), pAbs(bs - sw, sgLat - side * 0.014, gy + 2.59)],
+              [[0, 0], [0.8, 0], [0.8, 0.1], [0, 0.1]], shopSign, wnrm, 1.02);
           }
         }
 
@@ -4397,14 +4429,14 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
             boxAt(se, latAt(se) - side * 0.035, baseY, 0.065, 0.15, topY - baseY, M.stone.id, [174, 166, 150]);
           }
         }
-        if (decoRng() < 0.32) {
+        if (decoRng() < 0.55) {
           const ls = s0 + (s1 - s0) * 0.25;
           const lLat = latAt(ls) - side * 0.24;
           boxAt(ls, latAt(ls) - side * 0.09, groundTop + 1.46, 0.09, 0.04, 0.05, M.iron.id, [58, 60, 64]);
           boxAt(ls, lLat, groundTop + 1.18, 0.12, 0.1, 0.3, M.glass.id, moodColor([236, 204, 122], [255, 222, 146]));
           boxAt(ls, lLat, groundTop + 1.48, 0.14, 0.12, 0.06, M.iron.id, [58, 60, 64]);
         }
-        if (decoRng() < 0.22) {
+        if (decoRng() < 0.3) {
           const ivS = s0 + 0.3 + decoRng() * Math.max(0.2, s1 - s0 - 0.6);
           const ivLat = latAt(ivS) - side * 0.065;
           for (let iv = 0; iv < 3; iv++) {
@@ -4422,13 +4454,13 @@ export function buildGeometry(route, walls, surface, archWalls, opts) {
         const lf0 = latAt(s0), lf1 = latAt(s1), lb0 = lf0 + side * depth, lb1 = lf1 + side * depth;
         addQuad(wallMat.id, sm,
           [pAbs(s0, lb0, baseY), pAbs(s1, lb1, baseY), pAbs(s1, lb1, topY), pAbs(s0, lb0, topY)],
-          [[0, 0], [(s1 - s0) * 0.24, 0], [(s1 - s0) * 0.24, (topY - baseY) * 0.24], [0, (topY - baseY) * 0.24]],
+          [[0, 0], [(s1 - s0) * 0.28, 0], [(s1 - s0) * 0.28, (topY - baseY) * 0.28], [0, (topY - baseY) * 0.28]],
           wallTint.map(function (c) { return Math.round(c * 0.82); }), nRoad(fm, -side), 0.86);
         for (const e of [[s0, lf0, lb0, nBack(fm)], [s1, lf1, lb1, nFwd(fm)]]) {
           const se = e[0], lfa = e[1], lba = e[2], fn = e[3];
           addQuad(wallMat.id, se,
             [pAbs(se, lfa, baseY), pAbs(se, lba, baseY), pAbs(se, lba, topY), pAbs(se, lfa, topY)],
-            [[0, 0], [depth * 0.24, 0], [depth * 0.24, (topY - baseY) * 0.24], [0, (topY - baseY) * 0.24]],
+            [[0, 0], [depth * 0.28, 0], [depth * 0.28, (topY - baseY) * 0.28], [0, (topY - baseY) * 0.28]],
             wallTint.map(function (c) { return Math.round(c * 0.86); }), fn, 0.86);
           addQuad(M.stone.id, se,
             [pAbs(se, lfa, groundTop - 0.05), pAbs(se, lba, groundTop - 0.05), pAbs(se, lba, groundTop + 0.16), pAbs(se, lfa, groundTop + 0.16)],

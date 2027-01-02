@@ -6199,7 +6199,7 @@ worldPos=(modelMatrix*vec4(transformed,1.)).xyz;`),e.fragmentShader=`varying vec
     void main(){
       vec3 v=normalize(ray);
       vec2 uv=panoramaUV(v);
-      vec3 c=skyLevel(texture2D(pano,uv).rgb,v.y)*${globalThis.NFG&&globalThis.NFG.gen?(globalThis.NFG.genMood==='golden'?0.76:0.72):1};
+      vec3 c=skyLevel(texture2D(pano,uv).rgb,v.y)*${globalThis.NFG&&globalThis.NFG.gen?(globalThis.NFG.genMood==='golden'?0.82:globalThis.NFG.genMood==='rain'?0.78:globalThis.NFG.genMood==='night'?0.9:0.8):1};
       materialInfo=vec4(.5,.5,1.,1.);
       // The photograph contains its own atmospheric perspective.
       // Add only the thin layer of air between the last houses and backdrop.
@@ -6986,7 +6986,7 @@ void main(){
         }
       }
       gl_FragColor=res;
-    }`}),vS=new Fn,vM=new ri(new la(2,2),vQ),wW=0,wH=0,f=new ya({depthTest:!1,depthWrite:!1,uniforms:{...Fu,surface:{value:a.textures[1]},lighting:u.lighting,reflections:u.reflections,bounce:u.bounce,volTex:{value:vT.texture},exposureTex:l.exposureTex,veil:l.veil,frame:{value:a.texture},depth:{value:a.depthTexture},proj:{value:c},viewToWorld:{value:t.matrixWorld},sunDir:{value:mf},fogAmount:{value:globalThis.NFG?.safe?.32:globalThis.NFG?.lite?.75:1},bloomAmount:{value:globalThis.NFG?.safe?1.2:globalThis.NFG?.lite?1.9:1}},vertexShader:`varying vec2 st;
+    }`}),vS=new Fn,vM=new ri(new la(2,2),vQ),wW=0,wH=0,f=new ya({depthTest:!1,depthWrite:!1,uniforms:{...Fu,surface:{value:a.textures[1]},lighting:u.lighting,reflections:u.reflections,bounce:u.bounce,volTex:{value:vT.texture},exposureTex:l.exposureTex,veil:l.veil,frame:{value:a.texture},depth:{value:a.depthTexture},proj:{value:c},viewToWorld:{value:t.matrixWorld},sunDir:{value:mf},fogAmount:{value:(globalThis.NFG?.safe?.32:globalThis.NFG?.lite?.75:1)*(globalThis.NFG?.gen?(globalThis.NFG.genMood==='rain'?1.1:globalThis.NFG.genMood==='night'?.74:globalThis.NFG.genMood==='golden'?.78:.64):1)},bloomAmount:{value:globalThis.NFG?.safe?1.2:globalThis.NFG?.lite?1.9:1}},vertexShader:`varying vec2 st;
       void main(){st=uv; gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`
     varying vec2 st;
     uniform sampler2D frame,surface,depth,exposureTex,veil;
@@ -8002,15 +8002,19 @@ void main(){
 }
 function _nfgGenSkinTex(e,worn){
   if(!globalThis.NFG?.gen||!CASTELLETTO_SKIN)return null;
-  let list=worn?CASTELLETTO_SKIN.worn[e]:CASTELLETTO_SKIN.tex[e];
+  const skin=globalThis.NFG?.lite&&CASTELLETTO_SKIN.lite?CASTELLETTO_SKIN.lite:CASTELLETTO_SKIN;
+  let list=worn?skin.worn[e]:skin.tex[e];
   return list||null;
 }
 function _nfgGenPano(){
   if(!globalThis.NFG?.gen||!CASTELLETTO_SKIN)return 'liguria.webp';
-  return (globalThis.NFG.genMood==='golden'||globalThis.NFG.genMood==='night')&&CASTELLETTO_SKIN.goldenPano?CASTELLETTO_SKIN.goldenPano:CASTELLETTO_SKIN.pano;
+  const skin=globalThis.NFG?.lite&&CASTELLETTO_SKIN.lite?CASTELLETTO_SKIN.lite:CASTELLETTO_SKIN;
+  const mood=globalThis.NFG.genMood;
+  const key=mood==='golden'?'goldenPano':mood==='rain'?'rainPano':mood==='night'?'nightPano':'pano';
+  return skin[key]||skin.pano;
 }
 function _nfgKeepPano(e){
-  return e.endsWith('/liguria.webp')||e.endsWith('/sky-castelletto.webp')||e.endsWith('/sky-castelletto-golden.webp');
+  return e.endsWith('/liguria.webp')||(e.indexOf('/gen/')>=0&&e.indexOf('/sky-')>=0);
 }
 function _nfgFestivalMotionOK(){
   if(!globalThis.NFG?.gen)return false;
@@ -8836,8 +8840,8 @@ function _nfgGenMaterialLook(E,mood){
   if(!globalThis.NFG?.gen)return null;
   const golden=mood==='golden', rain=mood==='rain', night=mood==='night';
   const moodCode=golden?1:rain?2:night?3:0;
-  const look={time:{value:0},mood:{value:moodCode},seaY:{value:-82}};
-  const fragHead=`uniform float nfgTime,nfgMood,nfgSeaY;
+  const look={time:{value:0},mood:{value:moodCode},seaY:{value:-82},full:{value:globalThis.NFG?.lite?0:1}};
+  const fragHead=`uniform float nfgTime,nfgMood,nfgSeaY,nfgFull;
 float nfgHash21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float nfgNoise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);float a=nfgHash21(i),b=nfgHash21(i+vec2(1.0,0.0)),c=nfgHash21(i+vec2(0.0,1.0)),d=nfgHash21(i+vec2(1.0,1.0));return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
 float nfgFbm2(vec2 p){return .62*nfgNoise2(p)+.38*nfgNoise2(p*2.03+7.1);}
@@ -8846,12 +8850,14 @@ float nfgCloudShadow(vec3 p){vec2 q=p.xz*0.0065+vec2(nfgTime*0.0045,nfgTime*0.00
   const fragHelper=`        {
           float nfgRain=step(1.5,nfgMood)*(1.0-step(2.5,nfgMood));
           float nfgNight=step(2.5,nfgMood);
+          float nfgDay=1.0-step(.5,nfgMood);
           vec3 nfgWP=pos;
           float nfgMac=nfgFbm2(nfgWP.xz*.27+nfgWP.yy*.19);
           float nfgMac2=nfgFbm2(nfgWP.xz*1.37+nfgWP.yy*.71+3.1);
           float nfgGround=smoothstep(.42,.76,abs(n.y));
           float nfgLow=smoothstep(-18.0,-82.0,nfgWP.y);
           float nfgDamp=nfgGround*clamp(.04+.30*nfgLow+.30*smoothstep(.58,.92,nfgMac)+.12*smoothstep(.65,.95,nfgMac2),0.0,.62);
+          nfgDamp*=mix(1.0,.72,nfgDay);
           nfgDamp=clamp(nfgDamp+nfgRain*.34*(1.0-nfgDamp),0.0,.94);
           base*=mix(1.0,0.80,nfgDamp);
           rough=mix(rough,max(0.075,rough*0.34),nfgDamp*.60);
@@ -8864,11 +8870,18 @@ float nfgCloudShadow(vec3 p){vec2 q=p.xz*0.0065+vec2(nfgTime*0.0045,nfgTime*0.00
             base*=mix(1.0,.80,wetStreak);
             rough=mix(rough,rough*.72,wetStreak);
             float moss=smoothstep(.56,.90,nfgMac*.58+nfgMac2*.42)*(.30+.55*nfgLow);
+            moss*=mix(1.0,.65,nfgDay);
             base=mix(base,base*vec3(.80,.91,.72),moss*.42);
           } else {
             float grain=nfgMac2*.55+nfgMac*.45;
             base*=mix(.90,1.07,grain);
             rough=clamp(rough+mix(-.12,.16,grain),.025,1.0);
+          }
+          if(nfgFull>.5){
+            float nfgFine=nfgFbm2(nfgWP.xz*6.7+nfgWP.yy*5.3+vec2(1.9,4.2));
+            base*=mix(.95,1.05,nfgFine);
+            rough=clamp(rough+(nfgFine-.5)*.10,.02,1.0);
+            n=normalize(n+vec3(nfgFine-.5,nfgMac-.5,nfgMac2-.5)*.035);
           }
           if(nfgWP.y>nfgSeaY-.25 && nfgWP.y<nfgSeaY+1.5 && n.y>.55){
             float wv=sin(nfgWP.x*.32+nfgTime*1.3)+sin(nfgWP.z*.27-nfgTime*1.6+1.2)+sin((nfgWP.x+nfgWP.z)*.55+nfgTime*2.2);
@@ -8882,6 +8895,8 @@ float nfgCloudShadow(vec3 p){vec2 q=p.xz*0.0065+vec2(nfgTime*0.0045,nfgTime*0.00
         }
 `;
   const seen=new Set();
+  const fogScale=mood==='rain'?1.1:mood==='golden'?.78:mood==='night'?.74:.64;
+  let hazeAdjusted=false;
   for(const mat of (E||[])){
     if(!mat||!mat.vertexShader||!mat.fragmentShader||seen.has(mat))continue;
     seen.add(mat);
@@ -8889,6 +8904,8 @@ float nfgCloudShadow(vec3 p){vec2 q=p.xz*0.0065+vec2(nfgTime*0.0045,nfgTime*0.00
     mat.uniforms.nfgTime=look.time;
     mat.uniforms.nfgMood=look.mood;
     mat.uniforms.nfgSeaY=look.seaY;
+    mat.uniforms.nfgFull=look.full;
+    if(mat.uniforms.haze&&!hazeAdjusted){mat.uniforms.haze.value*=fogScale;hazeAdjusted=true;}
     let fs=String(mat.fragmentShader);
     let vs=String(mat.vertexShader);
     if(fs.indexOf('nfgCloudShadow')<0){
@@ -8897,6 +8914,8 @@ float nfgCloudShadow(vec3 p){vec2 q=p.xz*0.0065+vec2(nfgTime*0.0045,nfgTime*0.00
         'vec3 n=normalize(N)*(gl_FrontFacing?1.:-1.);\n        if(pos.y>nfgSeaY-.25 && pos.y<nfgSeaY+1.5 && N.y>.55){\n          float nfgDx=cos(pos.x*.32+nfgTime*1.3)*.32+cos((pos.x+pos.z)*.55+nfgTime*2.2)*.55;\n          float nfgDz=cos(pos.z*.27-nfgTime*1.6+1.2)*.27+cos((pos.x+pos.z)*.55+nfgTime*2.2)*.55;\n          n=normalize(n+vec3(nfgDx,0.0,nfgDz)*.24);\n        }');
       fs=fs.replace('vec3 H=normalize(V+sun);',fragHelper+'\n        vec3 H=normalize(V+sun);');
       fs=fs.replace('vec3 direct=streetSun()*vis*ndl;','vec3 direct=streetSun()*vis*ndl*nfgCloudShadow(pos);');
+      fs=fs.replace('vec3 c=film(max(vec3(0.),radiance));',
+        '{ float nfgWall=(1.-smoothstep(.15,.75,abs(n.y)))*(1.-metal); vec3 nfgFill=vec3(.22,.18,.135); nfgFill=mix(nfgFill,vec3(.25,.17,.11),step(.5,nfgMood)*(1.-step(1.5,nfgMood))); nfgFill=mix(nfgFill,vec3(.11,.12,.14),step(1.5,nfgMood)*(1.-step(2.5,nfgMood))); nfgFill=mix(nfgFill,vec3(.035,.04,.06),step(2.5,nfgMood)); radiance+=base*nfgWall*nfgFill*ao*.58; }\n        vec3 c=film(max(vec3(0.),radiance));');
       mat.fragmentShader=fs;
     }
     if(vs.indexOf('nfgTime')<0){
@@ -8915,11 +8934,11 @@ function _nfgTuneSky(mesh,mood){
   if(!m||!m.fragmentShader)return;
   let fs=String(m.fragmentShader), code='';
   if(mood==='rain'){
-    code='c=vec3(dot(c,vec3(.299,.587,.114)));c=mix(c,vec3(.27,.32,.37),.28);c*=vec3(.80,.88,1.02);';
+    code='c=vec3(dot(c,vec3(.299,.587,.114)));c=mix(c,c*vec3(.96,1.0,1.04),.55);';
   }else if(mood==='night'){
-    code='c=vec3(dot(c,vec3(.299,.587,.114)));c=c*vec3(.20,.29,.55)+vec3(.008,.013,.032);c=mix(c,c*vec3(.72,.84,1.12),.35);';
+    code='c*=vec3(.92,.96,1.04);';
   }else if(mood==='golden'){
-    code='c=mix(c,c*vec3(1.06,.94,.80),.18);';
+    code='c=mix(c,c*vec3(1.05,.95,.82),.16);';
   }
   if(code&&fs.indexOf('gl_FragColor=vec4(c,1.);')>=0){
     fs=fs.replace('gl_FragColor=vec4(c,1.);',code+'\n      gl_FragColor=vec4(c,1.);');

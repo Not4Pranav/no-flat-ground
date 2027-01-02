@@ -445,10 +445,29 @@ try {
   }
   add('crowd ground offset', +maxDy.toFixed(4), maxDy < 0.001, '< 0.001');
   add('crowd ground flags', flagsLeft, flagsLeft === 0, '0');
-  const skyUrls = [CASTELLETTO_SKIN.pano, CASTELLETTO_SKIN.goldenPano].filter(Boolean);
+  const skinProfiles = [
+    { name: 'full', skin: CASTELLETTO_SKIN },
+    { name: 'lite', skin: CASTELLETTO_SKIN.lite || CASTELLETTO_SKIN }
+  ];
+  const skyMoods = [
+    ['day', 'pano', 80, 215],
+    ['golden', 'goldenPano', 80, 215],
+    ['rain', 'rainPano', 40, 190],
+    ['night', 'nightPano', 15, 160]
+  ];
+  const profileUrls = {};
+  const skyUrls = [];
+  for (const p of skinProfiles) {
+    const urls = [];
+    for (const sm of skyMoods) {
+      const u = p.skin[sm[1]];
+      if (u) { urls.push(u); skyUrls.push(u); }
+    }
+    urls.push(Object.values(p.skin.tex || {}).flat(), Object.values(p.skin.worn || {}).flat());
+    profileUrls[p.name] = Array.from(new Set(urls.flat()));
+  }
+  const skinUrls = Array.from(new Set(skyUrls.concat(profileUrls.full, profileUrls.lite)));
   const skyStats = {};
-  const skinUrls = skyUrls
-    .concat(Object.values(CASTELLETTO_SKIN.tex).flat(), Object.values(CASTELLETTO_SKIN.worn).flat());
   let skinOk = 0, skinBytes = 0, skinManifest = 0, manifest = {};
   try {
     const html = await (await fetch('./index.html')).text();
@@ -496,22 +515,41 @@ try {
     skinBytes += hit.size;
     if (manifest['phone/' + hit.url] === hit.size) skinManifest++;
   }
-  add('skin assets', skinOk + ' / ' + skinUrls.length, skinOk === skinUrls.length, skinUrls.length + ' loaded');
-  add('skin bytes', skinBytes, skinBytes > 0 && skinBytes <= 2621440, '<= 2.5 MB');
+  const profileBytes = {};
+  let profileAssetsOk = true;
+  for (const p of skinProfiles) {
+    let bytes = 0;
+    let ok = 0;
+    for (const url of profileUrls[p.name]) {
+      if (skinByUrl[url]) { bytes += skinByUrl[url].size; ok++; }
+    }
+    profileBytes[p.name] = bytes;
+    if (ok !== profileUrls[p.name].length) profileAssetsOk = false;
+    add(p.name + ' skin assets', ok + ' / ' + profileUrls[p.name].length, ok === profileUrls[p.name].length,
+      profileUrls[p.name].length + ' loaded');
+    const limit = p.name === 'full' ? 2621440 : 786432;
+    add(p.name + ' skin bytes', bytes, bytes > 0 && bytes <= limit, '<= ' + (limit / 1024).toFixed(0) + ' KB');
+  }
   add('skin manifest', skinManifest + ' / ' + skinUrls.length, skinManifest === skinUrls.length, 'sizes match');
   const skyLoaded = skyUrls.filter(function (url) {
     return skinByUrl[url] && manifest['phone/' + url] === skinByUrl[url].size;
   }).length;
-  add('mood skies', skyLoaded + ' / ' + skyUrls.length, skyUrls.length === 2 && skyLoaded === 2, 'day + golden loaded');
-  const daySky = skyStats[CASTELLETTO_SKIN.pano] || null;
-  const goldSky = skyStats[CASTELLETTO_SKIN.goldenPano] || null;
-  const skyToneOk = !!daySky && !!goldSky &&
-    daySky.lum >= 80 && daySky.lum <= 215 && daySky.clip <= 0.12 &&
-    goldSky.lum >= 80 && goldSky.lum <= 215 && goldSky.clip <= 0.12;
-  add('sky pano tone', daySky && goldSky
-    ? 'day ' + Math.round(daySky.lum) + ' / ' + Math.round(daySky.clip * 100) + '% clip · golden ' +
-      Math.round(goldSky.lum) + ' / ' + Math.round(goldSky.clip * 100) + '% clip'
-    : 'unread', skyToneOk, 'luma 80..215 · clipped <= 12%');
+  add('mood skies', skyLoaded + ' / ' + skyUrls.length,
+    skyUrls.length === skinProfiles.length * skyMoods.length && skyLoaded === skyUrls.length,
+    skinProfiles.length * skyMoods.length + ' mood skies loaded');
+  let skyToneOk = true;
+  const skyParts = [];
+  for (const p of skinProfiles) {
+    for (const sm of skyMoods) {
+      const url = p.skin[sm[1]];
+      const st = url ? skyStats[url] : null;
+      const moodOk = !!st && st.lum >= sm[2] && st.lum <= sm[3] && st.clip <= 0.12;
+      if (!moodOk) skyToneOk = false;
+      if (p.name === 'full') skyParts.push(sm[0] + ' ' + (st ? Math.round(st.lum) + '/' + Math.round(st.clip * 100) + '%' : 'unread'));
+    }
+  }
+  add('sky pano tone', skyParts.join(' · '), skyToneOk,
+    'day/golden/rain/night luma bounds · clipped <= 12%');
   const mainBuf = new Uint8Array(g.streets);
   const mainCount = Math.floor(g.streets.byteLength / 100);
   const bounceBase = mainCount * 88;
@@ -738,13 +776,14 @@ try {
   const budgetOk = F > 0 && F <= 60000 && totalBytes <= 6000000 && rep.nan === 0 &&
     rep.degenerate === 0 && geo.buildings >= 30 && geo.solidBuildings === geo.buildings &&
     geo.windows >= 500 && geo.groundSeals >= 900 && (geo.modelKinds || 0) >= 12 && geo.propErrors === 0 &&
-    genMs < 500 && skinBytes > 0 && skinBytes <= 2621440 &&
-    skinManifest === skinUrls.length && skyLoaded === 2 &&
+    genMs < 500 && profileAssetsOk && profileBytes.full > 0 && profileBytes.full <= 2621440 &&
+    profileBytes.lite > 0 && profileBytes.lite <= 786432 &&
+    skinManifest === skinUrls.length && skyLoaded === skyUrls.length && skyToneOk &&
     br.groups === 7 && br.valid === true && br.minNodes >= 5 && br.maxNodes <= br.nodeCap &&
     fest.motionInvalid === 0 && envOk;
-  addPf('budgets', F + ' faces · ' + (totalBytes / 1024).toFixed(0) + ' KB · ' + genMs + ' ms · skin ' +
-    (skinBytes / 1024).toFixed(0) + ' KB', budgetOk,
-    '<= 60000 faces · <= 6 MB · < 500 ms · skin <= 2.5 MB loaded');
+  addPf('budgets', F + ' faces · ' + (totalBytes / 1024).toFixed(0) + ' KB · ' + genMs + ' ms · skin full ' +
+    (profileBytes.full / 1024).toFixed(0) + ' KB / lite ' + (profileBytes.lite / 1024).toFixed(0) + ' KB', budgetOk,
+    '<= 60000 faces · <= 6 MB · < 500 ms · full <= 2.5 MB · lite <= 0.75 MB');
   add('preflight result', pf.filter(Boolean).length + ' / ' + pf.length + ' rules', pf.every(Boolean), 'all pass');
   add('generation time', genMs + ' ms', genMs < 500, '< 500 ms');
   let bad = 0;

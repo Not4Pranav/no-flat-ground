@@ -845,64 +845,6 @@
     } catch (e) {}
   }
 
-  function fmtTime(sec) {
-    var m = Math.floor(sec / 60), s = sec - m * 60;
-    return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2);
-  }
-  function medalTargets() {
-    var assisted = false;
-    try { assisted = (localStorage.getItem('salita.' + mapId + '.braking') || localStorage.getItem('salita.genova.braking') || 'manual') === 'assisted'; } catch (e) {}
-    var diffScale = 1;
-    try { diffScale = difficulty === 'relaxed' ? 1.18 : difficulty === 'clubman' ? 1.08 : 1; } catch (e) {}
-    var base = mapId === 'castelletto'
-      ? (assisted ? { gold: 50, silver: 60, bronze: 74 } : { gold: 55, silver: 66, bronze: 82 })
-      : (assisted ? { gold: 34, silver: 39, bronze: 47 } : { gold: 38, silver: 44, bronze: 53 });
-    return { gold: base.gold * diffScale, silver: base.silver * diffScale, bronze: base.bronze * diffScale };
-  }
-  function medalFor(t) {
-    var m = medalTargets();
-    if (t <= m.gold) return { name: 'Gold', cls: 'gold', targets: m };
-    if (t <= m.silver) return { name: 'Silver', cls: 'silver', targets: m };
-    if (t <= m.bronze) return { name: 'Bronze', cls: 'bronze', targets: m };
-    return { name: 'Finisher', cls: 'finisher', targets: m };
-  }
-  function enhanceResults() {
-    var race = document.getElementById('race');
-    if (!race) return;
-    var state = race.dataset.state;
-    var result = document.querySelector('.result');
-    if (!result) return;
-    var med = result.querySelector('.nfg-medals');
-    if (state !== 'finished') { if (med) med.remove(); return; }
-    var timeEl = result.querySelector('h2');
-    var txt = timeEl ? (timeEl.textContent || '') : '';
-    var m = txt.match(/(\d+):(\d+(?:\.\d+)?)/);
-    if (!m) return;
-    var t = parseInt(m[1], 10) * 60 + parseFloat(m[2]);
-    var info = medalFor(t);
-    if (!med) {
-      med = document.createElement('div');
-      med.className = 'nfg-medals';
-      result.appendChild(med);
-    }
-    var html = '<b class="nfg-medal ' + info.cls + '">' + info.name + '</b><span>Gold ' + fmtTime(info.targets.gold) +
-      ' · Silver ' + fmtTime(info.targets.silver) + ' · Bronze ' + fmtTime(info.targets.bronze) + '</span>';
-    if (med.__nfgHtml !== html) { med.__nfgHtml = html; med.innerHTML = html; }
-  }
-  function enhanceSplits() {
-    var dlg = document.getElementById('splits');
-    if (!dlg || !dlg.open) return;
-    var box = dlg.querySelector('.nfg-medal-targets');
-    if (!box) {
-      box = document.createElement('div');
-      box.className = 'nfg-medal-targets';
-      var tbl = dlg.querySelector('table');
-      if (tbl && tbl.parentNode) tbl.parentNode.insertBefore(box, tbl); else dlg.appendChild(box);
-    }
-    var targets = medalTargets();
-    var txt = 'Targets — Gold ' + fmtTime(targets.gold) + ' · Silver ' + fmtTime(targets.silver) + ' · Bronze ' + fmtTime(targets.bronze);
-    if (box.textContent !== txt) box.textContent = txt;
-  }
   function initPhotoMode() {
     var style = document.createElement('style');
     style.textContent =
@@ -913,11 +855,7 @@
       '#nfg-photo-ui button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#d8ff00;color:#111;font:700 13px -apple-system,system-ui,sans-serif}' +
       '#nfg-photo-ui button.alt{background:#232b34;color:#eef2f4}' +
       '#nfg-photo-ui input[type=range]{width:120px;accent-color:#d8ff00}' +
-      '#nfg-photo-ui .hint{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(12,16,20,.55);color:#eef2f4;font-size:12px}' +
-      '.nfg-medals{margin-top:8px;display:flex;flex-direction:column;gap:3px;align-items:center;font:12px -apple-system,system-ui,sans-serif;color:#e8e8e1}' +
-      '.nfg-medal{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}' +
-      '.nfg-medal.gold{background:#f5c84c;color:#281d00}.nfg-medal.silver{background:#cfd6dd;color:#182026}.nfg-medal.bronze{background:#cd8a55;color:#261407}.nfg-medal.finisher{background:#39434d;color:#dce5ea}' +
-      '.nfg-medal-targets{margin:10px 0;padding:8px 10px;border-radius:8px;background:rgba(216,255,0,.09);color:#e7e8df;font:12px -apple-system,system-ui,sans-serif}';
+      '#nfg-photo-ui .hint{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(12,16,20,.55);color:#eef2f4;font-size:12px}';
     document.head.appendChild(style);
     var ui = document.createElement('div');
     ui.id = 'nfg-photo-ui';
@@ -999,14 +937,8 @@
     try {
       var race = document.getElementById('race');
       if (race) new MutationObserver(syncPause).observe(race, { attributes: true, attributeFilter: ['data-state'] });
-      var res = document.querySelector('.result');
-      if (res) new MutationObserver(enhanceResults).observe(res, { childList: true, subtree: true, characterData: true });
-      var dlg = document.getElementById('splits');
-      if (dlg) new MutationObserver(enhanceSplits).observe(dlg, { attributes: true, childList: true, subtree: true });
-      var hud = document.getElementById('race');
-      if (hud) new MutationObserver(enhanceResults).observe(hud, { attributes: true, attributeFilter: ['data-state'] });
     } catch (e) {}
-    setInterval(function () { syncPause(); enhanceResults(); enhanceSplits(); }, 800);
+    setInterval(syncPause, 800);
   }
   function initPerfStatus() {
     var note = document.querySelector('.gameplay-field .gameplay-note');
@@ -1048,8 +980,8 @@
     addMapPicker();
     fixBoard();
     try {
-      if (sessionStorage.getItem('nfg.build') !== '53') {
-        sessionStorage.setItem('nfg.build', '53');
+      if (sessionStorage.getItem('nfg.build') !== '54') {
+        sessionStorage.setItem('nfg.build', '54');
         sessionStorage.removeItem(LOSS_KEY);
         sessionStorage.removeItem(FALLBACK_KEY);
         memLoss = 0;
