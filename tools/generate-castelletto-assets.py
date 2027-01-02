@@ -174,7 +174,7 @@ def write_webp(path, arr, quality, alpha_quality=88):
 # Texture painters (neutral-ish albedo so the game's vertex tints set colour)
 # ---------------------------------------------------------------------------
 
-def cobble_mask(shape, cols, rows, rng, jitter=0.16, radius=0.42):
+def cobble_mask(shape, cols, rows, rng, jitter=0.10, radius=1.0):
     h, w = shape
     u = np.linspace(0.0, 1.0, w, endpoint=False, dtype=np.float32)[None, :] * cols
     v = np.linspace(0.0, 1.0, h, endpoint=False, dtype=np.float32)[:, None] * rows
@@ -186,12 +186,12 @@ def cobble_mask(shape, cols, rows, rng, jitter=0.16, radius=0.42):
     rgrid = rng.random((rows, cols), dtype=np.float32)
     ox = (rng.random((rows, cols), dtype=np.float32) - 0.5) * jitter
     oy = (rng.random((rows, cols), dtype=np.float32) - 0.5) * jitter
-    rx = (0.34 + 0.12 * rng.random((rows, cols), dtype=np.float32))
-    ry = (0.34 + 0.12 * rng.random((rows, cols), dtype=np.float32))
+    rx = (0.50 + 0.045 * rng.random((rows, cols), dtype=np.float32))
+    ry = (0.50 + 0.045 * rng.random((rows, cols), dtype=np.float32))
     dx = (fu - 0.5 - ox[row % rows, col]) / rx[row % rows, col]
     dy = (fv - 0.5 - oy[row % rows, col]) / ry[row % rows, col]
-    d = np.sqrt(dx * dx + dy * dy)
-    mask = 1.0 - smoothstep(radius * 0.72, radius, d)
+    d = (np.abs(dx) ** 4.0 + np.abs(dy) ** 4.0) ** 0.25
+    mask = 1.0 - smoothstep(radius * 0.84, radius * 1.02, d)
     shade = rgrid[row % rows, col]
     return mask.astype(np.float32), shade.astype(np.float32), d.astype(np.float32)
 
@@ -360,15 +360,15 @@ def make_alloy(size, rng):
 
 def make_road(size, rng):
     h = w = size
-    mask, shade, dist = cobble_mask((h, w), cols=11, rows=9, rng=rng, jitter=0.20, radius=0.46)
-    patch = smoothstep(0.46, 0.76, fbm((h, w), rng, cells=5, octaves=3))
+    mask, shade, dist = cobble_mask((h, w), cols=12, rows=10, rng=rng, jitter=0.10, radius=1.0)
+    patch = smoothstep(0.38, 0.68, fbm((h, w), rng, cells=5, octaves=3))
     stone = mask * patch
     n = fbm((h, w), rng, cells=10, octaves=5)
     fine = fbm((h, w), rng, cells=32, octaves=4)
     cracks = smoothstep(0.955, 0.995, 1.0 - np.abs(2.0 * fbm((h, w), rng, cells=8, octaves=4) - 1.0))
     asphalt = 1.0 - stone
     height = np.clip(0.22 + stone * (0.34 + shade * 0.16 + (n - 0.5) * 0.14) + (fine - 0.5) * 0.06 + asphalt * (n - 0.5) * 0.05 - cracks * 0.08, 0.0, 1.0)
-    stone_tone = np.clip(0.55 + (shade - 0.5) * 0.18 + (n - 0.5) * 0.16 + (fine - 0.5) * 0.07, 0.28, 0.88)
+    stone_tone = np.clip(0.56 + (shade - 0.5) * 0.22 + (n - 0.5) * 0.16 + (fine - 0.5) * 0.07, 0.28, 0.90)
     asphalt_tone = np.clip(0.22 + (n - 0.5) * 0.10 + (fine - 0.5) * 0.08, 0.08, 0.38)
     tone = stone_tone * stone + asphalt_tone * asphalt
     tone -= cracks * 0.08
@@ -399,14 +399,15 @@ def make_roof(size, rng):
     fv = v - np.floor(v)
     rnd = rng.random((rows, cols), dtype=np.float32)[row % rows, col]
     ridge = np.cos((fu - 0.5) * np.pi)
-    lip = smoothstep(0.08, 0.02, fv)
+    groove = 1.0 - smoothstep(0.0, 0.075, np.minimum(fu, 1.0 - fu))
+    lip = smoothstep(0.11, 0.0, fv)
     n = fbm((h, w), rng, cells=12, octaves=4)
     fine = fbm((h, w), rng, cells=30, octaves=3)
-    height = np.clip(0.34 + ridge * 0.30 - lip * 0.18 + (rnd - 0.5) * 0.08 + (n - 0.5) * 0.08 + (fine - 0.5) * 0.04, 0.0, 1.0)
-    tone = np.clip(0.78 + (rnd - 0.5) * 0.16 + ridge * 0.08 - lip * 0.24 + (n - 0.5) * 0.10 + (fine - 0.5) * 0.05, 0.28, 0.98)
+    height = np.clip(0.36 + ridge * 0.30 - groove * 0.28 - lip * 0.16 + (rnd - 0.5) * 0.10 + (n - 0.5) * 0.08 + (fine - 0.5) * 0.04, 0.0, 1.0)
+    tone = np.clip(0.78 + (rnd - 0.5) * 0.22 + ridge * 0.12 - groove * 0.30 - lip * 0.26 + (n - 0.5) * 0.10 + (fine - 0.5) * 0.05, 0.22, 0.98)
     albedo = rgb_map(tone * 1.03, tone * 0.94, tone * 0.84)
-    rough = np.clip(0.74 + (fine - 0.5) * 0.18 + lip * 0.12, 0.42, 0.98)
-    ao = np.clip(0.94 - lip * 0.26 - (1.0 - ridge) * 0.10, 0.42, 1.0)
+    rough = np.clip(0.74 + (fine - 0.5) * 0.18 + lip * 0.12 + groove * 0.08, 0.42, 0.98)
+    ao = np.clip(0.94 - lip * 0.26 - groove * 0.24 - (1.0 - ridge) * 0.08, 0.40, 1.0)
     aged_tone = np.clip(tone * 0.78 + (n - 0.5) * 0.08, 0.18, 0.86)
     aged = rgb_map(aged_tone * 0.94, aged_tone * 0.94, aged_tone * 0.92)
     return {
@@ -421,13 +422,13 @@ def make_roof(size, rng):
 
 def make_cobble(size, rng):
     h = w = size
-    mask, shade, dist = cobble_mask((h, w), cols=10, rows=10, rng=rng, jitter=0.20, radius=0.46)
+    mask, shade, dist = cobble_mask((h, w), cols=10, rows=10, rng=rng, jitter=0.09, radius=1.0)
     n = fbm((h, w), rng, cells=9, octaves=5)
     fine = fbm((h, w), rng, cells=32, octaves=4)
     joint = 1.0 - mask
     height = np.clip(0.26 + mask * (0.34 + (shade - 0.5) * 0.16 + (n - 0.5) * 0.14) + (fine - 0.5) * 0.06, 0.0, 1.0)
-    stone_tone = np.clip(0.58 + (shade - 0.5) * 0.20 + (n - 0.5) * 0.16 + (fine - 0.5) * 0.06, 0.28, 0.92)
-    joint_tone = np.clip(0.30 + (n - 0.5) * 0.10 + (fine - 0.5) * 0.05, 0.14, 0.46)
+    stone_tone = np.clip(0.62 + (shade - 0.5) * 0.24 + (n - 0.5) * 0.16 + (fine - 0.5) * 0.06, 0.28, 0.94)
+    joint_tone = np.clip(0.26 + (n - 0.5) * 0.10 + (fine - 0.5) * 0.05, 0.12, 0.42)
     tone = stone_tone * mask + joint_tone * joint
     albedo = rgb_map(tone * 1.04, tone * 0.99, tone * 0.88)
     rough = np.clip(mask * (0.70 + (fine - 0.5) * 0.16) + joint * 0.86, 0.42, 0.98)
