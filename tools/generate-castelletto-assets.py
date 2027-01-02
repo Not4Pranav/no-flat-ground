@@ -539,13 +539,13 @@ def make_sky(mood, w, h, rng):
 
 MATERIALS = [
     ("stone", "stone", 1024, True),
-    ("plaster", "plaster", 1024, False),
-    ("blocks", "blocks", 512, True),
-    ("wood", "wood", 512, True),
+    ("plaster", "plaster", 1024, True),
+    ("blocks", "blocks", 512, False),
+    ("wood", "wood", 512, False),
     ("concrete", "concrete", 512, False),
-    ("alloy", "alloy", 512, True),
-    ("road", "road", 1024, False),
-    ("roof", "roof", 1024, False),
+    ("alloy", "alloy", 512, False),
+    ("road", "road", 1024, True),
+    ("roof", "roof", 1024, True),
     ("cobble", "cobble", 1024, True),
 ]
 
